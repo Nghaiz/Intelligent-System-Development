@@ -1,0 +1,1 @@
+var e;function t(){if(e===void 0){let t=document.createElement(`canvas`).getContext(`webgl2`);e=!!t,t?.getExtension(`WEBGL_lose_context`)?.loseContext()}return e}export{t};

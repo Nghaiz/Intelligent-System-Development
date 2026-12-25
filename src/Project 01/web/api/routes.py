@@ -28,6 +28,7 @@ class ChatIn(BaseModel):
     config: str = "full"
     image_b64: str | None = None
     session_id: str | None = None
+    case_id: str | None = None
 
 
 class PredictIn(BaseModel):
@@ -166,8 +167,10 @@ def search(q: str = Query(min_length=1, max_length=400), mode: str = "hybrid", k
 
 
 @router.get("/graph/overview")
-def graph_overview(label: str | None = None, limit: int = Query(160, ge=10, le=300)):
-    return jsonable(graph.overview(label, limit))
+def graph_overview(label: str | None = None, limit: int = Query(160, ge=10, le=300), origin: str | None = None):
+    if origin not in (None, "clinical"):
+        raise ValueError("origin chỉ nhận clinical.")
+    return jsonable(graph.overview(label, limit, origin))
 
 
 @router.get("/graph")

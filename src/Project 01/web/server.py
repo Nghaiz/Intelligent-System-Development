@@ -16,17 +16,20 @@ from fastapi.staticfiles import StaticFiles  # noqa: E402
 from starlette.exceptions import HTTPException as StarletteHTTP  # noqa: E402
 from starlette.middleware.trustedhost import TrustedHostMiddleware  # noqa: E402
 
-from web.api import routes  # noqa: E402
+from web.api import clinical, routes, viz  # noqa: E402
 from web.api.lazy import Unavailable  # noqa: E402
 
 STATIC = Path(__file__).parent / "static"
-PAGES = {"", "consult", "screen", "risk", "retina", "graph", "search", "data", "lab", "logs"}
+PAGES = {"", "analyze", "chat", "agents", "screen", "risk", "retina", "graph", "search", "nutrition", "pharmacy", "diary", "data", "lab", "audit",
+         "consult", "logs"}  # hai tên cuối là đường dẫn cũ
 MAX_BODY = 12 << 20  # chặn sớm thân yêu cầu quá lớn; ảnh có giới hạn riêng trong routes
 CSP = ("default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; "
        "script-src 'self'; connect-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'")
 
 app = FastAPI(title="DiaNexus", docs_url="/api/docs", openapi_url="/api/openapi.json")
+app.include_router(clinical.router, prefix="/api")
 app.include_router(routes.router, prefix="/api")
+app.include_router(viz.router, prefix="/api")
 
 
 @app.middleware("http")

@@ -1,0 +1,1 @@
+import{r}from"./rolldown-runtime-BLXQ4ufn.js";import{ei as t}from"./index-8DrcFFDc.js";var n=r(t(),1);function e(r=640){let[t,e]=n.useState(r);return[n.useCallback(r=>{if(!r)return;let t=new ResizeObserver(([r])=>{r&&e(Math.max(240,Math.round(r.contentRect.width)))});return t.observe(r),()=>t.disconnect()},[]),t]}export{e as t};

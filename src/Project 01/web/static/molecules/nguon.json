@@ -1,0 +1,122 @@
+[
+ {
+  "file": "acarbose.sdf",
+  "cid": 9811704,
+  "kind": "3d",
+  "source": "PubChem, National Library of Medicine",
+  "url": "https://pubchem.ncbi.nlm.nih.gov/compound/9811704",
+  "fetched": "2026-12-25"
+ },
+ {
+  "file": "dapagliflozin.sdf",
+  "cid": 9887712,
+  "kind": "3d",
+  "source": "PubChem, National Library of Medicine",
+  "url": "https://pubchem.ncbi.nlm.nih.gov/compound/9887712",
+  "fetched": "2026-12-25"
+ },
+ {
+  "file": "empagliflozin.sdf",
+  "cid": 11949646,
+  "kind": "3d",
+  "source": "PubChem, National Library of Medicine",
+  "url": "https://pubchem.ncbi.nlm.nih.gov/compound/11949646",
+  "fetched": "2026-12-25"
+ },
+ {
+  "file": "glibenclamide.sdf",
+  "cid": 3488,
+  "kind": "3d",
+  "source": "PubChem, National Library of Medicine",
+  "url": "https://pubchem.ncbi.nlm.nih.gov/compound/3488",
+  "fetched": "2026-12-25"
+ },
+ {
+  "file": "gliclazide.sdf",
+  "cid": 3475,
+  "kind": "3d",
+  "source": "PubChem, National Library of Medicine",
+  "url": "https://pubchem.ncbi.nlm.nih.gov/compound/3475",
+  "fetched": "2026-12-25"
+ },
+ {
+  "file": "glimepiride.sdf",
+  "cid": 3476,
+  "kind": "3d",
+  "source": "PubChem, National Library of Medicine",
+  "url": "https://pubchem.ncbi.nlm.nih.gov/compound/3476",
+  "fetched": "2026-12-25"
+ },
+ {
+  "file": "glipizide.sdf",
+  "cid": 3478,
+  "kind": "3d",
+  "source": "PubChem, National Library of Medicine",
+  "url": "https://pubchem.ncbi.nlm.nih.gov/compound/3478",
+  "fetched": "2026-12-25"
+ },
+ {
+  "file": "linagliptin.sdf",
+  "cid": 10096344,
+  "kind": "3d",
+  "source": "PubChem, National Library of Medicine",
+  "url": "https://pubchem.ncbi.nlm.nih.gov/compound/10096344",
+  "fetched": "2026-12-25"
+ },
+ {
+  "file": "liraglutide.sdf",
+  "cid": 16134956,
+  "kind": "2d",
+  "source": "PubChem, National Library of Medicine",
+  "url": "https://pubchem.ncbi.nlm.nih.gov/compound/16134956",
+  "fetched": "2026-12-25"
+ },
+ {
+  "file": "metformin.sdf",
+  "cid": 4091,
+  "kind": "3d",
+  "source": "PubChem, National Library of Medicine",
+  "url": "https://pubchem.ncbi.nlm.nih.gov/compound/4091",
+  "fetched": "2026-12-25"
+ },
+ {
+  "file": "pioglitazone.sdf",
+  "cid": 4829,
+  "kind": "3d",
+  "source": "PubChem, National Library of Medicine",
+  "url": "https://pubchem.ncbi.nlm.nih.gov/compound/4829",
+  "fetched": "2026-12-25"
+ },
+ {
+  "file": "saxagliptin.sdf",
+  "cid": 11243969,
+  "kind": "3d",
+  "source": "PubChem, National Library of Medicine",
+  "url": "https://pubchem.ncbi.nlm.nih.gov/compound/11243969",
+  "fetched": "2026-12-25"
+ },
+ {
+  "file": "semaglutide.sdf",
+  "cid": 56843331,
+  "kind": "2d",
+  "source": "PubChem, National Library of Medicine",
+  "url": "https://pubchem.ncbi.nlm.nih.gov/compound/56843331",
+  "fetched": "2026-12-25"
+ },
+ {
+  "file": "sitagliptin.sdf",
+  "cid": 4369359,
+  "kind": "3d",
+  "source": "PubChem, National Library of Medicine",
+  "url": "https://pubchem.ncbi.nlm.nih.gov/compound/4369359",
+  "fetched": "2026-12-25"
+ },
+ {
+  "file": "vildagliptin.sdf",
+  "cid": 6918537,
+  "kind": "3d",
+  "source": "PubChem, National Library of Medicine",
+  "url": "https://pubchem.ncbi.nlm.nih.gov/compound/6918537",
+  "fetched": "2026-12-25"
+ }
+]

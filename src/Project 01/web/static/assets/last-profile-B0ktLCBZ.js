@@ -1,0 +1,1 @@
+import{Br as e,Nr as t,Rr as n,ut as r}from"./index-8DrcFFDc.js";var i=t(`dnx.last-profile`,n({savedAt:e(),profile:r}).nullable(),null),a=e=>i.set({savedAt:new Date().toISOString(),profile:e});export{a as n,i as t};

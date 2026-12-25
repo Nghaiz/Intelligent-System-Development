@@ -1,0 +1,1 @@
+import{A as e,D as t,jr as n}from"./index-8DrcFFDc.js";import{a,o}from"./health-b1CWQtI-.js";function r(){let{unit:r}=n.use(),i=r===`mmol`,s=n=>i?t(o(n),1):e(n,0);return{label:i?`mmol/L`:`mg/dL`,digits:+!!i,fromMg:e=>i?o(e):e,toMg:e=>i?a(e):e,format:s,withUnit:e=>`${s(e)} ${i?`mmol/L`:`mg/dL`}`}}export{r as t};

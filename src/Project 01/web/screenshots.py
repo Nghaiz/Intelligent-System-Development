@@ -1,191 +1,202 @@
-"""Kiểm mọi trang bằng Playwright và chụp ảnh báo cáo. Máy chủ phải đang chạy ở 127.0.0.1:8097.
+"""Kiểm mọi trang bằng Playwright ở bốn cỡ màn hình, hai chế độ màu, rồi chụp ảnh báo cáo. Máy chủ phải đang chạy.
 
-Từ src/Project 01:  python web/screenshots.py          kiểm 1440×900, 390×844, chụp vào Report/Project 01/figures/web_*.png
-                    python web/screenshots.py --only risk,retina    chỉ chạy một số trang
-Không chụp đè ảnh của trang còn đang chuẩn bị: trang chưa có dữ liệu thật thì báo PENDING và không ghi tệp web_*.png.
+Từ src/Project 01:  python web/screenshots.py            kiểm rồi chụp vào Report/Project Thi/figures/web_*.png
+                    python web/screenshots.py --check    chỉ kiểm, ghi outputs/metrics/web_check.json
+                    python web/screenshots.py --only home,case2    chỉ chụp một số ảnh
+Ảnh nào chưa có dữ liệu thật thì báo THIẾU và không ghi tệp. Vị trí chụp là các khối mang thuộc tính data-shot.
 """
 import argparse
+import glob
 import json
 import os
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-os.environ.setdefault("PLAYWRIGHT_BROWSERS_PATH", "D:/DevCache/playwright")
 
-from playwright.sync_api import sync_playwright  # noqa: E402
+from web.shots import build  # noqa: E402
+from playwright.sync_api import Error as PwError, sync_playwright  # noqa: E402
 
-BASE = "http://127.0.0.1:8097"
-FIGS = ROOT.parents[1] / "Report" / "Project 01" / "figures"
+BASE = os.environ.get("DNX_WEB", "http://127.0.0.1:8097")
+CHROMIUM = os.environ.get("DNX_CHROMIUM") or next(iter(sorted(glob.glob(str(Path.home() / "AppData/Local/ms-playwright/chromium-*/chrome-win*/chrome.exe")), reverse=True)), None)
+FIGS = ROOT.parents[1] / "Report" / "Project Thi" / "figures"
 OUT = ROOT / "outputs" / "metrics" / "web_check.json"
-PAGES = ["overview", "consult", "screen", "risk", "retina", "graph", "search", "data", "lab", "logs"]
-PATHS = {"overview": "/"}
-SETTLE = 900
-QUESTION = "HbA1c 7,2% và đường huyết đói 140 mg/dL có đáng lo không?"
-LLM_TIMEOUT_MS = 240_000
-PROFILE = {"age": "54", "bmi": "29.5", "hba1c": "7.2", "glucose": "140"}
-MOBILE_DIR = None
-SEARCH_MODES = ("bm25", "dense", "graph", "hybrid", "hybrid_rerank")
+PAGES = ["", "analyze", "analyze?case=ca1", "analyze?case=ca2", "analyze?case=ca3", "chat", "screen", "risk", "retina", "nutrition", "diary",
+         "pharmacy", "agents", "audit", "graph", "search", "data", "lab"]
+BAD_TEXT = ("undefined", "NaN", "[object Object]", "null", "Invalid Date")
+SLOW_MS = 180_000  # lượt đầu nạp mô hình và LLM
+QUESTION = "Vì sao cần xem lại metformin của tôi?"
+ARGS = ["--use-angle=d3d11", "--ignore-gpu-blocklist", "--enable-gpu"]
+PAIR = (1024, 700)      # ảnh in cạnh nhau trên nửa trang: khung hẹp hơn nữa
+IN_PAIRS = {"form", "run", "nutrition", "diary", "pharmacy", "pharmacy_than", "screen", "risk", "graph", "search", "dulieu", "lab", "ca2_thucdon", "ca2_theodoi"}
+SHOT = (1280, 800)      # khung chụp cho báo cáo: nhỏ hơn màn hình kiểm để chữ còn đọc được khi in
+SIZES = {"desktop": (1440, 900), "laptop": (1280, 800), "tablet": (1024, 768), "mobile": (390, 844)}
+# Tương phản AA của mọi chữ đang hiện. Nền là lớp đục gần nhất phía sau chữ: tổ tiên, hoặc mảng màu trượt đặt trước chữ
+# trong cùng một khối (ô đang chọn). Chữ nằm trên ảnh hay canvas thì không có một màu nền để tính nên bỏ qua.
+CONTRAST_JS = """() => {
+  const cv = document.createElement('canvas').getContext('2d', {willReadFrequently: true});
+  const rgba = c => { cv.clearRect(0,0,1,1); cv.fillStyle = c; cv.fillRect(0,0,1,1); return [...cv.getImageData(0,0,1,1).data]; };
+  const lum = ([r,g,b]) => [r,g,b].map(v => (v/=255) <= .03928 ? v/12.92 : ((v+.055)/1.055)**2.4).reduce((s,v,i) => s + v*[.2126,.7152,.0722][i], 0);
+  const has = (r, x, y) => r.left <= x && r.right >= x && r.top <= y && r.bottom >= y;
+  const pics = [...document.querySelectorAll('main canvas, main img')].map(e => [e, e.getBoundingClientRect()]).filter(p => p[1].width > 40);
+  const over = (top, back) => { const a = top[3] / 255; return [0,1,2].map(i => top[i]*a + back[i]*(1-a)).concat(255); };
+  const out = new Map();
+  for (const el of document.querySelectorAll('main *, footer *')) {
+    if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) || !el.checkVisibility({opacityProperty: true, visibilityProperty: true}) || el.closest('svg, canvas, :disabled, [aria-disabled=true], .sr-only')) continue;
+    const box = el.getBoundingClientRect(); if (box.bottom < 80 || box.top > innerHeight || !box.width) continue;
+    const x = box.left + box.width / 2, y = box.top + box.height / 2, layers = []; let base = null, home = null, fade = 1;
+    for (let p = el; p && !base; p = p.parentElement) {
+      fade *= +getComputedStyle(p).opacity;
+      const c = rgba(getComputedStyle(p).backgroundColor);
+      if (c[3] > 250) base = c; else if (c[3] > 0) layers.push(c);
+      if (base) { home = p; break; }
+      for (let s = p.previousElementSibling; s && !base; s = s.previousElementSibling) {
+        if (getComputedStyle(s).position !== 'absolute' || !has(s.getBoundingClientRect(), x, y)) continue;
+        const d = rgba(getComputedStyle(s).backgroundColor); if (d[3] > 250) { base = d; home = p.parentElement; }
+      }
+    }
+    if (pics.some(([e, r]) => !e.contains(el) && has(r, x, y) && (home || document.body).contains(e))) continue;
+    const st = getComputedStyle(el), bg = layers.reverse().reduce((b, l) => over(l, b), base || [255,255,255,255]);
+    const fg = rgba(st.color); fg[3] *= fade; const a = lum(over(fg, bg)), b = lum(bg), r = (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+    const big = parseFloat(st.fontSize) >= 24 || (parseFloat(st.fontSize) >= 18.6 && st.fontWeight >= 700);
+    if (r < (big ? 3 : 4.5)) out.set(el.textContent.trim().slice(0, 40), r.toFixed(2));
+  }
+  return [...out].slice(0, 6).map(x => x.join(': '));
+}"""
+# Trang cắt phần tràn ngang nên scrollWidth không lộ ra: tìm thẳng những chữ bị mép phải cắt, trừ vùng cuộn ngang có chủ ý
+CLIPPED_JS = """() => {
+  const out = new Set(), w = document.documentElement.clientWidth;
+  for (const el of document.querySelectorAll('main *')) {
+    if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) || !el.checkVisibility({opacityProperty: true, visibilityProperty: true}) || el.closest('.sr-only')) continue;
+    const r = el.getBoundingClientRect(); if (!r.width || (r.right <= w + 1 && r.left >= -1)) continue;
+    let p = el.parentElement; while (p && !/auto|scroll/.test(getComputedStyle(p).overflowX)) p = p.parentElement;
+    if (!p || p === document.body || p === document.documentElement) out.add(el.textContent.trim().slice(0, 40));
+  }
+  return [...out].slice(0, 6);
+}"""
 
 
-def path_of(name):
-    return PATHS.get(name, f"/{name}")
+def launch(p):
+    return p.chromium.launch(executable_path=CHROMIUM, args=ARGS)
 
 
-HEAVY = ("consult", "screen", "risk", "retina", "search")  # các trang nạp mô hình: chỉ kiểm khi có --heavy
+def new_context(browser, size=(1440, 900), theme="light", **kw):
+    return browser.new_context(viewport={"width": size[0], "height": size[1]}, color_scheme=theme, locale="vi-VN", **kw)
 
 
-def expected_noise(text):
-    """503 của phần đang chuẩn bị là trạng thái hợp đồng cho phép, không phải lỗi trang."""
-    return "503" in text
-
-
-def has_pending(page):
-    return page.locator(".pending").count() > 0
-
-
-# Ca thao tác thật: mỗi hàm trả False nếu trang chưa có dữ liệu thật để thao tác
-def act_consult(page):
-    if not page.request.get(f"{BASE}/api/status").json()["modules"]["dnx.agents.graph"]["ready"]:
-        return False
-    page.locator("summary").click()  # hồ sơ có xét nghiệm để thẻ nguy cơ và bộ luật cùng chạy
-    for key, value in PROFILE.items():
-        page.fill(f'[data-p="{key}"]', value)
-    page.fill("#q", QUESTION)
-    page.click("#send")
-    page.wait_for_selector(".feedback, .msg.bot .pending", timeout=LLM_TIMEOUT_MS)
-    page.wait_for_timeout(1500)
-    return page.locator(".feedback").count() > 0
-
-
-def act_screen(page):
-    for _ in range(21):
-        if page.locator("#again").count():
-            return True
-        if page.locator(".opts button").count() == 0:
-            return False
-        page.locator(".opts button").first.click()
+def check(ctx, path):
+    """Mở trang, cuộn từng màn hình như người dùng rồi ghi lỗi; chữ và tương phản được đọc ở mọi màn hình."""
+    page, errors = ctx.new_page(), []
+    page.on("console", lambda m: errors.append(m.text[:200]) if m.type == "error" else None)
+    page.on("pageerror", lambda e: errors.append(f"pageerror: {e}"[:300]))
+    page.goto(f"{BASE}/{path}", wait_until="domcontentloaded")
+    page.wait_for_selector("main h1, main h2", state="attached", timeout=30_000)
+    page.wait_for_timeout(2500)
+    low, cut, step = {}, {}, page.viewport_size["height"] - 90
+    for _ in range(14):
+        if page.evaluate(CONTRAST_JS):  # có thể là chữ đang hiện dần: đợi chuyển động xong rồi đo lại, lấy lần đo sau
+            page.wait_for_timeout(1500)
+            low.update(dict.fromkeys(page.evaluate(CONTRAST_JS), 1))
+        for x in page.evaluate(CLIPPED_JS):
+            cut[x] = 1
+        y = page.evaluate("scrollY")
+        page.mouse.wheel(0, step)
         page.wait_for_timeout(350)
-    return page.locator("#again").count() > 0
-
-
-def act_risk(page):
-    for _ in range(120):  # lần nạp đầu có thể chờ slot bộ nhớ; CSP chặn wait_for_function dạng chuỗi nên hỏi vòng
-        if page.locator("#now").inner_text() != "—" or has_pending(page):
+        if page.evaluate("scrollY") == y:
             break
-        page.wait_for_timeout(1000)
-    if has_pending(page):
-        return False
-    page.locator('input[data-g="hba1c"]').fill("5.6")
-    page.locator('input[data-g="bmi"]').fill("24")
-    page.wait_for_timeout(900)
-    return not has_pending(page)
-
-
-def act_retina(page):
-    btn = page.locator(".samples button")
-    if btn.count() == 0:
-        return False
-    btn.nth(min(2, btn.count() - 1)).click()
-    page.wait_for_selector("#cc, #out .pending", timeout=60_000)
-    return page.locator("#cc").count() > 0
-
-
-def act_graph(page):
-    page.wait_for_selector("#kg canvas, #kg .pending", timeout=30_000)
-    if page.locator("#kg canvas").count() == 0:
-        return False
-    page.wait_for_timeout(8500)  # lực đồ thị dừng sau 6 giây, rồi khung hình tự vừa toàn đồ thị
-    return True
-
-
-def act_search(page):
-    for _ in range(240):  # năm cột chạy lần lượt ở máy chủ; thiếu commit thì cột báo chờ rồi trang tự thử lại
-        done = sum(page.locator(f'[data-m="{m}"] .hit').count() > 0 for m in SEARCH_MODES)
-        if done == len(SEARCH_MODES):
-            return True
-        page.wait_for_timeout(1000)
-    return False
-
-
-def act_data(page):
-    page.wait_for_selector("#hist svg, .pending", timeout=30_000)
-    return page.locator("#hist svg").count() > 0
-
-
-def act_lab(page):
-    return page.locator("#bars svg").count() > 0
-
-
-def act_logs(page):
-    page.wait_for_selector("[data-s], #sess .pending", timeout=15_000)
-    if page.locator("[data-s]").count() == 0:
-        return False
-    page.locator("[data-s]").first.click()
-    page.wait_for_timeout(6000)  # đủ để phát lại hết vết
-    page.locator("#strip").scroll_into_view_if_needed()
-    return page.locator("#strip .tick").count() > 0
-
-
-ACTS = {"logs": act_logs, "consult": act_consult, "screen": act_screen, "risk": act_risk, "retina": act_retina, "graph": act_graph,
-        "search": act_search, "data": act_data, "lab": act_lab}
-
-
-def overflow(page):
-    return page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
-
-
-def visit(ctx, name, shot):
-    page = ctx.new_page()
-    problems = []
-    page.on("console", lambda m: problems.append(m.text) if m.type == "error" and not expected_noise(m.text) else None)
-    page.on("pageerror", lambda e: problems.append(f"pageerror: {e}"))
-    page.goto(BASE + path_of(name), wait_until="domcontentloaded")
-    page.wait_for_selector(".page-head h1")
-    page.wait_for_timeout(SETTLE)
-    live = ACTS[name](page) if shot and name in ACTS else not has_pending(page)
-    if shot:
-        page.wait_for_timeout(SETTLE)
-        if live:
-            FIGS.mkdir(parents=True, exist_ok=True)
-            page.screenshot(path=str(FIGS / f"web_{name}.png"), timeout=90_000)
-    elif MOBILE_DIR:
-        page.screenshot(path=str(Path(MOBILE_DIR) / f"m_{name}.png"), timeout=90_000)
-    row = {"page": name, "live": bool(live), "console_errors": problems[:5], "overflow_px": overflow(page)}
+    text = page.locator("main").inner_text()
+    row = {"page": path or "home", "console_errors": errors[:5],
+           "overflow_px": page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth"),
+           "clipped": list(cut)[:6],
+           "bad_text": [w for w in BAD_TEXT if w in text], "low_contrast": list(low)[:6]}
     page.close()
     return row
+
+
+def check_view(view):
+    size, theme = view.split("_")
+    with sync_playwright() as p:
+        browser = launch(p)
+        rows = [check(new_context(browser, SIZES[size], theme), path) for path in PAGES]
+        browser.close()
+    return view, rows
+
+
+def run_checks():
+    views = [f"{s}_{t}" for s in SIZES for t in ("light", "dark")]
+    with ThreadPoolExecutor(2) as ex:
+        report = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "views": dict(ex.map(check_view, views))}
+    rows = [r for v in report["views"].values() for r in v]
+    report["summary"] = {"views": len(rows), "pages": len(PAGES), "with_errors": sum(bool(r["console_errors"]) for r in rows),
+                         "with_overflow": sum(r["overflow_px"] > 0 for r in rows), "with_clipped": sum(bool(r["clipped"]) for r in rows), "with_bad_text": sum(bool(r["bad_text"]) for r in rows),
+                         "with_low_contrast": sum(bool(r["low_contrast"]) for r in rows)}
+    return report
+
+
+def open_page(ctx, path, shot, timeout=60_000, settle=2500):
+    page = ctx.new_page()
+    page.goto(f"{BASE}/{path}", wait_until="domcontentloaded")
+    page.wait_for_selector(f'[data-shot="{shot}"]', timeout=timeout)
+    page.wait_for_timeout(settle)
+    return page
+
+
+def screen(page, name, shot=None, offset=0, height=None):
+    """Chụp đúng một màn hình sau khi cuộn khối `shot` lên sát thanh điều hướng, để màu nền và cảnh 3D đúng như người dùng thấy."""
+    if height:
+        page.set_viewport_size({"width": page.viewport_size["width"], "height": height})
+    if shot:
+        y = page.evaluate("s => document.querySelector(`[data-shot=\"${s}\"]`).getBoundingClientRect().top + scrollY", shot)
+        page.evaluate("y => scrollTo({top: y, behavior: 'instant'})", max(0, y + offset))
+    page.mouse.move(4, 4)
+    page.wait_for_timeout(1600)
+    page.screenshot(path=str(FIGS / f"web_{name}.png"), timeout=90_000)
+
+
+def take(only):
+    failed = []
+    with sync_playwright() as p:
+        browser = launch(p)
+        wide, narrow = new_context(browser, SHOT, device_scale_factor=2), new_context(browser, PAIR, device_scale_factor=2)
+        for ctx in (wide, narrow):
+            ctx.set_default_timeout(60_000)
+        for name, fn in build(open_page, screen, FIGS).items():
+            if only and name not in only:
+                continue
+            ctx = narrow if name in IN_PAIRS else wide
+            try:
+                fn(ctx, name)
+                print("CHỤP ", name, flush=True)
+            except PwError as e:
+                failed.append(name)
+                print("THIẾU", name, str(e).splitlines()[0], flush=True)
+            for g in ctx.pages:
+                g.close()
+        browser.close()
+    return failed
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", default="")
-    ap.add_argument("--heavy", action="store_true", help="kiểm cả các trang nạp mô hình, tốn thêm vài GB commit")
-    ap.add_argument("--out", default=None, help="thư mục ảnh thay cho figures, dùng khi thử giao diện")
+    ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
-    global FIGS, MOBILE_DIR
-    FIGS = Path(args.out) if args.out else FIGS
-    MOBILE_DIR = args.out
-    names = [n for n in PAGES if n in args.only.split(",")] if args.only else [n for n in PAGES if args.heavy or n not in HEAVY]
-    report = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "desktop": [], "mobile": []}
-    with sync_playwright() as p:
-        # Dùng Chrome đã cài trên máy, không tải thêm trình duyệt vào D:/DevCache/playwright
-        browser = p.chromium.launch(channel="chrome", args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
-        desktop = browser.new_context(viewport={"width": 1440, "height": 900}, color_scheme="dark")
-        mobile = browser.new_context(viewport={"width": 390, "height": 844}, color_scheme="light", device_scale_factor=2)
-        for n in names:
-            report["desktop"].append(visit(desktop, n, True))
-            report["mobile"].append(visit(mobile, n, False))
-        browser.close()
+    bad = 0
     if not args.only:
+        report = run_checks()
         OUT.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
-    for key in ("desktop", "mobile"):
-        for r in report[key]:
-            state = "LIVE" if r["live"] else "PENDING"
-            print(f"{key:8} {r['page']:9} {state:8} overflow={r['overflow_px']} errors={r['console_errors']}")
-    return 1 if any(r["console_errors"] or r["overflow_px"] > 0 for k in ("desktop", "mobile") for r in report[k]) else 0
+        print(json.dumps(report["summary"], ensure_ascii=False))
+        for view, rows in report["views"].items():
+            for r in rows:
+                if r["console_errors"] or r["overflow_px"] > 0 or r["clipped"] or r["bad_text"] or r["low_contrast"]:
+                    bad += 1
+                    print(view, json.dumps(r, ensure_ascii=False))
+    failed = [] if args.check else take(set(filter(None, args.only.split(","))))
+    sys.exit(bool(bad or failed))
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()
