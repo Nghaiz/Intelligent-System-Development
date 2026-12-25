@@ -6,4 +6,5 @@ $env:OLLAMA_HOST = "127.0.0.1:11434"
 $env:OLLAMA_MAX_LOADED_MODELS = "1"
 $env:OLLAMA_NUM_PARALLEL = "1"
 $env:OLLAMA_KEEP_ALIVE = "5m"
+$env:LLAMA_ARG_CACHE_RAM = "256"   # mặc định 8 GB đệm lời nhắc trong RAM, đủ làm cạn bộ nhớ máy
 & (Join-Path $tlf "bin\ollama.exe") serve

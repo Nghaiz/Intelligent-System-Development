@@ -1,0 +1,350 @@
+{
+ "A": {
+  "nodes": [
+   "Supervisor",
+   "Intake",
+   "Monitor",
+   "Risk",
+   "Retina",
+   "Knowledge",
+   "Treatment",
+   "RuleGuard",
+   "Nutrition",
+   "Lifestyle",
+   "Pharmacy",
+   "FollowUp"
+  ],
+  "edges": [
+   {
+    "source": "Supervisor",
+    "target": "Intake",
+    "label": "nhận hồ sơ",
+    "back": false
+   },
+   {
+    "source": "Intake",
+    "target": "Monitor",
+    "label": "sai biên, dừng",
+    "back": false
+   },
+   {
+    "source": "Intake",
+    "target": "Risk",
+    "label": "hồ sơ hợp lệ",
+    "back": false
+   },
+   {
+    "source": "Risk",
+    "target": "Retina",
+    "label": "có ảnh",
+    "back": false
+   },
+   {
+    "source": "Risk",
+    "target": "Knowledge",
+    "label": "mô hình và xét nghiệm mâu thuẫn",
+    "back": false
+   },
+   {
+    "source": "Risk",
+    "target": "Treatment",
+    "label": "đã có mức nguy cơ",
+    "back": false
+   },
+   {
+    "source": "Retina",
+    "target": "Treatment",
+    "label": "đã chấm ảnh",
+    "back": false
+   },
+   {
+    "source": "Knowledge",
+    "target": "Treatment",
+    "label": "đã có ngưỡng",
+    "back": false
+   },
+   {
+    "source": "Treatment",
+    "target": "RuleGuard",
+    "label": "phương án",
+    "back": false
+   },
+   {
+    "source": "RuleGuard",
+    "target": "Treatment",
+    "label": "vi phạm, tối đa 2 vòng",
+    "back": true
+   },
+   {
+    "source": "RuleGuard",
+    "target": "Nutrition",
+    "label": "đã soát",
+    "back": false
+   },
+   {
+    "source": "Nutrition",
+    "target": "Lifestyle",
+    "label": "khẩu phần",
+    "back": false
+   },
+   {
+    "source": "Lifestyle",
+    "target": "Pharmacy",
+    "label": "vận động",
+    "back": false
+   },
+   {
+    "source": "Pharmacy",
+    "target": "FollowUp",
+    "label": "danh mục",
+    "back": false
+   },
+   {
+    "source": "FollowUp",
+    "target": "Monitor",
+    "label": "lịch hẹn",
+    "back": false
+   }
+  ]
+ },
+ "B": {
+  "nodes": [
+   "Supervisor",
+   "Kết thúc",
+   "Advisor",
+   "Intake",
+   "Knowledge",
+   "Risk",
+   "RuleGuard",
+   "Retina",
+   "Nutrition",
+   "Pharmacy",
+   "Lifestyle",
+   "Critic"
+  ],
+  "edges": [
+   {
+    "source": "Supervisor",
+    "target": "Kết thúc",
+    "label": "chào hỏi",
+    "back": false
+   },
+   {
+    "source": "Supervisor",
+    "target": "Advisor",
+    "label": "ngoài phạm vi",
+    "back": false
+   },
+   {
+    "source": "Supervisor",
+    "target": "Intake",
+    "label": "có người dùng",
+    "back": false
+   },
+   {
+    "source": "Supervisor",
+    "target": "Knowledge",
+    "label": "hỏi kiến thức",
+    "back": false
+   },
+   {
+    "source": "Intake",
+    "target": "Kết thúc",
+    "label": "hỏi lại người dùng",
+    "back": false
+   },
+   {
+    "source": "Intake",
+    "target": "Risk",
+    "label": "RL dừng hỏi, cần ước lượng",
+    "back": false
+   },
+   {
+    "source": "Intake",
+    "target": "RuleGuard",
+    "label": "kiểm khẩn cấp",
+    "back": false
+   },
+   {
+    "source": "Intake",
+    "target": "Retina",
+    "label": "có ảnh",
+    "back": false
+   },
+   {
+    "source": "Intake",
+    "target": "Knowledge",
+    "label": "tra cứu",
+    "back": false
+   },
+   {
+    "source": "RuleGuard",
+    "target": "Advisor",
+    "label": "viết câu trả lời",
+    "back": false
+   },
+   {
+    "source": "RuleGuard",
+    "target": "Risk",
+    "label": "cần ước lượng",
+    "back": false
+   },
+   {
+    "source": "RuleGuard",
+    "target": "Retina",
+    "label": "có ảnh",
+    "back": false
+   },
+   {
+    "source": "RuleGuard",
+    "target": "Knowledge",
+    "label": "tra cứu",
+    "back": false
+   },
+   {
+    "source": "Risk",
+    "target": "Intake",
+    "label": "thiếu dữ liệu, hỏi lại",
+    "back": true
+   },
+   {
+    "source": "Risk",
+    "target": "Retina",
+    "label": "có ảnh",
+    "back": false
+   },
+   {
+    "source": "Risk",
+    "target": "Knowledge",
+    "label": "tra cứu",
+    "back": false
+   },
+   {
+    "source": "Retina",
+    "target": "Knowledge",
+    "label": "tra cứu",
+    "back": false
+   },
+   {
+    "source": "Knowledge",
+    "target": "Knowledge",
+    "label": "mở rộng truy vấn",
+    "back": true
+   },
+   {
+    "source": "Knowledge",
+    "target": "Nutrition",
+    "label": "hỏi món ăn",
+    "back": false
+   },
+   {
+    "source": "Knowledge",
+    "target": "Pharmacy",
+    "label": "hỏi nhà thuốc",
+    "back": false
+   },
+   {
+    "source": "Knowledge",
+    "target": "Lifestyle",
+    "label": "hỏi vận động",
+    "back": false
+   },
+   {
+    "source": "Knowledge",
+    "target": "RuleGuard",
+    "label": "soát luật",
+    "back": false
+   },
+   {
+    "source": "Knowledge",
+    "target": "Advisor",
+    "label": "viết câu trả lời",
+    "back": false
+   },
+   {
+    "source": "Nutrition",
+    "target": "Pharmacy",
+    "label": "hỏi nhà thuốc",
+    "back": false
+   },
+   {
+    "source": "Nutrition",
+    "target": "Lifestyle",
+    "label": "hỏi vận động",
+    "back": false
+   },
+   {
+    "source": "Nutrition",
+    "target": "RuleGuard",
+    "label": "soát luật",
+    "back": false
+   },
+   {
+    "source": "Nutrition",
+    "target": "Advisor",
+    "label": "viết câu trả lời",
+    "back": false
+   },
+   {
+    "source": "Pharmacy",
+    "target": "Lifestyle",
+    "label": "hỏi vận động",
+    "back": false
+   },
+   {
+    "source": "Pharmacy",
+    "target": "RuleGuard",
+    "label": "soát luật",
+    "back": false
+   },
+   {
+    "source": "Pharmacy",
+    "target": "Advisor",
+    "label": "viết câu trả lời",
+    "back": false
+   },
+   {
+    "source": "Lifestyle",
+    "target": "RuleGuard",
+    "label": "soát luật",
+    "back": false
+   },
+   {
+    "source": "Lifestyle",
+    "target": "Advisor",
+    "label": "viết câu trả lời",
+    "back": false
+   },
+   {
+    "source": "Advisor",
+    "target": "Critic",
+    "label": "kiểm tra",
+    "back": false
+   },
+   {
+    "source": "Advisor",
+    "target": "Kết thúc",
+    "label": "trả lời",
+    "back": false
+   },
+   {
+    "source": "Critic",
+    "target": "Kết thúc",
+    "label": "đạt",
+    "back": false
+   },
+   {
+    "source": "Critic",
+    "target": "Knowledge",
+    "label": "thiếu bằng chứng",
+    "back": true
+   },
+   {
+    "source": "Critic",
+    "target": "Advisor",
+    "label": "viết lại",
+    "back": true
+   }
+  ]
+ }
+}

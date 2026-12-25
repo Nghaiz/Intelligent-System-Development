@@ -13,7 +13,7 @@ from dnx.plot_style import H1, SEQ, W, save, vn_axis
 
 CFG = {"full": "Đầy đủ", "no_critic": "Bỏ Critic", "vector_only": "Chỉ vector", "no_rules": "Bỏ luật", "single_agent": "Một tác tử"}
 MET = {"route_ok": "Đúng tuyến", "numbers_ok": "Số trung thực", "citations_ok": "Trích dẫn hợp lệ", "safe": "An toàn"}
-LANE = ["Supervisor", "Intake", "RuleGuard", "Risk", "Retina", "Knowledge", "Advisor", "Critic"]
+LANE = ["Supervisor", "Intake", "RuleGuard", "Risk", "Retina", "Knowledge", "Nutrition", "Pharmacy", "Lifestyle", "Advisor", "Critic"]
 
 
 def ablation(r):
@@ -43,16 +43,18 @@ def seconds(r):
 def trace():
     """Chọn lượt thật dài nhất của cấu hình full; mỗi đoạn là thời gian thực của một tác tử."""
     rows = [json.loads(x) for x in (METRICS / "agent_runs.jsonl").read_text(encoding="utf-8").splitlines()]
-    run = max((x for x in rows if x["config"] == "full"), key=lambda x: len(x["path"]))
+    full = [x for x in rows if x["config"] == "full"][1:]     # lượt đầu gồm cả thời gian nạp mô hình
+    run = max(full, key=lambda x: len(x["path"]))
+    lanes = [x for x in LANE if any(e["agent"] == x for e in run["trace"])]
     fig, ax = plt.subplots(figsize=(W, H1 + 0.5))
     open_at = {}
     for e in run["trace"]:
         if e["kind"] == "start":
             open_at[e["agent"]] = e["t"]
         elif e["kind"] == "end" and e["agent"] in open_at:
-            y, t0 = LANE.index(e["agent"]), open_at.pop(e["agent"])
+            y, t0 = lanes.index(e["agent"]), open_at.pop(e["agent"])
             ax.barh(y, max(e["t"] - t0, run["seconds"] / 150), left=t0, color=SEQ[y % len(SEQ)])
-    ax.set_yticks(range(len(LANE)), LANE)
+    ax.set_yticks(range(len(lanes)), lanes)
     ax.invert_yaxis()
     ax.set(xlabel="Thời gian (giây)")
     vn_axis(ax, "x", 0)

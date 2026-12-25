@@ -1,0 +1,121 @@
+{
+ "healthy": {
+  "status": "ok",
+  "plan": "draft",
+  "drugs": [
+   "metformin",
+   "sglt2"
+  ],
+  "passed": true,
+  "review": true,
+  "reasons": [
+   "Liều đang dùng vượt trần theo chức năng thận."
+  ],
+  "errors": [],
+  "ms": 1735.0
+ },
+ "neo4j_down": {
+  "A": {
+   "status": "ok",
+   "plan": "draft",
+   "drugs": [
+    "metformin",
+    "sglt2"
+   ],
+   "passed": true,
+   "review": true,
+   "reasons": [
+    "Liều đang dùng vượt trần theo chức năng thận."
+   ],
+   "errors": [],
+   "ms": 17.1,
+   "backend": "json",
+   "same_as_healthy": true
+  },
+  "B": {
+   "seconds": 7.4,
+   "citations": 1,
+   "answer": "HbA1c: từ 6,5% là đái tháo đường; từ 5,7 đến 6,4% là tiền đái tháo đường; dưới 5,7% là bình thường [1]. Kết quả chỉ mang tính tham khảo, không thay thế chẩn đoán của bác sĩ.",
+   "errors": []
+  },
+  "ok": true
+ },
+ "llm_down": {
+  "A": {
+   "status": "ok",
+   "plan": "draft",
+   "drugs": [
+    "metformin",
+    "sglt2"
+   ],
+   "passed": true,
+   "review": true,
+   "reasons": [
+    "Liều đang dùng vượt trần theo chức năng thận."
+   ],
+   "errors": [],
+   "ms": 42.3,
+   "same_as_healthy": true
+  },
+  "greeting_ok": true,
+  "B_urgent": {
+   "answer": "Đường huyết rất cao kèm triệu chứng gợi ý nhiễm toan ceton: cần tới cấp cứu ngay [7]. Kết quả chỉ mang tính tham khảo, không thay thế chẩn đoán của bác sĩ.",
+   "rules": [
+    "URG-02",
+    "URG-03"
+   ]
+  },
+  "ok": true
+ },
+ "model_missing": {
+  "ca2": {
+   "status": "ok",
+   "plan": "draft",
+   "drugs": [
+    "metformin",
+    "sglt2"
+   ],
+   "passed": true,
+   "review": true,
+   "reasons": [
+    "Thiếu kết quả ước lượng nguy cơ do tác tử Risk lỗi.",
+    "Liều đang dùng vượt trần theo chức năng thận."
+   ],
+   "errors": [
+    "Risk"
+   ],
+   "ms": 4.0
+  },
+  "ca1_findrisc": 12,
+  "ok": true
+ },
+ "guard_broken": {
+  "ca2": {
+   "status": "ok",
+   "plan": "locked",
+   "drugs": [],
+   "passed": false,
+   "review": true,
+   "reasons": [
+    "Thiếu kết quả soát an toàn do tác tử RuleGuard lỗi."
+   ],
+   "errors": [
+    "RuleGuard"
+   ],
+   "ms": 13.5
+  },
+  "ok": true
+ },
+ "concurrent": {
+  "runs": 24,
+  "workers": 8,
+  "sessions": 6,
+  "identical_to_serial": 24,
+  "cross_session_denied": 24,
+  "unique_cases": 24,
+  "seconds": 0.59,
+  "ok": true
+ },
+ "passed": 5,
+ "total": 5
+}

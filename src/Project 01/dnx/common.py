@@ -30,7 +30,7 @@ MODELS = ROOT / "models"
 OUT = ROOT / "outputs"
 METRICS = OUT / "metrics"
 LOGS = OUT / "logs"
-REPORT = ROOT.parents[1] / "Report" / "Project 01"
+REPORT = ROOT.parents[1] / "Report" / "Project Thi"
 GEN = REPORT / "generated"
 FIGS = REPORT / "figures"
 # Mô hình Hugging Face tải bằng scripts/download_models.py (chỉ safetensors, không trust_remote_code).

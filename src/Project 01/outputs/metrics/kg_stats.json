@@ -1,11 +1,11 @@
 {
- "nodes": 108749,
- "relationships": 902689,
+ "nodes": 109189,
+ "relationships": 904438,
  "by_label": {
   "Entity": 34406,
   "Article": 22518,
-  "Chunk": 51161,
-  "Document": 568,
+  "Chunk": 51360,
+  "Document": 569,
   "Threshold": 22,
   "Feature": 22,
   "Rule": 44,
@@ -25,7 +25,15 @@
   "Test": 32,
   "RiskFactor": 28,
   "Complication": 87,
-  "Lifestyle": 29
+  "Lifestyle": 29,
+  "DrugClass": 10,
+  "Drug": 21,
+  "Product": 33,
+  "Device": 9,
+  "Food": 63,
+  "Condition": 17,
+  "GuidelineRule": 77,
+  "Guideline": 10
  },
  "by_type": {
   "INTERACTS": 37515,
@@ -45,14 +53,14 @@
   "INCLUDES": 142,
   "PARTICIPATES": 139545,
   "HAS_MESH": 208066,
-  "FROM_SOURCE": 23086,
+  "FROM_SOURCE": 23087,
   "CO_OCCURS": 1430,
-  "PART_OF": 51161,
-  "SAME_AS": 696,
-  "MENTIONS": 357832,
+  "PART_OF": 51360,
+  "SAME_AS": 716,
+  "MENTIONS": 358921,
   "HAS_THRESHOLD": 22,
-  "EVIDENCED_BY": 22,
-  "MAPS_TO": 28,
+  "EVIDENCED_BY": 96,
+  "MAPS_TO": 57,
   "USES_FEATURE": 35,
   "PREVENTS": 21,
   "DIAGNOSED_BY": 20,
@@ -60,10 +68,19 @@
   "AFFECTS": 16,
   "RISK_FACTOR_FOR": 69,
   "COMPLICATION_OF": 22,
-  "ASSOCIATED_WITH": 1
+  "ASSOCIATED_WITH": 1,
+  "CITED_FROM": 176,
+  "IN_CLASS": 21,
+  "CONTRAINDICATED_IN": 5,
+  "CAUTION_IN": 31,
+  "RECOMMENDED_FOR": 12,
+  "RISK_OF": 3,
+  "HAS_TARGET": 12,
+  "CAN_BE_REPLACED_BY": 44,
+  "DISPENSED_AS": 33
  },
- "chunks": 51164,
- "ts": "2026-11-06T12:01:03",
+ "chunks": 51363,
+ "ts": "2026-12-25T00:45:50",
  "samples": {
   "thuoc_dieu_tri_t2dm": {
    "cypher": "MATCH (c:Compound)-[:TREATS]->(d:Disease {name:'type 2 diabetes mellitus'}) RETURN c.name AS thuoc ORDER BY thuoc LIMIT 10",
@@ -317,6 +334,39 @@
   "kept_nodes": 25754,
   "budget": 260000
  },
- "n_labels": 24,
- "n_rel_types": 33
+ "n_labels": 32,
+ "n_rel_types": 42,
+ "clinical": {
+  "nodes": 440,
+  "rels": 1749,
+  "labels": {
+   "Chunk": 199,
+   "GuidelineRule": 77,
+   "Food": 63,
+   "Product": 33,
+   "Drug": 21,
+   "Condition": 17,
+   "Guideline": 10,
+   "DrugClass": 10,
+   "Device": 9,
+   "Document": 1
+  },
+  "relations": {
+   "MENTIONS": 1089,
+   "PART_OF": 199,
+   "CITED_FROM": 176,
+   "EVIDENCED_BY": 74,
+   "CAN_BE_REPLACED_BY": 44,
+   "DISPENSED_AS": 33,
+   "CAUTION_IN": 31,
+   "MAPS_TO": 29,
+   "IN_CLASS": 21,
+   "SAME_AS": 20,
+   "RECOMMENDED_FOR": 12,
+   "HAS_TARGET": 12,
+   "CONTRAINDICATED_IN": 5,
+   "RISK_OF": 3,
+   "FROM_SOURCE": 1
+  }
+ }
 }

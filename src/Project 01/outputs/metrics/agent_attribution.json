@@ -1,0 +1,21 @@
+{
+ "n_sentences": 99,
+ "false_rate": 0.05,
+ "lexical": {
+  "threshold": 0.5278508771929823,
+  "median_own": 0.6666666666666666,
+  "median_other": 0.2727272727272727,
+  "used": 0.6,
+  "recall_own": 0.5050505050505051,
+  "false_at_used": 0.030303030303030304
+ },
+ "dense": {
+  "n": 4,
+  "threshold": 0.7819572150707245,
+  "median_own": 0.7649779319763184,
+  "median_other": 0.7815538644790649,
+  "used": 0.83,
+  "recall_own": 0.0,
+  "false_at_used": 0.0
+ }
+}

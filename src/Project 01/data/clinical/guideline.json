@@ -1,0 +1,697 @@
+{
+ "source": "QĐ 5481/QĐ-BYT ngày 30/12/2020, Bộ Y tế",
+ "pdf_pages": 77,
+ "page_note": "Số trang in trên văn bản; trang PDF = trang in + 2.",
+ "rules": [
+  {
+   "id": "GL-01",
+   "topic": "diagnosis",
+   "text": "Chẩn đoán xác định cần 2 kết quả trên ngưỡng trong cùng một mẫu máu hoặc ở 2 thời điểm khác nhau; riêng đường huyết bất kỳ kèm triệu chứng thì một lần là đủ.",
+   "quote": "Chẩn đoán xác định nếu có 2 kết quả trên ngưỡng chẩn đoán trong cùng 1 mẫu máu xét nghiệm hoặc ở 2 thời điểm khác nhau",
+   "page": 9,
+   "source": "QĐ 5481/QĐ-BYT, trang 9"
+  },
+  {
+   "id": "GL-02",
+   "topic": "diagnosis",
+   "text": "Tầm soát người trưởng thành có BMI từ 23 trở lên kèm một yếu tố nguy cơ, và mọi người từ 45 tuổi.",
+   "quote": "Người trưởng thành ở bất kỳ tuổi nào có thừa cân hoặc béo phì (BMI ≥ 23 kg/m2)",
+   "page": 9,
+   "source": "QĐ 5481/QĐ-BYT, trang 9"
+  },
+  {
+   "id": "GL-03",
+   "topic": "diagnosis",
+   "text": "Kết quả bình thường thì xét nghiệm lại sau 1 đến 3 năm.",
+   "quote": "xét nghiệm sẽ được làm lại trong vòng 1- 3 năm sau",
+   "page": 10,
+   "source": "QĐ 5481/QĐ-BYT, trang 10"
+  },
+  {
+   "id": "GL-04",
+   "topic": "diagnosis",
+   "text": "Đường huyết đói được đo sau khi nhịn ăn ít nhất 8 giờ.",
+   "quote": "ít nhất 8 giờ",
+   "page": 9,
+   "source": "QĐ 5481/QĐ-BYT, trang 9"
+  },
+  {
+   "id": "GL-05",
+   "topic": "treatment",
+   "text": "Metformin cùng thay đổi lối sống là lựa chọn đầu tiên cho đái tháo đường típ 2.",
+   "quote": "Metformin là lựa chọn đầu tiên để điều trị BN ĐTĐ típ 2 cùng với thay đổi lối sống",
+   "page": 22,
+   "source": "QĐ 5481/QĐ-BYT, trang 22"
+  },
+  {
+   "id": "GL-06",
+   "topic": "treatment",
+   "text": "Chỉ thay đổi lối sống đơn thuần khi mới chẩn đoán, chưa có biến chứng mạn và đường huyết gần bình thường.",
+   "quote": "Thay đổi lối sống đơn thuần chỉ thực hiện ở những BN mới chẩn đoán, chưa có biến chứng mạn và mức đường huyết gần bình thường.",
+   "page": 22,
+   "source": "QĐ 5481/QĐ-BYT, trang 22"
+  },
+  {
+   "id": "GL-07",
+   "topic": "treatment",
+   "text": "Có bệnh tim mạch do xơ vữa: ưu tiên đồng vận GLP-1 hoặc ức chế SGLT2 nếu mức lọc cầu thận phù hợp.",
+   "quote": "ưu tiên lựa chọn thuốc đồng vận thụ thể GLP-1 với các lợi ích rõ ràng trên tim mạch hoặc thuốc ức chế kênh đồng vận chuyển natri-glucose",
+   "page": 23,
+   "source": "QĐ 5481/QĐ-BYT, trang 23"
+  },
+  {
+   "id": "GL-08",
+   "topic": "treatment",
+   "text": "Có suy tim hoặc bệnh thận mạn: cân nhắc ức chế SGLT2; không dùng được thì bổ sung đồng vận GLP-1.",
+   "quote": "Đối tượng mắc kèm suy tim hoặc bệnh thận mạn: cân nhắc dùng Ức chế SGLT2",
+   "page": 23,
+   "source": "QĐ 5481/QĐ-BYT, trang 23"
+  },
+  {
+   "id": "GL-09",
+   "topic": "treatment",
+   "text": "Không phối hợp các thuốc cùng nhóm, cùng cơ chế tác dụng.",
+   "quote": "Không lựa chọn các thuốc cùng 1 nhóm, cùng cơ chế tác dụng.",
+   "page": 23,
+   "source": "QĐ 5481/QĐ-BYT, trang 23"
+  },
+  {
+   "id": "GL-10",
+   "topic": "treatment",
+   "text": "Cân nhắc dùng sớm insulin khi sụt cân, có triệu chứng tăng đường huyết, HbA1c từ 9 % hoặc đường huyết từ 300 mg/dL.",
+   "quote": "nếu mức A1C ≥9% hoặc mức glucose huyết rất cao ≥300 mg/dL (16.7 mmol/L)",
+   "page": 23,
+   "source": "QĐ 5481/QĐ-BYT, trang 23"
+  },
+  {
+   "id": "GL-11",
+   "topic": "treatment",
+   "text": "Không đạt HbA1c mục tiêu với thuốc uống: đồng vận GLP-1 được ưu tiên hơn insulin.",
+   "quote": "thuốc đồng vận thụ thể GLP-1 được ưu tiên hơn là insulin",
+   "page": 23,
+   "source": "QĐ 5481/QĐ-BYT, trang 23"
+  },
+  {
+   "id": "GL-12",
+   "topic": "treatment",
+   "text": "Đánh giá lại chiến lược điều trị mỗi 3 tháng.",
+   "quote": "Cần đánh giá lại chiến lược điều trị mỗi 3 tháng và điều chỉnh nếu cần",
+   "page": 23,
+   "source": "QĐ 5481/QĐ-BYT, trang 23"
+  },
+  {
+   "id": "GL-13",
+   "topic": "nutrition",
+   "text": "Năng lượng khởi đầu 20 đến 30 kcal cho mỗi kg cân nặng lý tưởng mỗi ngày.",
+   "quote": "Có thể khởi đầu với mức năng lượng 20-30 kcal/kg cân nặng lý tưởng/ngày.",
+   "page": 29,
+   "source": "QĐ 5481/QĐ-BYT, trang 29"
+  },
+  {
+   "id": "GL-14",
+   "topic": "nutrition",
+   "text": "Cân nặng lý tưởng = chiều cao (m) bình phương nhân 22.",
+   "quote": "Cân nặng lý tưởng = Chiều cao (m) X chiều cao (m) X 22",
+   "page": 28,
+   "source": "QĐ 5481/QĐ-BYT, trang 28"
+  },
+  {
+   "id": "GL-15",
+   "topic": "nutrition",
+   "text": "Glucid chiếm 50 đến 60 % năng lượng, tối thiểu 130 g mỗi ngày.",
+   "quote": "Lượng Glucid ăn vào nên chiếm 50 – 60% tổng số năng lượng.",
+   "page": 29,
+   "source": "QĐ 5481/QĐ-BYT, trang 29"
+  },
+  {
+   "id": "GL-16",
+   "topic": "nutrition",
+   "text": "Lipid 20 đến 25 % năng lượng, chất béo bão hòa dưới 10 %.",
+   "quote": "Chất béo bão hòa nên dưới 10% tổng năng lượng",
+   "page": 30,
+   "source": "QĐ 5481/QĐ-BYT, trang 30"
+  },
+  {
+   "id": "GL-17",
+   "topic": "nutrition",
+   "text": "Protein 1 đến 1,2 g/kg/ngày khi không có protein niệu và suy thận.",
+   "quote": "Khuyến cáo mức cung cấp Protein là 1g-1,2g/kg cân nặng/ ngày",
+   "page": 30,
+   "source": "QĐ 5481/QĐ-BYT, trang 30"
+  },
+  {
+   "id": "GL-18",
+   "topic": "nutrition",
+   "text": "Có biến chứng thận: protein 0,8 g/kg cân nặng/ngày.",
+   "quote": "BN có biến chứng thận, khuyến cáo mức protein là 0,8g/kg cân nặng/ngày.",
+   "page": 30,
+   "source": "QĐ 5481/QĐ-BYT, trang 30"
+  },
+  {
+   "id": "GL-19",
+   "topic": "nutrition",
+   "text": "Muối dưới 5 g mỗi ngày.",
+   "quote": "Nên ăn nhạt tương đối, < 5g muối/ngày (2,000 mg Na/ngày)",
+   "page": 31,
+   "source": "QĐ 5481/QĐ-BYT, trang 31"
+  },
+  {
+   "id": "GL-20",
+   "topic": "nutrition",
+   "text": "Chất xơ 20 đến 30 g mỗi ngày.",
+   "quote": "Nhu cầu: 20 – 30g/ngày.",
+   "page": 31,
+   "source": "QĐ 5481/QĐ-BYT, trang 31"
+  },
+  {
+   "id": "GL-21",
+   "topic": "nutrition",
+   "text": "Chọn trái cây đường huyết thấp như ổi, lê, táo, cam; hạn chế dưa hấu, vải, nhãn, xoài.",
+   "quote": "Chọn những trái cây có chỉ số đường huyết thấp: ổi, lê, táo, cam.",
+   "page": 31,
+   "source": "QĐ 5481/QĐ-BYT, trang 31"
+  },
+  {
+   "id": "GL-22",
+   "topic": "nutrition",
+   "text": "Ăn trái cây nguyên miếng, không uống nước ép.",
+   "quote": "Ăn trái cây nên ăn nguyên múi, nguyên miếng không nên ăn nước ép trái cây",
+   "page": 31,
+   "source": "QĐ 5481/QĐ-BYT, trang 31"
+  },
+  {
+   "id": "GL-23",
+   "topic": "nutrition",
+   "text": "Ưu tiên ngũ cốc nguyên hạt như gạo lứt, rau, đậu.",
+   "quote": "các loại ngũ cốc nguyên hạt như gạo lứt/gạo lật",
+   "page": 29,
+   "source": "QĐ 5481/QĐ-BYT, trang 29"
+  },
+  {
+   "id": "GL-24",
+   "topic": "nutrition",
+   "text": "Rượu không quá 1 đến 2 đơn vị, một đơn vị tương đương 300 mL bia.",
+   "quote": "không quá 1-2 đơn vị rượu",
+   "page": 31,
+   "source": "QĐ 5481/QĐ-BYT, trang 31"
+  },
+  {
+   "id": "GL-25",
+   "topic": "lifestyle",
+   "text": "Đi bộ tổng cộng 150 phút mỗi tuần hoặc 30 phút mỗi ngày, không nghỉ 2 ngày liên tiếp.",
+   "quote": "đi bộ tổng cộng 150 phút mỗi tuần (hoặc 30 phút mỗi ngày), không nên ngưng luyện tập 2 ngày liên tiếp.",
+   "page": 28,
+   "source": "QĐ 5481/QĐ-BYT, trang 28"
+  },
+  {
+   "id": "GL-26",
+   "topic": "lifestyle",
+   "text": "Tập kháng lực 2 đến 3 lần mỗi tuần.",
+   "quote": "Mỗi tuần nên tập kháng lực 2-3 lần (kéo dây thun, nâng tạ).",
+   "page": 28,
+   "source": "QĐ 5481/QĐ-BYT, trang 28"
+  },
+  {
+   "id": "GL-27",
+   "topic": "lifestyle",
+   "text": "Đứng dậy đi lại sau mỗi 20 đến 30 phút ngồi.",
+   "quote": "Tránh ngồi kéo dài và mỗi 20 tới 30 phút nên đứng dậy đi lại.",
+   "page": 28,
+   "source": "QĐ 5481/QĐ-BYT, trang 28"
+  },
+  {
+   "id": "GL-28",
+   "topic": "lifestyle",
+   "text": "Có thể chia nhỏ: đi bộ 10 đến 15 phút sau mỗi bữa ăn chính.",
+   "quote": "đi bộ sau 3 bữa ăn, mỗi lần 10-15 phút",
+   "page": 28,
+   "source": "QĐ 5481/QĐ-BYT, trang 28"
+  },
+  {
+   "id": "GL-29",
+   "topic": "lifestyle",
+   "text": "Không tập khi đường huyết trên 14,0 hoặc dưới 5,5 mmol/L, hoặc thấy đói, mệt.",
+   "quote": "Không tập thể dục nếu glucose huyết >14,0 hoặc <5,5 mmol/L, hoặc cảm thấy đói, mệt.",
+   "page": 27,
+   "source": "QĐ 5481/QĐ-BYT, trang 27"
+  },
+  {
+   "id": "GL-30",
+   "topic": "lifestyle",
+   "text": "Dùng insulin hoặc thuốc kích thích tiết insulin: đo đường huyết trước và sau tập.",
+   "quote": "Do đó cần chú ý theo dõi đường huyết trước và sau tập.",
+   "page": 27,
+   "source": "QĐ 5481/QĐ-BYT, trang 27"
+  },
+  {
+   "id": "GL-31",
+   "topic": "lifestyle",
+   "text": "Thừa cân, béo phì: giảm 5 đến 10 % cân nặng trong 3 đến 6 tháng.",
+   "quote": "mục tiêu giảm 5-10% trọng lượng cơ thể trong vòng 3-6 tháng",
+   "page": 28,
+   "source": "QĐ 5481/QĐ-BYT, trang 28"
+  },
+  {
+   "id": "GL-32",
+   "topic": "lifestyle",
+   "text": "Không hút thuốc, không uống rượu bia.",
+   "quote": "không hút thuốc, không uống rượu bia",
+   "page": 18,
+   "source": "QĐ 5481/QĐ-BYT, trang 18"
+  },
+  {
+   "id": "GL-33",
+   "topic": "lifestyle",
+   "text": "Vòng eo dưới 80 cm ở nữ, dưới 90 cm ở nam.",
+   "quote": "Vòng eo < 80 cm (Nữ), vòng eo < 90 cm (Nam).",
+   "page": 28,
+   "source": "QĐ 5481/QĐ-BYT, trang 28"
+  },
+  {
+   "id": "GL-34",
+   "topic": "followup",
+   "text": "Mới phát hiện hoặc đang chỉnh thuốc: tái khám sau 0,5 đến 1 tháng.",
+   "quote": "Giai đoạn mới phát hiện, đang điều chỉnh thuốc: tái khám 0,5-1 tháng/lần",
+   "page": 16,
+   "source": "QĐ 5481/QĐ-BYT, trang 16"
+  },
+  {
+   "id": "GL-35",
+   "topic": "followup",
+   "text": "Đã ổn định: khám định kỳ mỗi 1 đến 2 tháng.",
+   "quote": "BN ổn định: khám định kỳ mỗi 1-2 tháng/lần",
+   "page": 16,
+   "source": "QĐ 5481/QĐ-BYT, trang 16"
+  },
+  {
+   "id": "GL-36",
+   "topic": "followup",
+   "text": "Xét nghiệm HbA1c mỗi quý khi thay đổi điều trị hoặc chưa đạt mục tiêu, ít nhất 2 lần mỗi năm khi đã ổn định.",
+   "quote": "Thực hiện xét nghiệm HbA1c ít nhất 2 lần trong 1 năm ở những người bệnh đáp ứng mục tiêu điều trị",
+   "page": 20,
+   "source": "QĐ 5481/QĐ-BYT, trang 20"
+  },
+  {
+   "id": "GL-37",
+   "topic": "followup",
+   "text": "Đánh giá albumin niệu và mức lọc cầu thận ít nhất mỗi năm một lần.",
+   "quote": "Ít nhất mỗi năm một lần đánh giá albumin niệu và mức lọc cầu thận",
+   "page": 49,
+   "source": "QĐ 5481/QĐ-BYT, trang 49"
+  },
+  {
+   "id": "GL-38",
+   "topic": "followup",
+   "text": "Đánh giá bàn chân toàn diện ít nhất mỗi năm một lần.",
+   "quote": "Thực hiện đánh giá bàn chân toàn diện ít nhất mỗi năm một lần",
+   "page": 51,
+   "source": "QĐ 5481/QĐ-BYT, trang 51"
+  },
+  {
+   "id": "GL-39",
+   "topic": "followup",
+   "text": "Không dùng insulin hay sulfonylurea: đo đường huyết mao mạch 2 đến 3 lần mỗi tuần.",
+   "quote": "Chỉ cần đo 2 – 3 lần mỗi tuần",
+   "page": 56,
+   "source": "QĐ 5481/QĐ-BYT, trang 56"
+  },
+  {
+   "id": "GL-40",
+   "topic": "followup",
+   "text": "Hạ đường huyết khoảng 54 mg/dL thường có tim đập nhanh, vã mồ hôi; đo ngay và ăn 1 đến 2 viên đường.",
+   "quote": "cần đo glucose huyết mao mạch ngay (nếu có máy) và ăn 1-2 viên đường",
+   "page": 72,
+   "source": "QĐ 5481/QĐ-BYT, trang 72"
+  },
+  {
+   "id": "GL-41",
+   "topic": "nutrition",
+   "text": "Giữ ba bữa chính trong ngày; bữa phụ tùy từng người.",
+   "quote": "BN cần duy trì 3 bữa ăn chính trong ngày. Bữa phụ của BN cần cá nhân hóa",
+   "page": 32,
+   "source": "QĐ 5481/QĐ-BYT, trang 32"
+  },
+  {
+   "id": "GL-42",
+   "topic": "nutrition",
+   "text": "Đường huyết đã kiểm soát tốt thì không chia nhỏ bữa ăn.",
+   "quote": "BN kiểm soát tốt đường huyết không khuyến cáo chia nhỏ bữa ăn.",
+   "page": 32,
+   "source": "QĐ 5481/QĐ-BYT, trang 32"
+  },
+  {
+   "id": "GL-43",
+   "topic": "nutrition",
+   "text": "Dùng insulin hoặc thuốc kích thích tiết insulin: có bữa phụ vào lúc dễ hạ đường huyết.",
+   "quote": "nếu có nguy cơ bị hạ đường huyết vào thời điểm nào trong ngày thì nên có bữa phụ vào thời điểm đó.",
+   "page": 32,
+   "source": "QĐ 5481/QĐ-BYT, trang 32"
+  },
+  {
+   "id": "GL-44",
+   "topic": "nutrition",
+   "text": "Bữa phụ chiếm 10 đến 15 % năng lượng cả ngày.",
+   "quote": "bữa phụ chỉ nên chiếm 10-15% tổng số năng lượng trong ngày.",
+   "page": 32,
+   "source": "QĐ 5481/QĐ-BYT, trang 32"
+  },
+  {
+   "id": "GL-45",
+   "topic": "nutrition",
+   "text": "Có bệnh gan, thận: hỏi bác sĩ hoặc chuyên gia dinh dưỡng về bữa phụ.",
+   "quote": "BN có bệnh lý gan, thận nên hỏi bác sĩ hoặc chuyên gia",
+   "page": 32,
+   "source": "QĐ 5481/QĐ-BYT, trang 32"
+  },
+  {
+   "id": "GL-46",
+   "topic": "monitoring",
+   "text": "Tự đo nhiều thời điểm trong ngày: lúc đói, sau ăn, trước khi đi ngủ.",
+   "quote": "đối với ĐTĐ típ 2 có thể đo lúc đói, sau ăn, trước khi đi ngủ",
+   "page": 17,
+   "source": "QĐ 5481/QĐ-BYT, trang 17"
+  },
+  {
+   "id": "GL-47",
+   "topic": "monitoring",
+   "text": "Đường huyết đã tương đối ổn định thì đo thưa hơn.",
+   "quote": "Khi glucose huyết đã tương đối ổn định, có thể đo glucose huyết với tần xuất thưa hơn.",
+   "page": 17,
+   "source": "QĐ 5481/QĐ-BYT, trang 17"
+  },
+  {
+   "id": "GL-48",
+   "topic": "monitoring",
+   "text": "Mục tiêu sau ăn 1 đến 2 giờ: dưới 180 mg/dL (10,0 mmol/L).",
+   "quote": "<180 mg/dL (10,0 mmol/L)*",
+   "page": 19,
+   "source": "QĐ 5481/QĐ-BYT, trang 19"
+  },
+  {
+   "id": "GL-49",
+   "topic": "monitoring",
+   "text": "Insulin tiêm nhiều mũi: đo 4 lần mỗi ngày, trước 3 bữa ăn và lúc đi ngủ.",
+   "quote": "Đang điều trị insulin tích cực, nhiều mũi: Đo 4 lần/ngày, trước 3 bữa ăn và lúc đi ngủ",
+   "page": 56,
+   "source": "QĐ 5481/QĐ-BYT, trang 56"
+  },
+  {
+   "id": "GL-50",
+   "topic": "monitoring",
+   "text": "Insulin tiêm 2 đến 3 mũi: đo 3 lần mỗi ngày trước 3 bữa ăn.",
+   "quote": "tiêm 2 – 3 mũi/ngày: đo 3 lần/ngày vào trước 3 bữa ăn.",
+   "page": 56,
+   "source": "QĐ 5481/QĐ-BYT, trang 56"
+  },
+  {
+   "id": "GL-51",
+   "topic": "monitoring",
+   "text": "Insulin nền phối hợp thuốc uống: đo 2 lần mỗi ngày, trước bữa sáng và bữa tối.",
+   "quote": "insulin nền phối hợp với thuốc uống: Đo 2 lần/ngày vào trước bữa ăn sáng và tối",
+   "page": 57,
+   "source": "QĐ 5481/QĐ-BYT, trang 57"
+  },
+  {
+   "id": "GL-52",
+   "topic": "monitoring",
+   "text": "Đo thêm khi có dấu hiệu hạ đường huyết hoặc khi đổi chế độ ăn, luyện tập.",
+   "quote": "BN nên đo thêm khi có các dấu hiệu của hạ đường huyết hoặc khi thay đổi chế độ ăn, chế độ luyện tập.",
+   "page": 57,
+   "source": "QĐ 5481/QĐ-BYT, trang 57"
+  },
+  {
+   "id": "GL-53",
+   "topic": "hypo_sign",
+   "text": "Đói, bồn chồn, hoa mắt, vã mồ hôi, tay chân lạnh.",
+   "quote": "đói, bồn chồn, hoa mắt, vã mồ hôi, tay chân lạnh.",
+   "page": 72,
+   "source": "QĐ 5481/QĐ-BYT, trang 72"
+  },
+  {
+   "id": "GL-54",
+   "topic": "hypo_sign",
+   "text": "Khoảng 54 mg/dL: tim đập nhanh, hồi hộp, lạnh run, buồn nôn.",
+   "quote": "tim đập nhanh, hồi hộp, đổ mồ hôi, lạnh run",
+   "page": 72,
+   "source": "QĐ 5481/QĐ-BYT, trang 72"
+  },
+  {
+   "id": "GL-55",
+   "topic": "hypo_sign",
+   "text": "Dưới 50 mg/dL: bứt rứt, lú lẫn, nhìn mờ, nhức đầu, nói khó; nặng hơn có thể co giật, hôn mê.",
+   "quote": "bứt rứt, lú lẫn, nhìn mờ, mệt mỏi, nhức đầu, nói khó.",
+   "page": 72,
+   "source": "QĐ 5481/QĐ-BYT, trang 72"
+  },
+  {
+   "id": "GL-56",
+   "topic": "hypo_step",
+   "text": "Có máy thì đo ngay. Dưới 70 mg/dL (3,9 mmol/L) là hạ đường huyết.",
+   "quote": "<3,9 mmol/L hay 70mg/dL",
+   "page": 40,
+   "source": "QĐ 5481/QĐ-BYT, trang 40"
+  },
+  {
+   "id": "GL-57",
+   "topic": "hypo_step",
+   "text": "Còn tỉnh và tự uống được: uống 15 đến 20 g đường glucose pha nước, hoặc ăn uống thứ có đường thay thế.",
+   "quote": "bằng 15-20g glucose pha nước uống",
+   "page": 40,
+   "source": "QĐ 5481/QĐ-BYT, trang 40"
+  },
+  {
+   "id": "GL-58",
+   "topic": "hypo_step",
+   "text": "Đo lại sau 15 phút; vẫn thấp thì uống thêm một lần như trên.",
+   "quote": "Thử lại glucose huyết mao mạch sau 15 phút. Nếu vẫn còn thấp, điều trị nhắc lại liều như trên.",
+   "page": 40,
+   "source": "QĐ 5481/QĐ-BYT, trang 40"
+  },
+  {
+   "id": "GL-59",
+   "topic": "hypo_step",
+   "text": "Đường huyết về bình thường thì ăn nhẹ ngay để không bị hạ lại.",
+   "quote": "Nếu glucose huyết về bình thường: cho người bệnh ăn nhẹ ngay để tránh nguy cơ tái xuất hiện",
+   "page": 40,
+   "source": "QĐ 5481/QĐ-BYT, trang 40"
+  },
+  {
+   "id": "GL-60",
+   "topic": "hypo_step",
+   "text": "Lú lẫn, co giật hoặc không tự uống được: phải cấp cứu, gọi 115.",
+   "quote": "BN có rối loạn ý thức và/hoặc có thay đổi biểu hiện toàn thân cần xử trí cấp cứu",
+   "page": 40,
+   "source": "QĐ 5481/QĐ-BYT, trang 40"
+  },
+  {
+   "id": "GL-61",
+   "topic": "foot_care",
+   "text": "Tự xem bàn chân mỗi ngày để phát hiện sớm vết loét, nhất là khi đã giảm cảm giác ở chân.",
+   "quote": "tự khám chân hàng ngày để ngăn ngừa và phát hiện loét chân.",
+   "page": 27,
+   "source": "QĐ 5481/QĐ-BYT, trang 27"
+  },
+  {
+   "id": "GL-62",
+   "topic": "foot_care",
+   "text": "Mang giày vừa chân khi tập.",
+   "quote": "nên mang giày phù hợp khi tập thể dục",
+   "page": 27,
+   "source": "QĐ 5481/QĐ-BYT, trang 27"
+  },
+  {
+   "id": "GL-63",
+   "topic": "foot_care",
+   "text": "Nhờ bác sĩ xem bàn chân ở mỗi lần khám.",
+   "quote": "Tất cả các BN ĐTĐ phải được kiểm tra bàn chân vào mỗi lần khám bệnh.",
+   "page": 51,
+   "source": "QĐ 5481/QĐ-BYT, trang 51"
+  },
+  {
+   "id": "GL-64",
+   "topic": "foot_care",
+   "text": "Khám bàn chân toàn diện ít nhất mỗi năm một lần.",
+   "quote": "Thực hiện đánh giá bàn chân toàn diện ít nhất mỗi năm một lần",
+   "page": 51,
+   "source": "QĐ 5481/QĐ-BYT, trang 51"
+  }
+ ],
+ "thresholds": [
+  {
+   "id": "DX-01",
+   "test": "HbA1c",
+   "field": "hba1c",
+   "glucose_kind": null,
+   "op": ">=",
+   "value": 6.5,
+   "unit": "%",
+   "meaning": "diabetes",
+   "source": "QĐ 5481/QĐ-BYT, trang 9",
+   "url": "https://hoatieu.vn/phap-luat/quyet-dinh-5481-qd-byt-huong-dan-chan-doan-va-dieu-tri-dai-thao-duong-tip-2-205232",
+   "page": 9,
+   "quote": "HbA1c ≥ 6,5% (48 mmol/mol).",
+   "test_id": "T:hba1c"
+  },
+  {
+   "id": "DX-02",
+   "test": "Đường huyết đói",
+   "field": "glucose",
+   "glucose_kind": "fasting",
+   "op": ">=",
+   "value": 126,
+   "unit": "mg/dL",
+   "meaning": "diabetes",
+   "source": "QĐ 5481/QĐ-BYT, trang 9",
+   "url": "https://hoatieu.vn/phap-luat/quyet-dinh-5481-qd-byt-huong-dan-chan-doan-va-dieu-tri-dai-thao-duong-tip-2-205232",
+   "page": 9,
+   "quote": "Glucose huyết tương lúc đói ≥ 126 mg/dL (hay 7 mmol/L)",
+   "test_id": "T:fpg"
+  },
+  {
+   "id": "DX-03",
+   "test": "Đường huyết 2 giờ sau uống 75 g glucose",
+   "field": "glucose",
+   "glucose_kind": "ogtt",
+   "op": ">=",
+   "value": 200,
+   "unit": "mg/dL",
+   "meaning": "diabetes",
+   "source": "QĐ 5481/QĐ-BYT, trang 9",
+   "url": "https://hoatieu.vn/phap-luat/quyet-dinh-5481-qd-byt-huong-dan-chan-doan-va-dieu-tri-dai-thao-duong-tip-2-205232",
+   "page": 9,
+   "quote": "glucose bằng đường uống ≥ 200 mg/dL (hay 11,1 mmol/L)",
+   "test_id": "T:ogtt"
+  },
+  {
+   "id": "DX-04",
+   "test": "Đường huyết bất kỳ kèm triệu chứng",
+   "field": "glucose",
+   "glucose_kind": "random",
+   "op": ">=",
+   "value": 200,
+   "unit": "mg/dL",
+   "meaning": "diabetes",
+   "source": "QĐ 5481/QĐ-BYT, trang 9",
+   "url": "https://hoatieu.vn/phap-luat/quyet-dinh-5481-qd-byt-huong-dan-chan-doan-va-dieu-tri-dai-thao-duong-tip-2-205232",
+   "page": 9,
+   "quote": "mức glucose huyết tương bất kỳ ≥ 200 mg/dL",
+   "test_id": "T:rpg"
+  },
+  {
+   "id": "DX-05",
+   "test": "HbA1c",
+   "field": "hba1c",
+   "glucose_kind": null,
+   "op": "between",
+   "value": [
+    5.7,
+    6.4
+   ],
+   "unit": "%",
+   "meaning": "prediabetes",
+   "source": "NIDDK, Diabetes Tests & Diagnosis (tiêu chuẩn ADA)",
+   "url": "https://www.niddk.nih.gov/health-information/diabetes/overview/tests-diagnosis",
+   "page": null,
+   "quote": "Prediabetes | 5.7% to 6.4%",
+   "test_id": "T:hba1c"
+  },
+  {
+   "id": "DX-06",
+   "test": "Đường huyết đói",
+   "field": "glucose",
+   "glucose_kind": "fasting",
+   "op": "between",
+   "value": [
+    100,
+    125
+   ],
+   "unit": "mg/dL",
+   "meaning": "prediabetes",
+   "source": "NIDDK, Diabetes Tests & Diagnosis (tiêu chuẩn ADA)",
+   "url": "https://www.niddk.nih.gov/health-information/diabetes/overview/tests-diagnosis",
+   "page": null,
+   "quote": "100 to 125 mg/dL",
+   "test_id": "T:fpg"
+  },
+  {
+   "id": "DX-07",
+   "test": "Đường huyết 2 giờ sau uống 75 g glucose",
+   "field": "glucose",
+   "glucose_kind": "ogtt",
+   "op": "between",
+   "value": [
+    140,
+    199
+   ],
+   "unit": "mg/dL",
+   "meaning": "prediabetes",
+   "source": "NIDDK, Diabetes Tests & Diagnosis (tiêu chuẩn ADA)",
+   "url": "https://www.niddk.nih.gov/health-information/diabetes/overview/tests-diagnosis",
+   "page": null,
+   "quote": "140 to 199 mg/dL",
+   "test_id": "T:ogtt"
+  }
+ ],
+ "targets": {
+  "adult": {
+   "group": "Người trưởng thành, không mang thai",
+   "hba1c": "< 7,0 %",
+   "hba1c_max": 7.0,
+   "fpg": "80 đến 130 mg/dL",
+   "fpg_max": 130,
+   "source": "QĐ 5481/QĐ-BYT, trang 19",
+   "page": 19,
+   "quote": "80-130 mg/dL (4,4-7,2 mmol/L)*"
+  },
+  "young": {
+   "group": "Trẻ, mới chẩn đoán, không có bệnh tim mạch, ít nguy cơ hạ đường huyết",
+   "hba1c": "< 6,5 %",
+   "hba1c_max": 6.5,
+   "fpg": "80 đến 130 mg/dL",
+   "fpg_max": 130,
+   "source": "QĐ 5481/QĐ-BYT, trang 19",
+   "page": 19,
+   "quote": "Mục tiêu có thể thấp hơn (HbA1c <6,5%) ở BN trẻ, mới chẩn đoán, không có các bệnh lý tim mạch, nguy cơ hạ glucose máu thấp."
+  },
+  "elder_healthy": {
+   "group": "Người cao tuổi khỏe mạnh",
+   "hba1c": "< 7,5 %",
+   "hba1c_max": 7.5,
+   "fpg": "90 đến 130 mg/dL",
+   "fpg_max": 130,
+   "source": "QĐ 5481/QĐ-BYT, trang 19",
+   "page": 19,
+   "quote": "<7,5% 90-130"
+  },
+  "elder_multi": {
+   "group": "Người cao tuổi nhiều bệnh, sức khỏe trung bình",
+   "hba1c": "< 8,0 %",
+   "hba1c_max": 8.0,
+   "fpg": "90 đến 150 mg/dL",
+   "fpg_max": 150,
+   "source": "QĐ 5481/QĐ-BYT, trang 19",
+   "page": 19,
+   "quote": "<8,0% 90-150"
+  },
+  "elder_frail": {
+   "group": "Người cao tuổi nhiều bệnh phức tạp, sức khỏe kém",
+   "hba1c": "< 8,5 %",
+   "hba1c_max": 8.5,
+   "fpg": "100 đến 180 mg/dL",
+   "fpg_max": 180,
+   "source": "QĐ 5481/QĐ-BYT, trang 19",
+   "page": 19,
+   "quote": "<8,5% 100-180"
+  },
+  "pregnant": {
+   "group": "Đái tháo đường trong thai kỳ",
+   "hba1c": "< 6,0 %",
+   "hba1c_max": 6.0,
+   "fpg": "< 95 mg/dL",
+   "fpg_max": 95,
+   "source": "QĐ 5481/QĐ-BYT, trang 52",
+   "page": 52,
+   "quote": "< 95 mg/dL (5,3 mmol/L)"
+  }
+ }
+}

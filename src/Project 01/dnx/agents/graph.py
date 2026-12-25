@@ -6,18 +6,22 @@ import time
 import uuid
 
 from . import nodes as A
+from . import topics as T
 from . import textcheck as C
 from . import writer as W
+from .accents import restore
 from .state import CONFIGS, DISCLAIMER, Board, Bus
 
 END = "end"
-MAX_STEPS = 18
+MAX_STEPS = 21
+MAX_HISTORY = 3
 MAX_VISITS = {"supervisor": 1, "intake": 3, "risk": 2, "retina": 1, "knowledge": 4, "rule_guard": 2, "advisor": 4,
-              "critic": 3}
+              "critic": 3, "nutrition": 1, "pharmacy": 1, "lifestyle": 1}
 AGENT_NAME = {"supervisor": "Supervisor", "intake": "Intake", "risk": "Risk", "retina": "Retina", "knowledge": "Knowledge",
-              "rule_guard": "RuleGuard", "advisor": "Advisor", "critic": "Critic"}
+              "rule_guard": "RuleGuard", "advisor": "Advisor", "critic": "Critic",
+              "nutrition": "Nutrition", "pharmacy": "Pharmacy", "lifestyle": "Lifestyle"}
 NODES = {"supervisor": A.supervisor, "intake": A.intake, "risk": A.risk, "retina": A.retina, "knowledge": A.knowledge,
-         "rule_guard": A.rule_guard, "advisor": W.advisor, "critic": W.critic}
+         "rule_guard": A.rule_guard, "advisor": W.advisor, "critic": W.critic, "nutrition": T.nutrition, "pharmacy": T.pharmacy, "lifestyle": T.lifestyle}
 
 
 def _rules_on(b):
@@ -48,9 +52,18 @@ def _asked(b):
     return bool(b.question) and not b.question.get("stop")
 
 
+def _topic(name):
+    return lambda b: name in b.topics and name not in b.path
+
+
+TOPIC_EDGES = {"nutrition": (_topic("nutrition"), "nutrition", "hỏi món ăn"), "pharmacy": (_topic("pharmacy"), "pharmacy", "hỏi nhà thuốc"),
+               "lifestyle": (_topic("lifestyle"), "lifestyle", "hỏi vận động")}
+WRITE_EDGES = [(_final_guard, "rule_guard", "soát luật"), (lambda b: True, "advisor", "viết câu trả lời")]
+
 GRAPH = {
-    "supervisor": [(lambda b: b.intent == "out_of_scope", "advisor", "ngoài phạm vi"),
-                   (lambda b: b.intent != "knowledge" or A.PERSONAL.search(b.query.lower()) is not None, "intake", "có người dùng"),
+    "supervisor": [(lambda b: b.intent == "greeting", END, "chào hỏi"),
+                   (lambda b: b.intent == "out_of_scope", "advisor", "ngoài phạm vi"),
+                   (lambda b: b.intent not in ("knowledge", "followup") or A.PERSONAL.search(b.query.lower()) is not None, "intake", "có người dùng"),
                    (lambda b: True, "knowledge", "hỏi kiến thức")],
     "intake": [(lambda b: _asked(b), END, "hỏi lại người dùng"),
                (lambda b: b.question is not None and b.risk is None, "risk", "RL dừng hỏi"),
@@ -67,13 +80,15 @@ GRAPH = {
              (lambda b: True, "knowledge", "tra cứu")],
     "retina": [(lambda b: True, "knowledge", "tra cứu")],
     "knowledge": [(lambda b: b.weak_evidence, "knowledge", "mở rộng truy vấn"),  # quay lui 2
-                  (_final_guard, "rule_guard", "soát luật"),
-                  (lambda b: True, "advisor", "viết câu trả lời")],
+                  *TOPIC_EDGES.values(), *WRITE_EDGES],
+    "nutrition": [TOPIC_EDGES["pharmacy"], TOPIC_EDGES["lifestyle"], *WRITE_EDGES],
+    "pharmacy": [TOPIC_EDGES["lifestyle"], *WRITE_EDGES],
+    "lifestyle": WRITE_EDGES,
     "advisor": [(_critic_on, "critic", "kiểm tra"),
                 (lambda b: True, END, "trả lời")],
     "critic": [(lambda b: b.critic_ok, END, "đạt"),
                (lambda b: b.need_evidence, "knowledge", "thiếu bằng chứng"),     # quay lui 3
-               (lambda b: True, "advisor", "viết lại")],                         # quay lui 4
+               (lambda b: True, "advisor", "chọn câu khác")],                         # quay lui 4
 }
 
 
@@ -111,7 +126,7 @@ def _walk(b, bus):
 
 def _citations(b):
     used = {int(x) for x in C.CITE.findall(b.answer)}
-    return [{"n": e["n"], "title": e["title"], "url": e["url"], "quote": e["text"][:240]} for e in b.evidence if e["n"] in used]
+    return [{"n": e["n"], "title": e["title"], "url": e["url"], "quote": C.excerpt(e["text"], b.answer, e["n"])} for e in b.evidence if e["n"] in used]
 
 
 def _question_answer(b):
@@ -119,12 +134,16 @@ def _question_answer(b):
     return f'Để ước lượng nguy cơ, DiaNexus cần thêm thông tin. {b.question["question_vi"]} ({opts}) {DISCLAIMER}'
 
 
-def run(query, profile=None, image=None, config="full", on_event=None, session_id=None):
-    """Điểm vào theo hợp đồng; kết quả có thêm khóa question khi cần người dùng trả lời thêm."""
+def run(query, profile=None, image=None, config="full", on_event=None, session_id=None, case=None, history=None):
+    """Điểm vào theo hợp đồng; kết quả có thêm khóa question khi cần người dùng trả lời thêm.
+
+    case: kết quả analyze() của cùng phiên; hồ sơ của ca làm nền, số người dùng vừa nêu trong câu hỏi được ưu tiên hơn.
+    history: các lượt trước [{"q", "a"}], cũ trước mới sau; dùng cho câu nói tắt và số liệu đã khai."""
     if config not in CONFIGS:
         raise ValueError(f"config không hợp lệ: {config}; chọn trong {CONFIGS}")
     t0 = time.perf_counter()
-    b = Board(query=query, profile=dict(profile or {}), image=image, config=config)
+    query = restore(query)      # "duong huyet 45, dang lo mo" phải kích được cùng bộ luật với câu có dấu
+    b = Board(query=query, profile=dict(profile or {}), image=image, config=config, case=case, history=list(history or [])[-MAX_HISTORY:])
     bus = Bus(on_event, session_id)
     if config == "single_agent":
         b.path.append("single_agent")
@@ -139,6 +158,27 @@ def run(query, profile=None, image=None, config="full", on_event=None, session_i
     if session_id is not None and b.risk:
         from ..db import save_prediction
         save_prediction(session_id, b.risk)
-    return {"answer": b.answer, "citations": _citations(b), "risk": b.risk, "rules": b.rules, "retina": b.retina,
+    result = {"answer": b.answer, "citations": _citations(b), "risk": b.risk, "rules": b.rules, "retina": b.retina,
             "trace": bus.trace, "path": b.path, "seconds": round(time.perf_counter() - t0, 3), "question": question,
-            "profile": b.profile, "sources": W.allowed_sources(b), "n_evidence": len(b.evidence), "run_id": uuid.uuid4().hex[:8]}
+            "profile": b.profile, "sources": W.allowed_sources(b), "n_evidence": len(b.evidence), "run_id": uuid.uuid4().hex[:8],
+              "case_id": (case or {}).get("case_id")}
+    if session_id is not None:
+        _audit(result, session_id)
+    return result
+
+
+def _audit(result, session_id):
+    """Kiểm toán luồng hỏi đáp: thời gian mỗi tác tử lấy từ cặp Event start/end trong vết."""
+    from .monitor import message, record, write
+    rid, opened, msgs = f"req_{result['run_id']}", {}, []
+    failed = {e["agent"] for e in result["trace"] if e["kind"] == "error"}
+    for e in result["trace"]:
+        if e["kind"] == "start":
+            opened[e["agent"]] = e["t"]
+        elif e["kind"] == "end" and e["agent"] in opened:
+            msgs.append(message(rid, e["agent"], "error" if e["agent"] in failed else "ok", latency_ms=1000 * (e["t"] - opened.pop(e["agent"]))))
+    urgent = [r for r in result["rules"] if r["severity"] == "urgent"]
+    write(record({"request_id": rid, "case_id": result["case_id"], "session_id": session_id, "status": "ok",
+                  "safety": {"requires_human_review": bool(urgent), "reasons": ["Có cảnh báo khẩn."] if urgent else [],
+                             "alerts": [{"id": r["rule_id"]} for r in result["rules"]]},
+                  "audit": {"messages": msgs, "latency_ms": round(1000 * result["seconds"], 1)}}, flow="B"))

@@ -39,6 +39,16 @@ TASKS = {
 }
 
 
+def _without(lab):
+    t = TASKS["full"]
+    return {**t, "num": [c for c in t["num"] if c != lab]}
+
+
+# Hồ sơ chỉ có một trong hai xét nghiệm dùng mô hình học lại không có cột thiếu, thay cho điền trung vị.
+PARTIAL = {"full_no_hba1c": _without("hba1c"), "full_no_glucose": _without("glucose")}
+SPEC = {**TASKS, **PARTIAL}
+
+
 def icd9_group(code):
     """Nhóm mã ICD-9 theo chương lớn (Strack và cộng sự, 2014)."""
     if code is None or (isinstance(code, float) and np.isnan(code)):
@@ -86,14 +96,14 @@ def hospital_features(df):
 
 def frame(task):
     """Bảng của bài toán sau khi tính đặc trưng; có cột split và nhãn."""
-    t = TASKS[task]
+    t = SPEC[task]
     with connect() as con:
         d = pd.read_sql(f"select * from {t['table']}", con)
     return hospital_features(d) if task == "readmission" else d
 
 
 def make_pre(task):
-    t = TASKS[task]
+    t = SPEC[task]
     steps = [("num", make_pipeline(SimpleImputer(strategy="median"), StandardScaler()), t["num"])]
     if t["cat"]:
         steps.append(("cat", make_pipeline(SimpleImputer(strategy="constant", fill_value="missing"),
@@ -104,7 +114,7 @@ def make_pre(task):
 
 def feature_groups(pre, task):
     """Cột sau biến đổi thuộc đặc trưng gốc nào; dùng để cộng SHAP của các cột one-hot về một đặc trưng."""
-    t = TASKS[task]
+    t = SPEC[task]
     groups = list(t["num"])
     if t["cat"]:
         ohe = pre.named_transformers_["cat"].named_steps["onehotencoder"]
@@ -115,7 +125,7 @@ def feature_groups(pre, task):
 
 def splits(task):
     """Trả (pre đã fit trên train, khung, mặt nạ, X/y theo train/val/test)."""
-    t, d = TASKS[task], frame(task)
+    t, d = SPEC[task], frame(task)
     cols = t["num"] + t["cat"]
     masks = {s: (d["split"] == s).values for s in ("train", "val", "test")}
     y = d[t["target"]].values.astype(int)

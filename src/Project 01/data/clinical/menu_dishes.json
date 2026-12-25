@@ -1,0 +1,1724 @@
+{
+ "source": "Viện Dinh dưỡng Quốc gia, Giá trị dinh dưỡng thực phẩm",
+ "url": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an",
+ "api": "https://viendinhduong.vn/api/fe/tool/getPageFoodData?page={}&pageSize=100&energy=0",
+ "fetched_at": "2026-12-25T00:37:47",
+ "styles": [
+  {
+   "id": "com_nha",
+   "label": "Cơm nhà",
+   "note": "Hợp với người tự nấu, trưa và tối ăn cơm với món mặn, rau và canh."
+  },
+  {
+   "id": "mon_nuoc",
+   "label": "Món nước",
+   "note": "Hợp với người quen ăn phở, bún; nước dùng nhiều muối nên ăn phần cái, chừa lại nước."
+  },
+  {
+   "id": "it_thit",
+   "label": "Ít thịt",
+   "note": "Hợp với người muốn bớt thịt, đạm lấy từ cá, tôm, trứng và đậu phụ."
+  }
+ ],
+ "dishes": [
+  {
+   "id": "com:VPF-000001",
+   "code": "VPF-000001",
+   "role": "com",
+   "name": "Cơm tẻ",
+   "source_name": "Cơm tẻ lưng bát",
+   "portion": "1 lưng bát",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 189.0,
+   "protein_g": 4.2,
+   "fat_g": 0.6,
+   "carb_g": 41.9,
+   "carb_derived": false,
+   "na_mg": null
+  },
+  {
+   "id": "com:VPF-000006",
+   "code": "VPF-000006",
+   "role": "com",
+   "name": "Cơm tẻ",
+   "source_name": "Cơm tẻ miệng bát",
+   "portion": "1 miệng bát",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 258.0,
+   "protein_g": 5.7,
+   "fat_g": 0.8,
+   "carb_g": 57.2,
+   "carb_derived": false,
+   "na_mg": 4.0
+  },
+  {
+   "id": "to:VPF-000220",
+   "code": "VPF-000220",
+   "role": "to",
+   "name": "Bún bò Nam Bộ",
+   "source_name": "Bún bò Nam Bộ",
+   "portion": "1 bát",
+   "styles": [
+    "com_nha",
+    "mon_nuoc"
+   ],
+   "kcal": 429.0,
+   "protein_g": 23.3,
+   "fat_g": 13.3,
+   "carb_g": 53.9,
+   "carb_derived": false,
+   "na_mg": 329.6
+  },
+  {
+   "id": "to:VPF-000215",
+   "code": "VPF-000215",
+   "role": "to",
+   "name": "Bánh canh thịt gà",
+   "source_name": "Bánh canh thịt gà",
+   "portion": "1 bát",
+   "styles": [
+    "com_nha",
+    "mon_nuoc"
+   ],
+   "kcal": 337.0,
+   "protein_g": 12.5,
+   "fat_g": 11.0,
+   "carb_g": 46.8,
+   "carb_derived": false,
+   "na_mg": 371.1
+  },
+  {
+   "id": "to:HAN-121047",
+   "code": "HAN-121047",
+   "role": "to",
+   "name": "Bún cá",
+   "source_name": "Bún cá",
+   "portion": "1 bát",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 370.5,
+   "protein_g": 29.5,
+   "fat_g": 9.2,
+   "carb_g": 42.5,
+   "carb_derived": false,
+   "na_mg": 726.0
+  },
+  {
+   "id": "to:HAP-221029",
+   "code": "HAP-221029",
+   "role": "to",
+   "name": "Bún cá",
+   "source_name": "Bún cá",
+   "portion": "1 bát",
+   "styles": [
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 331.1,
+   "protein_g": 12.8,
+   "fat_g": 8.1,
+   "carb_g": 51.8,
+   "carb_derived": false,
+   "na_mg": 861.7
+  },
+  {
+   "id": "to:HAN-121048",
+   "code": "HAN-121048",
+   "role": "to",
+   "name": "Bún riêu cua",
+   "source_name": "Bún riêu",
+   "portion": "1 bát",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 334.5,
+   "protein_g": 9.7,
+   "fat_g": 8.1,
+   "carb_g": 55.8,
+   "carb_derived": false,
+   "na_mg": 819.0
+  },
+  {
+   "id": "to:HAP-221038",
+   "code": "HAP-221038",
+   "role": "to",
+   "name": "Bún thang",
+   "source_name": "Bún thang",
+   "portion": "1 bát",
+   "styles": [
+    "com_nha",
+    "mon_nuoc"
+   ],
+   "kcal": 378.2,
+   "protein_g": 27.9,
+   "fat_g": 9.4,
+   "carb_g": 45.6,
+   "carb_derived": false,
+   "na_mg": 688.8
+  },
+  {
+   "id": "to:VPF-000255",
+   "code": "VPF-000255",
+   "role": "to",
+   "name": "Hủ tiếu nước",
+   "source_name": "Hủ tiếu nước",
+   "portion": "1 bát",
+   "styles": [
+    "com_nha",
+    "mon_nuoc"
+   ],
+   "kcal": 454.0,
+   "protein_g": 34.8,
+   "fat_g": 10.7,
+   "carb_g": 54.5,
+   "carb_derived": false,
+   "na_mg": 580.1
+  },
+  {
+   "id": "to:SFF-112020",
+   "code": "SFF-112020",
+   "role": "to",
+   "name": "Hủ tiếu Nam Vang",
+   "source_name": "Hủ tiếu Nam Vang",
+   "portion": "1 bát",
+   "styles": [
+    "mon_nuoc"
+   ],
+   "kcal": 537.1,
+   "protein_g": 30.1,
+   "fat_g": 9.5,
+   "carb_g": 82.8,
+   "carb_derived": false,
+   "na_mg": 766.0
+  },
+  {
+   "id": "to:VPF-000261",
+   "code": "VPF-000261",
+   "role": "to",
+   "name": "Mỳ Quảng",
+   "source_name": "Mỳ Quảng",
+   "portion": "1 bát",
+   "styles": [
+    "com_nha",
+    "mon_nuoc"
+   ],
+   "kcal": 453.0,
+   "protein_g": 18.3,
+   "fat_g": 7.7,
+   "carb_g": 77.8,
+   "carb_derived": false,
+   "na_mg": 533.9
+  },
+  {
+   "id": "to:HAN-113106",
+   "code": "HAN-113106",
+   "role": "to",
+   "name": "Phở gà",
+   "source_name": "Phở gà",
+   "portion": "1 bát",
+   "styles": [
+    "com_nha",
+    "mon_nuoc"
+   ],
+   "kcal": 455.7,
+   "protein_g": 20.2,
+   "fat_g": 13.9,
+   "carb_g": 62.4,
+   "carb_derived": false,
+   "na_mg": 687.5
+  },
+  {
+   "id": "to:SFF-213029",
+   "code": "SFF-213029",
+   "role": "to",
+   "name": "Phở gà chặt",
+   "source_name": "Phở gà chặt",
+   "portion": "1 bát",
+   "styles": [
+    "com_nha",
+    "mon_nuoc"
+   ],
+   "kcal": 414.7,
+   "protein_g": 17.9,
+   "fat_g": 13.5,
+   "carb_g": 55.4,
+   "carb_derived": false,
+   "na_mg": 786.6
+  },
+  {
+   "id": "to:SFF-213074",
+   "code": "SFF-213074",
+   "role": "to",
+   "name": "Phở trâu",
+   "source_name": "Phở trâu",
+   "portion": "1 bát",
+   "styles": [
+    "mon_nuoc"
+   ],
+   "kcal": 466.7,
+   "protein_g": 43.4,
+   "fat_g": 10.7,
+   "carb_g": 49.3,
+   "carb_derived": false,
+   "na_mg": 678.1
+  },
+  {
+   "id": "to:SFF-113005",
+   "code": "SFF-113005",
+   "role": "to",
+   "name": "Bún ngan măng tươi",
+   "source_name": "Bún ngan măng tươi",
+   "portion": "1 bát",
+   "styles": [
+    "mon_nuoc"
+   ],
+   "kcal": 601.2,
+   "protein_g": 31.1,
+   "fat_g": 29.2,
+   "carb_g": 53.5,
+   "carb_derived": false,
+   "na_mg": 647.0
+  },
+  {
+   "id": "to:VPF-000219",
+   "code": "VPF-000219",
+   "role": "to",
+   "name": "Bún bò Huế",
+   "source_name": "Bún bò giò heo (Huế)",
+   "portion": "1 bát",
+   "styles": [
+    "mon_nuoc"
+   ],
+   "kcal": 524.0,
+   "protein_g": 28.3,
+   "fat_g": 16.7,
+   "carb_g": 65.1,
+   "carb_derived": false,
+   "na_mg": 686.9
+  },
+  {
+   "id": "to:HAN-121074",
+   "code": "HAN-121074",
+   "role": "to",
+   "name": "Bún sườn mọc",
+   "source_name": "Bún sườn mọc",
+   "portion": "1 bát",
+   "styles": [
+    "mon_nuoc"
+   ],
+   "kcal": 510.2,
+   "protein_g": 25.1,
+   "fat_g": 14.5,
+   "carb_g": 69.8,
+   "carb_derived": false,
+   "na_mg": 826.2
+  },
+  {
+   "id": "to:HAP-213080",
+   "code": "HAP-213080",
+   "role": "to",
+   "name": "Bún tôm",
+   "source_name": "Bún tôm",
+   "portion": "1 bát",
+   "styles": [
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 422.7,
+   "protein_g": 16.8,
+   "fat_g": 13.0,
+   "carb_g": 59.6,
+   "carb_derived": false,
+   "na_mg": 362.0
+  },
+  {
+   "id": "to:SFF-211046",
+   "code": "SFF-211046",
+   "role": "to",
+   "name": "Bún gà",
+   "source_name": "Bún gà",
+   "portion": "1 bát",
+   "styles": [
+    "mon_nuoc"
+   ],
+   "kcal": 443.0,
+   "protein_g": 23.4,
+   "fat_g": 15.3,
+   "carb_g": 53.0,
+   "carb_derived": false,
+   "na_mg": 523.3
+  },
+  {
+   "id": "to:VPF-000234",
+   "code": "VPF-000234",
+   "role": "to",
+   "name": "Bún riêu cua, ốc đậu",
+   "source_name": "Bún riêu cua, ốc đậu",
+   "portion": "1 bát",
+   "styles": [
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 422.0,
+   "protein_g": 20.8,
+   "fat_g": 2.8,
+   "carb_g": 78.3,
+   "carb_derived": false,
+   "na_mg": 348.1
+  },
+  {
+   "id": "to:HAP-211045",
+   "code": "HAP-211045",
+   "role": "to",
+   "name": "Bánh đa cua",
+   "source_name": "Bánh đa cua",
+   "portion": "1 bát",
+   "styles": [
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 420.5,
+   "protein_g": 19.7,
+   "fat_g": 11.9,
+   "carb_g": 58.7,
+   "carb_derived": false,
+   "na_mg": 723.6
+  },
+  {
+   "id": "to:VPF-000245",
+   "code": "VPF-000245",
+   "role": "to",
+   "name": "Cháo lươn",
+   "source_name": "Cháo lươn",
+   "portion": "1 bát",
+   "styles": [
+    "it_thit"
+   ],
+   "kcal": 298.0,
+   "protein_g": 11.7,
+   "fat_g": 16.0,
+   "carb_g": 26.7,
+   "carb_derived": false,
+   "na_mg": 416.7
+  },
+  {
+   "id": "to:SFF-113049",
+   "code": "SFF-113049",
+   "role": "to",
+   "name": "Phở lõi bò",
+   "source_name": "Phở lõi bò",
+   "portion": "1 bát",
+   "styles": [
+    "mon_nuoc"
+   ],
+   "kcal": 461.8,
+   "protein_g": 19.9,
+   "fat_g": 11.4,
+   "carb_g": 69.9,
+   "carb_derived": false,
+   "na_mg": 727.0
+  },
+  {
+   "id": "cu:VPF-000449",
+   "code": "VPF-000449",
+   "role": "cu",
+   "name": "Khoai lang luộc",
+   "source_name": "Khoai lang luộc",
+   "portion": "1 củ",
+   "styles": [
+    "com_nha",
+    "it_thit"
+   ],
+   "kcal": 155.0,
+   "protein_g": 1.0,
+   "fat_g": 0.3,
+   "carb_g": 37.2,
+   "carb_derived": false,
+   "na_mg": 40.5
+  },
+  {
+   "id": "cu:VPF-000454",
+   "code": "VPF-000454",
+   "role": "cu",
+   "name": "Ngô nếp luộc",
+   "source_name": "Ngô nếp luộc",
+   "portion": "1 bắp",
+   "styles": [
+    "com_nha",
+    "it_thit"
+   ],
+   "kcal": 216.0,
+   "protein_g": 4.5,
+   "fat_g": 2.5,
+   "carb_g": 43.6,
+   "carb_derived": false,
+   "na_mg": null
+  },
+  {
+   "id": "cu:VPF-000448",
+   "code": "VPF-000448",
+   "role": "cu",
+   "name": "Củ từ luộc",
+   "source_name": "Củ từ luộc",
+   "portion": "1 phần",
+   "styles": [
+    "it_thit"
+   ],
+   "kcal": 180.0,
+   "protein_g": 2.8,
+   "fat_g": 0.0,
+   "carb_g": 41.8,
+   "carb_derived": false,
+   "na_mg": null
+  },
+  {
+   "id": "trung:VPF-000377",
+   "code": "VPF-000377",
+   "role": "trung",
+   "name": "Trứng gà ta luộc",
+   "source_name": "Trứng gà ta luộc",
+   "portion": "1 quả",
+   "styles": [
+    "com_nha",
+    "it_thit"
+   ],
+   "kcal": 57.0,
+   "protein_g": 5.1,
+   "fat_g": 4.0,
+   "carb_g": 0.2,
+   "carb_derived": false,
+   "na_mg": 61.2
+  },
+  {
+   "id": "trung:VPF-000375",
+   "code": "VPF-000375",
+   "role": "trung",
+   "name": "Trứng gà luộc",
+   "source_name": "Trứng gà công nghiệp luộc",
+   "portion": "1 quả",
+   "styles": [
+    "com_nha",
+    "it_thit"
+   ],
+   "kcal": 67.0,
+   "protein_g": 5.9,
+   "fat_g": 4.7,
+   "carb_g": 0.4,
+   "carb_derived": false,
+   "na_mg": 74.0
+  },
+  {
+   "id": "trung:VPF-000376",
+   "code": "VPF-000376",
+   "role": "trung",
+   "name": "Trứng gà ngải cứu",
+   "source_name": "Trứng gà ngải cứu",
+   "portion": "1 phần",
+   "styles": [
+    "com_nha",
+    "it_thit"
+   ],
+   "kcal": 96.0,
+   "protein_g": 6.3,
+   "fat_g": 7.5,
+   "carb_g": 0.7,
+   "carb_derived": false,
+   "na_mg": 303.4
+  },
+  {
+   "id": "sua:VPF-000394",
+   "code": "VPF-000394",
+   "role": "sua",
+   "name": "Sữa tươi không đường",
+   "source_name": "Sữa tươi tiệt trùng không đường TH True Milk",
+   "portion": "1 hộp",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 110.0,
+   "protein_g": 5.4,
+   "fat_g": 5.9,
+   "carb_g": 8.8,
+   "carb_derived": false,
+   "na_mg": null
+  },
+  {
+   "id": "sua:VPF-000387",
+   "code": "VPF-000387",
+   "role": "sua",
+   "name": "Sữa chua không đường",
+   "source_name": "Sữa chua không đường TH True Yogurt",
+   "portion": "1 hộp",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 61.0,
+   "protein_g": 3.3,
+   "fat_g": 3.7,
+   "carb_g": 3.6,
+   "carb_derived": false,
+   "na_mg": 46.0
+  },
+  {
+   "id": "man:VPF-000039",
+   "code": "VPF-000039",
+   "role": "man",
+   "name": "Cá bống kho",
+   "source_name": "Cá bống kho",
+   "portion": "1 phần",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 110.0,
+   "protein_g": 5.6,
+   "fat_g": 5.3,
+   "carb_g": 10.0,
+   "carb_derived": false,
+   "na_mg": 534.1
+  },
+  {
+   "id": "man:VPF-000042",
+   "code": "VPF-000042",
+   "role": "man",
+   "name": "Cá ngừ kho dứa",
+   "source_name": "Cá Ngừ kho dứa",
+   "portion": "1 phần",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 159.0,
+   "protein_g": 36.4,
+   "fat_g": 0.5,
+   "carb_g": 2.2,
+   "carb_derived": false,
+   "na_mg": 525.8
+  },
+  {
+   "id": "man:VPF-000044",
+   "code": "VPF-000044",
+   "role": "man",
+   "name": "Cá quả kho",
+   "source_name": "Cá quả (Cá lóc) kho",
+   "portion": "1 phần",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 54.0,
+   "protein_g": 10.2,
+   "fat_g": 1.5,
+   "carb_g": 0.0,
+   "carb_derived": true,
+   "na_mg": 388.0
+  },
+  {
+   "id": "man:VPF-000045",
+   "code": "VPF-000045",
+   "role": "man",
+   "name": "Cá thu kho",
+   "source_name": "Cá thu kho",
+   "portion": "1 phần",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 116.0,
+   "protein_g": 13.0,
+   "fat_g": 7.2,
+   "carb_g": 0.3,
+   "carb_derived": false,
+   "na_mg": 658.0
+  },
+  {
+   "id": "man:VPF-000041",
+   "code": "VPF-000041",
+   "role": "man",
+   "name": "Cá diếc kho",
+   "source_name": "Cá Diếc kho",
+   "portion": "1 phần",
+   "styles": [
+    "com_nha",
+    "it_thit"
+   ],
+   "kcal": 247.0,
+   "protein_g": 26.2,
+   "fat_g": 13.6,
+   "carb_g": 5.0,
+   "carb_derived": false,
+   "na_mg": 796.5
+  },
+  {
+   "id": "man:VPF-000144",
+   "code": "VPF-000144",
+   "role": "man",
+   "name": "Tôm sốt cà chua",
+   "source_name": "Tôm sốt cà chua",
+   "portion": "1 phần",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 105.0,
+   "protein_g": 16.5,
+   "fat_g": 2.9,
+   "carb_g": 3.1,
+   "carb_derived": false,
+   "na_mg": 337.0
+  },
+  {
+   "id": "man:VPF-000110",
+   "code": "VPF-000110",
+   "role": "man",
+   "name": "Tôm nướng",
+   "source_name": "Tôm nướng",
+   "portion": "1 phần",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 86.0,
+   "protein_g": 16.8,
+   "fat_g": 0.9,
+   "carb_g": 2.8,
+   "carb_derived": false,
+   "na_mg": 136.0
+  },
+  {
+   "id": "man:VPF-000100",
+   "code": "VPF-000100",
+   "role": "man",
+   "name": "Tôm biển hấp",
+   "source_name": "Tôm biển hấp",
+   "portion": "1 phần",
+   "styles": [
+    "com_nha",
+    "it_thit"
+   ],
+   "kcal": 189.0,
+   "protein_g": 40.5,
+   "fat_g": 2.1,
+   "carb_g": 2.1,
+   "carb_derived": false,
+   "na_mg": 340.0
+  },
+  {
+   "id": "man:VPF-000080",
+   "code": "VPF-000080",
+   "role": "man",
+   "name": "Mực hấp",
+   "source_name": "Mực hấp",
+   "portion": "1 phần",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 95.0,
+   "protein_g": 17.0,
+   "fat_g": 0.8,
+   "carb_g": 4.9,
+   "carb_derived": false,
+   "na_mg": 232.0
+  },
+  {
+   "id": "man:VPF-000167",
+   "code": "VPF-000167",
+   "role": "man",
+   "name": "Mực xào dứa",
+   "source_name": "Mực xào dứa",
+   "portion": "1 phần",
+   "styles": [
+    "com_nha",
+    "it_thit"
+   ],
+   "kcal": 203.0,
+   "protein_g": 14.5,
+   "fat_g": 11.1,
+   "carb_g": 11.1,
+   "carb_derived": false,
+   "na_mg": 340.0
+  },
+  {
+   "id": "man:VPF-000096",
+   "code": "VPF-000096",
+   "role": "man",
+   "name": "Thịt lợn nạc vai luộc",
+   "source_name": "Thịt lợn nạc vai luộc",
+   "portion": "1 phần",
+   "styles": [
+    "com_nha",
+    "mon_nuoc"
+   ],
+   "kcal": 92.0,
+   "protein_g": 7.1,
+   "fat_g": 7.0,
+   "carb_g": 0.2,
+   "carb_derived": true,
+   "na_mg": 24.0
+  },
+  {
+   "id": "man:VPF-000097",
+   "code": "VPF-000097",
+   "role": "man",
+   "name": "Thịt lợn thăn luộc",
+   "source_name": "Thịt lợn thăn luộc",
+   "portion": "1 phần",
+   "styles": [
+    "com_nha",
+    "mon_nuoc"
+   ],
+   "kcal": 49.0,
+   "protein_g": 6.7,
+   "fat_g": 2.5,
+   "carb_g": 0.0,
+   "carb_derived": true,
+   "na_mg": 27.0
+  },
+  {
+   "id": "man:VPF-000059",
+   "code": "VPF-000059",
+   "role": "man",
+   "name": "Thịt lợn thăn rim",
+   "source_name": "Thịt lợn thăn rim",
+   "portion": "1 phần",
+   "styles": [
+    "com_nha",
+    "mon_nuoc"
+   ],
+   "kcal": 139.0,
+   "protein_g": 19.0,
+   "fat_g": 7.0,
+   "carb_g": 0.0,
+   "carb_derived": true,
+   "na_mg": 657.0
+  },
+  {
+   "id": "man:VPF-000058",
+   "code": "VPF-000058",
+   "role": "man",
+   "name": "Thịt lợn sốt cà chua",
+   "source_name": "Thịt lợn sốt cà chua",
+   "portion": "1 phần",
+   "styles": [
+    "com_nha",
+    "mon_nuoc"
+   ],
+   "kcal": 98.0,
+   "protein_g": 7.5,
+   "fat_g": 7.1,
+   "carb_g": 1.1,
+   "carb_derived": false,
+   "na_mg": 415.0
+  },
+  {
+   "id": "man:VPF-000092",
+   "code": "VPF-000092",
+   "role": "man",
+   "name": "Thịt bò bắp luộc",
+   "source_name": "Thịt bò bắp luộc",
+   "portion": "1 phần",
+   "styles": [
+    "com_nha",
+    "mon_nuoc"
+   ],
+   "kcal": 59.0,
+   "protein_g": 10.5,
+   "fat_g": 1.9,
+   "carb_g": 0.0,
+   "carb_derived": true,
+   "na_mg": 42.0
+  },
+  {
+   "id": "man:VPF-000189",
+   "code": "VPF-000189",
+   "role": "man",
+   "name": "Thịt bò xào nấm",
+   "source_name": "Thịt bò xào nấm",
+   "portion": "1 phần",
+   "styles": [
+    "com_nha",
+    "mon_nuoc"
+   ],
+   "kcal": 182.0,
+   "protein_g": 22.5,
+   "fat_g": 8.5,
+   "carb_g": 3.9,
+   "carb_derived": false,
+   "na_mg": 461.0
+  },
+  {
+   "id": "man:VPF-000184",
+   "code": "VPF-000184",
+   "role": "man",
+   "name": "Thịt bò xào đậu cove",
+   "source_name": "Thịt bò xào đậu cove",
+   "portion": "1 phần",
+   "styles": [
+    "com_nha",
+    "mon_nuoc"
+   ],
+   "kcal": 162.0,
+   "protein_g": 14.5,
+   "fat_g": 5.7,
+   "carb_g": 13.3,
+   "carb_derived": false,
+   "na_mg": 404.0
+  },
+  {
+   "id": "man:VPF-000182",
+   "code": "VPF-000182",
+   "role": "man",
+   "name": "Thịt bò xào cần tỏi",
+   "source_name": "Thịt bò xào cần tỏi",
+   "portion": "1 phần",
+   "styles": [
+    "com_nha",
+    "mon_nuoc"
+   ],
+   "kcal": 216.0,
+   "protein_g": 23.0,
+   "fat_g": 11.0,
+   "carb_g": 6.6,
+   "carb_derived": false,
+   "na_mg": 503.0
+  },
+  {
+   "id": "man:VPF-000190",
+   "code": "VPF-000190",
+   "role": "man",
+   "name": "Thịt bò xào su su",
+   "source_name": "Thịt bò xào su su",
+   "portion": "1 phần",
+   "styles": [
+    "com_nha",
+    "mon_nuoc"
+   ],
+   "kcal": 203.0,
+   "protein_g": 21.9,
+   "fat_g": 10.9,
+   "carb_g": 4.2,
+   "carb_derived": false,
+   "na_mg": 357.0
+  },
+  {
+   "id": "man:VPF-000193",
+   "code": "VPF-000193",
+   "role": "man",
+   "name": "Thịt gà xào sả",
+   "source_name": "Thịt gà xào sả",
+   "portion": "1 phần",
+   "styles": [
+    "com_nha",
+    "mon_nuoc"
+   ],
+   "kcal": 241.0,
+   "protein_g": 23.2,
+   "fat_g": 16.4,
+   "carb_g": 0.1,
+   "carb_derived": true,
+   "na_mg": 467.0
+  },
+  {
+   "id": "man:VPF-000192",
+   "code": "VPF-000192",
+   "role": "man",
+   "name": "Thịt trâu xào rau muống",
+   "source_name": "Thịt trâu xào rau muống",
+   "portion": "1 phần",
+   "styles": [
+    "com_nha"
+   ],
+   "kcal": 283.0,
+   "protein_g": 30.6,
+   "fat_g": 14.9,
+   "carb_g": 2.1,
+   "carb_derived": false,
+   "na_mg": 585.2
+  },
+  {
+   "id": "man:VPF-000072",
+   "code": "VPF-000072",
+   "role": "man",
+   "name": "Đậu phụ luộc",
+   "source_name": "Đậu phụ luộc",
+   "portion": "1 phần",
+   "styles": [
+    "com_nha",
+    "it_thit"
+   ],
+   "kcal": 190.0,
+   "protein_g": 21.8,
+   "fat_g": 10.8,
+   "carb_g": 1.4,
+   "carb_derived": false,
+   "na_mg": 14.0
+  },
+  {
+   "id": "man:VPF-000048",
+   "code": "VPF-000048",
+   "role": "man",
+   "name": "Đậu phụ kho nấm",
+   "source_name": "Đậu phụ kho nấm",
+   "portion": "1 phần",
+   "styles": [
+    "it_thit"
+   ],
+   "kcal": 194.0,
+   "protein_g": 22.1,
+   "fat_g": 9.0,
+   "carb_g": 6.4,
+   "carb_derived": false,
+   "na_mg": 546.9
+  },
+  {
+   "id": "man:VPF-000123",
+   "code": "VPF-000123",
+   "role": "man",
+   "name": "Đậu phụ nhồi thịt sốt cà chua",
+   "source_name": "Đậu phụ nhồi thịt sốt cà chua",
+   "portion": "1 phần",
+   "styles": [
+    "com_nha"
+   ],
+   "kcal": 248.0,
+   "protein_g": 20.0,
+   "fat_g": 17.6,
+   "carb_g": 0.9,
+   "carb_derived": false,
+   "na_mg": 493.0
+  },
+  {
+   "id": "man:VPF-000169",
+   "code": "VPF-000169",
+   "role": "man",
+   "name": "Mướp đắng xào trứng",
+   "source_name": "Mướp đắng xào trứng",
+   "portion": "1 phần",
+   "styles": [
+    "it_thit"
+   ],
+   "kcal": 140.0,
+   "protein_g": 7.5,
+   "fat_g": 10.0,
+   "carb_g": 5.4,
+   "carb_derived": false,
+   "na_mg": 752.7
+  },
+  {
+   "id": "man:VPF-000376",
+   "code": "VPF-000376",
+   "role": "man",
+   "name": "Trứng gà ngải cứu",
+   "source_name": "Trứng gà ngải cứu",
+   "portion": "1 phần",
+   "styles": [
+    "it_thit"
+   ],
+   "kcal": 96.0,
+   "protein_g": 6.3,
+   "fat_g": 7.5,
+   "carb_g": 0.7,
+   "carb_derived": false,
+   "na_mg": 303.4
+  },
+  {
+   "id": "man:VPF-000377",
+   "code": "VPF-000377",
+   "role": "man",
+   "name": "Trứng gà ta luộc",
+   "source_name": "Trứng gà ta luộc",
+   "portion": "1 phần",
+   "styles": [
+    "it_thit"
+   ],
+   "kcal": 57.0,
+   "protein_g": 5.1,
+   "fat_g": 4.0,
+   "carb_g": 0.2,
+   "carb_derived": false,
+   "na_mg": 61.2
+  },
+  {
+   "id": "rau:VPF-000086",
+   "code": "VPF-000086",
+   "role": "rau",
+   "name": "Rau muống luộc",
+   "source_name": "Rau muống luộc",
+   "portion": "1 đĩa",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 78.0,
+   "protein_g": 10.0,
+   "fat_g": 1.2,
+   "carb_g": 6.6,
+   "carb_derived": false,
+   "na_mg": 116.7
+  },
+  {
+   "id": "rau:VPF-000084",
+   "code": "VPF-000084",
+   "role": "rau",
+   "name": "Bắp cải luộc",
+   "source_name": "Rau bắp cải luộc",
+   "portion": "1 đĩa",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 58.0,
+   "protein_g": 3.6,
+   "fat_g": 0.0,
+   "carb_g": 10.8,
+   "carb_derived": false,
+   "na_mg": 56.0
+  },
+  {
+   "id": "rau:VPF-000085",
+   "code": "VPF-000085",
+   "role": "rau",
+   "name": "Rau dền luộc",
+   "source_name": "Rau giền luộc",
+   "portion": "1 đĩa",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 74.0,
+   "protein_g": 5.9,
+   "fat_g": 0.5,
+   "carb_g": 11.2,
+   "carb_derived": false,
+   "na_mg": 100.8
+  },
+  {
+   "id": "rau:VPF-000087",
+   "code": "VPF-000087",
+   "role": "rau",
+   "name": "Rau mùng tơi luộc",
+   "source_name": "Rau mùng tơi luộc",
+   "portion": "1 đĩa",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 11.0,
+   "protein_g": 1.6,
+   "fat_g": 0.0,
+   "carb_g": 1.1,
+   "carb_derived": false,
+   "na_mg": 30.4
+  },
+  {
+   "id": "rau:VPF-000088",
+   "code": "VPF-000088",
+   "role": "rau",
+   "name": "Rau ngót luộc",
+   "source_name": "Rau ngót luộc",
+   "portion": "1 đĩa",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 28.0,
+   "protein_g": 4.2,
+   "fat_g": 0.0,
+   "carb_g": 2.7,
+   "carb_derived": false,
+   "na_mg": 20.0
+  },
+  {
+   "id": "rau:VPF-000081",
+   "code": "VPF-000081",
+   "role": "rau",
+   "name": "Ngọn su su luộc",
+   "source_name": "Ngọn su su luộc",
+   "portion": "1 đĩa",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 14.0,
+   "protein_g": 2.2,
+   "fat_g": 0.0,
+   "carb_g": 1.4,
+   "carb_derived": false,
+   "na_mg": 13.6
+  },
+  {
+   "id": "rau:VPF-000064",
+   "code": "VPF-000064",
+   "role": "rau",
+   "name": "Bí xanh luộc",
+   "source_name": "Bí xanh luộc",
+   "portion": "1 đĩa",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 10.0,
+   "protein_g": 0.5,
+   "fat_g": 0.0,
+   "carb_g": 1.9,
+   "carb_derived": false,
+   "na_mg": 10.4
+  },
+  {
+   "id": "rau:VPF-000071",
+   "code": "VPF-000071",
+   "role": "rau",
+   "name": "Đậu cove luộc",
+   "source_name": "Đậu cove luộc",
+   "portion": "1 đĩa",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 58.0,
+   "protein_g": 4.0,
+   "fat_g": 0.0,
+   "carb_g": 10.6,
+   "carb_derived": false,
+   "na_mg": 76.8
+  },
+  {
+   "id": "rau:VPF-000089",
+   "code": "VPF-000089",
+   "role": "rau",
+   "name": "Su hào, cà rốt luộc",
+   "source_name": "Su hào, cà rốt luộc",
+   "portion": "1 đĩa",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 112.0,
+   "protein_g": 7.2,
+   "fat_g": 0.4,
+   "carb_g": 20.0,
+   "carb_derived": false,
+   "na_mg": 155.1
+  },
+  {
+   "id": "rau:VPF-000066",
+   "code": "VPF-000066",
+   "role": "rau",
+   "name": "Củ cải luộc",
+   "source_name": "Củ cải luộc",
+   "portion": "1 đĩa",
+   "styles": [
+    "com_nha",
+    "it_thit"
+   ],
+   "kcal": 63.0,
+   "protein_g": 4.4,
+   "fat_g": 0.3,
+   "carb_g": 10.7,
+   "carb_derived": false,
+   "na_mg": 29.0
+  },
+  {
+   "id": "rau:VPF-000173",
+   "code": "VPF-000173",
+   "role": "rau",
+   "name": "Bắp cải xào",
+   "source_name": "Rau cải bắp xào",
+   "portion": "1 đĩa",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 72.0,
+   "protein_g": 1.5,
+   "fat_g": 5.0,
+   "carb_g": 5.4,
+   "carb_derived": false,
+   "na_mg": 390.6
+  },
+  {
+   "id": "rau:VPF-000175",
+   "code": "VPF-000175",
+   "role": "rau",
+   "name": "Rau cải ngọt xào",
+   "source_name": "Rau cải ngọt xào",
+   "portion": "1 đĩa",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 62.0,
+   "protein_g": 1.1,
+   "fat_g": 5.0,
+   "carb_g": 3.1,
+   "carb_derived": false,
+   "na_mg": 388.1
+  },
+  {
+   "id": "rau:VPF-000170",
+   "code": "VPF-000170",
+   "role": "rau",
+   "name": "Ngọn su su xào",
+   "source_name": "Ngọn su su xào",
+   "portion": "1 đĩa",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 63.0,
+   "protein_g": 2.2,
+   "fat_g": 5.0,
+   "carb_g": 2.4,
+   "carb_derived": false,
+   "na_mg": 441.7
+  },
+  {
+   "id": "rau:VPF-000178",
+   "code": "VPF-000178",
+   "role": "rau",
+   "name": "Rau khoai lang xào tỏi",
+   "source_name": "Rau khoai lang xào tỏi",
+   "portion": "1 đĩa",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 114.0,
+   "protein_g": 4.0,
+   "fat_g": 8.0,
+   "carb_g": 6.5,
+   "carb_derived": false,
+   "na_mg": 404.2
+  },
+  {
+   "id": "rau:VPF-000159",
+   "code": "VPF-000159",
+   "role": "rau",
+   "name": "Đậu cove xào",
+   "source_name": "Đậu cove xào",
+   "portion": "1 đĩa",
+   "styles": [
+    "com_nha",
+    "it_thit"
+   ],
+   "kcal": 107.0,
+   "protein_g": 4.0,
+   "fat_g": 5.0,
+   "carb_g": 11.7,
+   "carb_derived": false,
+   "na_mg": 530.6
+  },
+  {
+   "id": "rau:VPF-000157",
+   "code": "VPF-000157",
+   "role": "rau",
+   "name": "Củ cải xào",
+   "source_name": "Củ cải xào",
+   "portion": "1 đĩa",
+   "styles": [
+    "com_nha",
+    "it_thit"
+   ],
+   "kcal": 38.0,
+   "protein_g": 1.4,
+   "fat_g": 2.0,
+   "carb_g": 3.7,
+   "carb_derived": false,
+   "na_mg": 341.2
+  },
+  {
+   "id": "rau_song:VPF-000202",
+   "code": "VPF-000202",
+   "role": "rau_song",
+   "name": "Dưa chuột",
+   "source_name": "Dưa chuột",
+   "portion": "1 phần",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 21.0,
+   "protein_g": 1.0,
+   "fat_g": 0.1,
+   "carb_g": 3.7,
+   "carb_derived": false,
+   "na_mg": 16.7
+  },
+  {
+   "id": "rau_song:VPF-000198",
+   "code": "VPF-000198",
+   "role": "rau_song",
+   "name": "Cà chua",
+   "source_name": "Cà chua",
+   "portion": "1 quả",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 19.0,
+   "protein_g": 0.6,
+   "fat_g": 0.2,
+   "carb_g": 3.9,
+   "carb_derived": false,
+   "na_mg": 11.3
+  },
+  {
+   "id": "rau_song:VPF-000077",
+   "code": "VPF-000077",
+   "role": "rau_song",
+   "name": "Giá đỗ luộc",
+   "source_name": "Giá đỗ luộc",
+   "portion": "1 đĩa",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 65.0,
+   "protein_g": 8.3,
+   "fat_g": 0.0,
+   "carb_g": 8.0,
+   "carb_derived": false,
+   "na_mg": 34.5
+  },
+  {
+   "id": "canh:VPF-000018",
+   "code": "VPF-000018",
+   "role": "canh",
+   "name": "Canh bầu nấu tôm",
+   "source_name": "Canh bầu nấu tôm",
+   "portion": "1 bát",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 88.0,
+   "protein_g": 5.4,
+   "fat_g": 5.4,
+   "carb_g": 4.6,
+   "carb_derived": false,
+   "na_mg": 452.6
+  },
+  {
+   "id": "canh:VPF-000025",
+   "code": "VPF-000025",
+   "role": "canh",
+   "name": "Canh cải xanh thịt nạc",
+   "source_name": "Canh cải xanh thịt nạc",
+   "portion": "1 bát",
+   "styles": [
+    "com_nha",
+    "mon_nuoc"
+   ],
+   "kcal": 48.0,
+   "protein_g": 5.9,
+   "fat_g": 1.4,
+   "carb_g": 3.0,
+   "carb_derived": false,
+   "na_mg": 571.6
+  },
+  {
+   "id": "canh:VPF-000033",
+   "code": "VPF-000033",
+   "role": "canh",
+   "name": "Canh rau ngót nấu thịt",
+   "source_name": "Canh rau ngót nấu thịt",
+   "portion": "1 bát",
+   "styles": [
+    "com_nha",
+    "mon_nuoc"
+   ],
+   "kcal": 114.0,
+   "protein_g": 6.0,
+   "fat_g": 9.3,
+   "carb_g": 1.7,
+   "carb_derived": false,
+   "na_mg": 413.0
+  },
+  {
+   "id": "canh:VPF-000023",
+   "code": "VPF-000023",
+   "role": "canh",
+   "name": "Canh cá rô đồng nấu rau cải",
+   "source_name": "Canh cá rô đồng nấu rau cải",
+   "portion": "1 bát",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 117.0,
+   "protein_g": 9.9,
+   "fat_g": 7.4,
+   "carb_g": 2.7,
+   "carb_derived": false,
+   "na_mg": 427.2
+  },
+  {
+   "id": "canh:VPF-000038",
+   "code": "VPF-000038",
+   "role": "canh",
+   "name": "Canh mực nấu rau rút",
+   "source_name": "Canh mực nấu rau rút",
+   "portion": "1 bát",
+   "styles": [
+    "com_nha",
+    "it_thit"
+   ],
+   "kcal": 33.0,
+   "protein_g": 6.6,
+   "fat_g": 0.2,
+   "carb_g": 1.3,
+   "carb_derived": false,
+   "na_mg": 276.4
+  },
+  {
+   "id": "canh:VPF-000035",
+   "code": "VPF-000035",
+   "role": "canh",
+   "name": "Canh rau cua",
+   "source_name": "Canh rau cua",
+   "portion": "1 bát",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 60.0,
+   "protein_g": 6.6,
+   "fat_g": 1.6,
+   "carb_g": 4.7,
+   "carb_derived": false,
+   "na_mg": 677.2
+  },
+  {
+   "id": "canh:VPF-000037",
+   "code": "VPF-000037",
+   "role": "canh",
+   "name": "Canh trai nấu chua",
+   "source_name": "Canh trai nấu chua",
+   "portion": "1 bát",
+   "styles": [
+    "com_nha",
+    "it_thit"
+   ],
+   "kcal": 88.0,
+   "protein_g": 8.6,
+   "fat_g": 1.8,
+   "carb_g": 9.5,
+   "carb_derived": false,
+   "na_mg": 352.9
+  },
+  {
+   "id": "canh:VPF-000034",
+   "code": "VPF-000034",
+   "role": "canh",
+   "name": "Canh rau nhút nấu bò",
+   "source_name": "Canh rau nhút nấu bò",
+   "portion": "1 bát",
+   "styles": [
+    "com_nha",
+    "mon_nuoc"
+   ],
+   "kcal": 84.0,
+   "protein_g": 10.7,
+   "fat_g": 3.9,
+   "carb_g": 1.4,
+   "carb_derived": false,
+   "na_mg": 242.2
+  },
+  {
+   "id": "qua:VPF-000417",
+   "code": "VPF-000417",
+   "role": "qua",
+   "name": "Ổi",
+   "source_name": "Ổi",
+   "portion": "1 phần",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 26.0,
+   "protein_g": 0.5,
+   "fat_g": 0.0,
+   "carb_g": 6.2,
+   "carb_derived": false,
+   "na_mg": 3.2
+  },
+  {
+   "id": "qua:VPF-000423",
+   "code": "VPF-000423",
+   "role": "qua",
+   "name": "Táo tây",
+   "source_name": "Táo tây",
+   "portion": "1 phần",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 38.0,
+   "protein_g": 0.4,
+   "fat_g": 0.0,
+   "carb_g": 9.0,
+   "carb_derived": false,
+   "na_mg": 12.0
+  },
+  {
+   "id": "qua:VPF-000398",
+   "code": "VPF-000398",
+   "role": "qua",
+   "name": "Cam",
+   "source_name": "Cam",
+   "portion": "1 phần",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 36.0,
+   "protein_g": 0.9,
+   "fat_g": 0.0,
+   "carb_g": 8.2,
+   "carb_derived": false,
+   "na_mg": 3.9
+  },
+  {
+   "id": "qua:VPF-000397",
+   "code": "VPF-000397",
+   "role": "qua",
+   "name": "Bưởi",
+   "source_name": "Bưởi",
+   "portion": "1 phần",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 24.0,
+   "protein_g": 0.2,
+   "fat_g": 0.0,
+   "carb_g": 5.8,
+   "carb_derived": false,
+   "na_mg": 2.4
+  },
+  {
+   "id": "qua:VPF-000410",
+   "code": "VPF-000410",
+   "role": "qua",
+   "name": "Lê",
+   "source_name": "Lê",
+   "portion": "1 phần",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 167.0,
+   "protein_g": 2.6,
+   "fat_g": 0.7,
+   "carb_g": 37.7,
+   "carb_derived": false,
+   "na_mg": 18.5
+  },
+  {
+   "id": "qua:VPF-000407",
+   "code": "VPF-000407",
+   "role": "qua",
+   "name": "Đu đủ",
+   "source_name": "Đu đủ",
+   "portion": "1 phần",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 28.0,
+   "protein_g": 0.8,
+   "fat_g": 0.0,
+   "carb_g": 6.2,
+   "carb_derived": false,
+   "na_mg": 3.2
+  },
+  {
+   "id": "qua:VPF-000424",
+   "code": "VPF-000424",
+   "role": "qua",
+   "name": "Thanh long",
+   "source_name": "Thanh long",
+   "portion": "1 phần",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 32.0,
+   "protein_g": 1.0,
+   "fat_g": 0.1,
+   "carb_g": 7.0,
+   "carb_derived": false,
+   "na_mg": null
+  },
+  {
+   "id": "qua:VPF-000420",
+   "code": "VPF-000420",
+   "role": "qua",
+   "name": "Quýt",
+   "source_name": "Quýt",
+   "portion": "1 phần",
+   "styles": [
+    "com_nha",
+    "mon_nuoc",
+    "it_thit"
+   ],
+   "kcal": 39.0,
+   "protein_g": 0.8,
+   "fat_g": 0.0,
+   "carb_g": 8.8,
+   "carb_derived": false,
+   "na_mg": 4.1
+  }
+ ]
+}

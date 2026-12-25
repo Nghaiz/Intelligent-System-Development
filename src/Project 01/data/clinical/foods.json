@@ -1,0 +1,1246 @@
+{
+ "sources": {
+  "vdd_hcm": {
+   "name": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf"
+  },
+  "atkinson08": {
+   "name": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "url": "https://doi.org/10.2337/dc08-1239"
+  }
+ },
+ "note": "gi null: chưa thấy số đo công bố cho cả món.",
+ "foods": [
+  {
+   "id": "com_trang",
+   "name": "Cơm gạo trắng",
+   "group": "tinh bột",
+   "aliases": [
+    "cơm trắng",
+    "cơm tẻ",
+    "cơm"
+   ],
+   "gi": 73,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": 150,
+   "carb_g": 40,
+   "gl": 29,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [
+    "com_lut",
+    "bun_tuoi"
+   ],
+   "base": null
+  },
+  {
+   "id": "com_tam",
+   "name": "Cơm tấm (gạo tấm)",
+   "group": "tinh bột",
+   "aliases": [
+    "cơm tấm",
+    "gạo tấm"
+   ],
+   "gi": 86,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": 150,
+   "carb_g": 43,
+   "gl": 37,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [
+    "com_lut",
+    "bun_tuoi"
+   ],
+   "base": null
+  },
+  {
+   "id": "com_lut",
+   "name": "Cơm gạo lứt",
+   "group": "tinh bột",
+   "aliases": [
+    "cơm lứt",
+    "gạo lứt",
+    "gạo lật"
+   ],
+   "gi": 58,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": 150,
+   "carb_g": 42,
+   "gl": 24,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [],
+   "base": null
+  },
+  {
+   "id": "com_huyet_rong",
+   "name": "Cơm gạo huyết rồng",
+   "group": "tinh bột",
+   "aliases": [
+    "huyết rồng"
+   ],
+   "gi": 71,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": null,
+   "carb_g": null,
+   "gl": null,
+   "gl_source": null,
+   "gl_url": null,
+   "swaps": [
+    "com_lut"
+   ],
+   "base": null
+  },
+  {
+   "id": "com_nep",
+   "name": "Xôi nếp",
+   "group": "tinh bột",
+   "aliases": [
+    "xôi",
+    "xôi trắng",
+    "cơm nếp",
+    "nếp cái"
+   ],
+   "gi": 94,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": 150,
+   "carb_g": 32,
+   "gl": 31,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [
+    "xoi_ngong_lut",
+    "bun_tuoi"
+   ],
+   "base": null
+  },
+  {
+   "id": "xoi_ngong_lut",
+   "name": "Xôi nếp ngỗng lứt",
+   "group": "tinh bột",
+   "aliases": [
+    "xôi lứt"
+   ],
+   "gi": 63,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": null,
+   "carb_g": null,
+   "gl": null,
+   "gl_source": null,
+   "gl_url": null,
+   "swaps": [],
+   "base": null
+  },
+  {
+   "id": "chao_gao",
+   "name": "Cháo gạo trắng",
+   "group": "tinh bột",
+   "aliases": [
+    "cháo trắng",
+    "cháo"
+   ],
+   "gi": 78,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": null,
+   "carb_g": null,
+   "gl": null,
+   "gl_source": null,
+   "gl_url": null,
+   "swaps": [
+    "chao_yen_mach"
+   ],
+   "base": null
+  },
+  {
+   "id": "chao_yen_mach",
+   "name": "Cháo yến mạch thô",
+   "group": "tinh bột",
+   "aliases": [
+    "yến mạch"
+   ],
+   "gi": 55,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": 250,
+   "carb_g": 21,
+   "gl": 11,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [],
+   "base": null
+  },
+  {
+   "id": "banh_mi",
+   "name": "Bánh mì trắng",
+   "group": "tinh bột",
+   "aliases": [
+    "bánh mì",
+    "bánh mỳ",
+    "bánh mì trắng"
+   ],
+   "gi": 75,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": 30,
+   "carb_g": 15,
+   "gl": 11,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [
+    "banh_mi_den",
+    "banh_mi_ngu_coc"
+   ],
+   "base": null
+  },
+  {
+   "id": "banh_mi_den",
+   "name": "Bánh mì đen lúa mạch thô",
+   "group": "tinh bột",
+   "aliases": [
+    "bánh mì đen",
+    "bánh mỳ đen"
+   ],
+   "gi": 34,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": null,
+   "carb_g": null,
+   "gl": null,
+   "gl_source": null,
+   "gl_url": null,
+   "swaps": [],
+   "base": null
+  },
+  {
+   "id": "banh_mi_ngu_coc",
+   "name": "Bánh mì ngũ cốc",
+   "group": "tinh bột",
+   "aliases": [
+    "bánh mì nguyên hạt"
+   ],
+   "gi": 53,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": null,
+   "carb_g": null,
+   "gl": null,
+   "gl_source": null,
+   "gl_url": null,
+   "swaps": [],
+   "base": null
+  },
+  {
+   "id": "bun_tuoi",
+   "name": "Bún tươi",
+   "group": "tinh bột",
+   "aliases": [
+    "bún"
+   ],
+   "gi": 51.2,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": null,
+   "carb_g": null,
+   "gl": null,
+   "gl_source": null,
+   "gl_url": null,
+   "swaps": [],
+   "base": null
+  },
+  {
+   "id": "banh_pho",
+   "name": "Bánh phở tươi",
+   "group": "tinh bột",
+   "aliases": [
+    "phở",
+    "bánh phở",
+    "hủ tiếu"
+   ],
+   "gi": 40,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": 180,
+   "carb_g": 39,
+   "gl": 15,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [],
+   "base": null
+  },
+  {
+   "id": "banh_pho_kho",
+   "name": "Bánh phở khô, luộc",
+   "group": "tinh bột",
+   "aliases": [
+    "phở khô",
+    "hủ tiếu khô"
+   ],
+   "gi": 61,
+   "gi_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gi_url": "https://doi.org/10.2337/dc08-1239",
+   "serve_g": 180,
+   "carb_g": 39,
+   "gl": 23,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [
+    "banh_pho",
+    "bun_tuoi"
+   ],
+   "base": null
+  },
+  {
+   "id": "mien",
+   "name": "Miến đậu xanh",
+   "group": "tinh bột",
+   "aliases": [
+    "miến"
+   ],
+   "gi": 39,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": 180,
+   "carb_g": 45,
+   "gl": 18,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [],
+   "base": null
+  },
+  {
+   "id": "banh_uot",
+   "name": "Bánh ướt",
+   "group": "tinh bột",
+   "aliases": [
+    "bánh cuốn"
+   ],
+   "gi": 38.7,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": null,
+   "carb_g": null,
+   "gl": null,
+   "gl_source": null,
+   "gl_url": null,
+   "swaps": [],
+   "base": null
+  },
+  {
+   "id": "mi_tuoi",
+   "name": "Mì sợi tươi",
+   "group": "tinh bột",
+   "aliases": [
+    "mì tươi",
+    "mì vằn thắn"
+   ],
+   "gi": 82,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": 180,
+   "carb_g": 42,
+   "gl": 34,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [
+    "mi_kho",
+    "bun_tuoi"
+   ],
+   "base": null
+  },
+  {
+   "id": "mi_kho",
+   "name": "Mì sợi khô, luộc",
+   "group": "tinh bột",
+   "aliases": [
+    "mì khô"
+   ],
+   "gi": 46,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": 180,
+   "carb_g": 42,
+   "gl": 19,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [],
+   "base": null
+  },
+  {
+   "id": "mi_goi",
+   "name": "Mì ăn liền",
+   "group": "tinh bột",
+   "aliases": [
+    "mì gói",
+    "mì tôm"
+   ],
+   "gi": 52,
+   "gi_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gi_url": "https://doi.org/10.2337/dc08-1239",
+   "serve_g": 180,
+   "carb_g": 25,
+   "gl": 13,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [],
+   "base": null
+  },
+  {
+   "id": "ngo_luoc",
+   "name": "Bắp (ngô) luộc",
+   "group": "tinh bột",
+   "aliases": [
+    "bắp luộc",
+    "ngô luộc",
+    "ngô",
+    "bắp"
+   ],
+   "gi": 54,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": 150,
+   "carb_g": 32,
+   "gl": 18,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [],
+   "base": null
+  },
+  {
+   "id": "khoai_tay_nghien",
+   "name": "Khoai tây nghiền",
+   "group": "tinh bột",
+   "aliases": [
+    "khoai nghiền"
+   ],
+   "gi": 87,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": 150,
+   "carb_g": 20,
+   "gl": 17,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [
+    "khoai_so"
+   ],
+   "base": null
+  },
+  {
+   "id": "khoai_tay_luoc",
+   "name": "Khoai tây luộc",
+   "group": "tinh bột",
+   "aliases": [
+    "khoai tây"
+   ],
+   "gi": 78,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": 150,
+   "carb_g": 25,
+   "gl": 21,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [
+    "khoai_so",
+    "ngo_luoc"
+   ],
+   "base": null
+  },
+  {
+   "id": "khoai_tay_chien",
+   "name": "Khoai tây chiên",
+   "group": "tinh bột",
+   "aliases": [
+    "khoai chiên"
+   ],
+   "gi": 63,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": 150,
+   "carb_g": 32,
+   "gl": 21,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [
+    "khoai_so"
+   ],
+   "base": null
+  },
+  {
+   "id": "khoai_lang_luoc",
+   "name": "Khoai lang luộc",
+   "group": "tinh bột",
+   "aliases": [
+    "khoai lang"
+   ],
+   "gi": 63,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": 150,
+   "carb_g": 18,
+   "gl": 11,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [
+    "khoai_so"
+   ],
+   "base": null
+  },
+  {
+   "id": "khoai_lang_nuong",
+   "name": "Khoai lang nướng",
+   "group": "tinh bột",
+   "aliases": [
+    "khoai nướng"
+   ],
+   "gi": 82,
+   "gi_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gi_url": "https://doi.org/10.2337/dc08-1239",
+   "serve_g": 150,
+   "carb_g": 45,
+   "gl": 37,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [
+    "khoai_lang_luoc",
+    "khoai_so"
+   ],
+   "base": null
+  },
+  {
+   "id": "khoai_so",
+   "name": "Khoai sọ luộc",
+   "group": "tinh bột",
+   "aliases": [
+    "khoai sọ"
+   ],
+   "gi": 55,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": 150,
+   "carb_g": 8,
+   "gl": 4,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [],
+   "base": null
+  },
+  {
+   "id": "khoai_mi",
+   "name": "Khoai mì (sắn) luộc",
+   "group": "tinh bột",
+   "aliases": [
+    "sắn",
+    "khoai mì"
+   ],
+   "gi": 46,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": null,
+   "carb_g": null,
+   "gl": null,
+   "gl_source": null,
+   "gl_url": null,
+   "swaps": [],
+   "base": null
+  },
+  {
+   "id": "bi_do",
+   "name": "Bí đỏ luộc",
+   "group": "rau củ",
+   "aliases": [
+    "bí đỏ",
+    "bí ngô"
+   ],
+   "gi": 64,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": null,
+   "carb_g": null,
+   "gl": null,
+   "gl_source": null,
+   "gl_url": null,
+   "swaps": [
+    "ca_rot"
+   ],
+   "base": null
+  },
+  {
+   "id": "ca_rot",
+   "name": "Cà rốt nấu",
+   "group": "rau củ",
+   "aliases": [
+    "cà rốt"
+   ],
+   "gi": 49,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": 80,
+   "carb_g": 5,
+   "gl": 2,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [],
+   "base": null
+  },
+  {
+   "id": "dau_xanh",
+   "name": "Đậu xanh hầm",
+   "group": "đậu",
+   "aliases": [
+    "đậu xanh"
+   ],
+   "gi": 31,
+   "gi_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gi_url": "https://doi.org/10.2337/dc08-1239",
+   "serve_g": 150,
+   "carb_g": 17,
+   "gl": 5,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [],
+   "base": null
+  },
+  {
+   "id": "dau_nanh",
+   "name": "Đậu nành luộc",
+   "group": "đậu",
+   "aliases": [
+    "đậu tương",
+    "đậu nành"
+   ],
+   "gi": 18,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": 150,
+   "carb_g": 6,
+   "gl": 1,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [],
+   "base": null
+  },
+  {
+   "id": "lac",
+   "name": "Lạc (đậu phộng)",
+   "group": "ăn vặt",
+   "aliases": [
+    "đậu phộng",
+    "lạc rang"
+   ],
+   "gi": 14,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": 50,
+   "carb_g": 4,
+   "gl": 0,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [],
+   "base": null
+  },
+  {
+   "id": "hat_dieu",
+   "name": "Hạt điều",
+   "group": "ăn vặt",
+   "aliases": [
+    "điều rang"
+   ],
+   "gi": 25,
+   "gi_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gi_url": "https://doi.org/10.2337/dc08-1239",
+   "serve_g": 50,
+   "carb_g": 11,
+   "gl": 3,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [],
+   "base": null
+  },
+  {
+   "id": "banh_quy",
+   "name": "Bánh quy",
+   "group": "ăn vặt",
+   "aliases": [
+    "bánh quy ngọt"
+   ],
+   "gi": 74,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": null,
+   "carb_g": null,
+   "gl": null,
+   "gl_source": null,
+   "gl_url": null,
+   "swaps": [
+    "lac",
+    "hat_dieu"
+   ],
+   "base": null
+  },
+  {
+   "id": "banh_ran",
+   "name": "Bánh rán",
+   "group": "ăn vặt",
+   "aliases": [
+    "doughnut",
+    "bánh cam"
+   ],
+   "gi": 76,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": 50,
+   "carb_g": 20,
+   "gl": 15,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [
+    "lac",
+    "hat_dieu"
+   ],
+   "base": null
+  },
+  {
+   "id": "banh_gao",
+   "name": "Bánh gạo",
+   "group": "ăn vặt",
+   "aliases": [
+    "rice cracker"
+   ],
+   "gi": 82,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": 30,
+   "carb_g": 25,
+   "gl": 23,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [
+    "lac",
+    "hat_dieu"
+   ],
+   "base": null
+  },
+  {
+   "id": "dua_hau",
+   "name": "Dưa hấu",
+   "group": "trái cây",
+   "aliases": [],
+   "gi": 76,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": 120,
+   "carb_g": 6,
+   "gl": 4,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [
+    "buoi"
+   ],
+   "base": null
+  },
+  {
+   "id": "thom",
+   "name": "Dứa (thơm)",
+   "group": "trái cây",
+   "aliases": [
+    "dứa",
+    "thơm",
+    "khóm"
+   ],
+   "gi": 59,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": 120,
+   "carb_g": 10,
+   "gl": 6,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [
+    "cam",
+    "buoi"
+   ],
+   "base": null
+  },
+  {
+   "id": "vai",
+   "name": "Vải thiều",
+   "group": "trái cây",
+   "aliases": [
+    "quả vải",
+    "vải"
+   ],
+   "gi": 57,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": null,
+   "carb_g": null,
+   "gl": null,
+   "gl_source": null,
+   "gl_url": null,
+   "swaps": [
+    "cam",
+    "tao"
+   ],
+   "base": null
+  },
+  {
+   "id": "du_du",
+   "name": "Đu đủ chín",
+   "group": "trái cây",
+   "aliases": [
+    "đu đủ"
+   ],
+   "gi": 56,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": 120,
+   "carb_g": 8,
+   "gl": 5,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [
+    "buoi",
+    "cam"
+   ],
+   "base": null
+  },
+  {
+   "id": "xoai",
+   "name": "Xoài chín",
+   "group": "trái cây",
+   "aliases": [
+    "xoài"
+   ],
+   "gi": 60,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": 120,
+   "carb_g": 15,
+   "gl": 8,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [
+    "buoi",
+    "tao"
+   ],
+   "base": null
+  },
+  {
+   "id": "na",
+   "name": "Na (mãng cầu ta)",
+   "group": "trái cây",
+   "aliases": [
+    "mãng cầu",
+    "quả na"
+   ],
+   "gi": 54,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": 120,
+   "carb_g": 19,
+   "gl": 10,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [],
+   "base": null
+  },
+  {
+   "id": "chuoi",
+   "name": "Chuối",
+   "group": "trái cây",
+   "aliases": [
+    "chuối tiêu",
+    "chuối"
+   ],
+   "gi": 52,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": 120,
+   "carb_g": 24,
+   "gl": 11,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [
+    "tao",
+    "buoi"
+   ],
+   "base": null
+  },
+  {
+   "id": "nho",
+   "name": "Nho",
+   "group": "trái cây",
+   "aliases": [],
+   "gi": 46,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": 120,
+   "carb_g": 18,
+   "gl": 11,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [],
+   "base": null
+  },
+  {
+   "id": "cam",
+   "name": "Cam",
+   "group": "trái cây",
+   "aliases": [
+    "quả cam"
+   ],
+   "gi": 42,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": 120,
+   "carb_g": 11,
+   "gl": 4,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [],
+   "base": null
+  },
+  {
+   "id": "le",
+   "name": "Lê",
+   "group": "trái cây",
+   "aliases": [
+    "quả lê"
+   ],
+   "gi": 38,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": null,
+   "carb_g": null,
+   "gl": null,
+   "gl_source": null,
+   "gl_url": null,
+   "swaps": [],
+   "base": null
+  },
+  {
+   "id": "tao",
+   "name": "Táo",
+   "group": "trái cây",
+   "aliases": [
+    "táo tây"
+   ],
+   "gi": 38,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": 120,
+   "carb_g": 16,
+   "gl": 6,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [],
+   "base": null
+  },
+  {
+   "id": "buoi",
+   "name": "Bưởi",
+   "group": "trái cây",
+   "aliases": [],
+   "gi": 25,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": null,
+   "carb_g": null,
+   "gl": null,
+   "gl_source": null,
+   "gl_url": null,
+   "swaps": [],
+   "base": null
+  },
+  {
+   "id": "sua_tuoi",
+   "name": "Sữa bò tươi",
+   "group": "đồ uống",
+   "aliases": [
+    "sữa tươi",
+    "sữa bò"
+   ],
+   "gi": 34,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": 250,
+   "carb_g": 12,
+   "gl": 4,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [],
+   "base": null
+  },
+  {
+   "id": "sua_dau_nanh",
+   "name": "Sữa đậu nành",
+   "group": "đồ uống",
+   "aliases": [],
+   "gi": 34,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": 250,
+   "carb_g": 17,
+   "gl": 8,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [],
+   "base": null
+  },
+  {
+   "id": "sua_chua",
+   "name": "Sữa chua",
+   "group": "ăn vặt",
+   "aliases": [
+    "yaourt"
+   ],
+   "gi": 36,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": null,
+   "carb_g": null,
+   "gl": null,
+   "gl_source": null,
+   "gl_url": null,
+   "swaps": [],
+   "base": null
+  },
+  {
+   "id": "sua_dac",
+   "name": "Sữa đặc có đường",
+   "group": "đồ uống",
+   "aliases": [
+    "cà phê sữa",
+    "sữa đặc"
+   ],
+   "gi": 61,
+   "gi_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gi_url": "https://doi.org/10.2337/dc08-1239",
+   "serve_g": 100,
+   "carb_g": 54,
+   "gl": 33,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [
+    "sua_tuoi",
+    "sua_dau_nanh"
+   ],
+   "base": null
+  },
+  {
+   "id": "nuoc_ngot",
+   "name": "Nước ngọt có ga",
+   "group": "đồ uống",
+   "aliases": [
+    "nước ngọt",
+    "coca",
+    "nước giải khát"
+   ],
+   "gi": 59,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": 250,
+   "carb_g": 26,
+   "gl": 16,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [
+    "sua_dau_nanh",
+    "sua_tuoi"
+   ],
+   "base": null
+  },
+  {
+   "id": "nuoc_cam",
+   "name": "Nước cam không đường",
+   "group": "đồ uống",
+   "aliases": [
+    "nước cam",
+    "nước ép cam"
+   ],
+   "gi": 50,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": 250,
+   "carb_g": 26,
+   "gl": 12,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [
+    "cam"
+   ],
+   "base": null
+  },
+  {
+   "id": "mat_ong",
+   "name": "Mật ong",
+   "group": "đường",
+   "aliases": [],
+   "gi": 61,
+   "gi_source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+   "gi_url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+   "serve_g": 25,
+   "carb_g": 19,
+   "gl": 12,
+   "gl_source": "Atkinson và cộng sự 2008, International Tables of Glycemic Index and Glycemic Load Values, bảng A1",
+   "gl_url": "https://doi.org/10.2337/dc08-1239",
+   "swaps": [],
+   "base": null
+  },
+  {
+   "id": "pho_bo",
+   "name": "Phở bò, phở gà (cả tô)",
+   "group": "món nước",
+   "aliases": [
+    "phở bò",
+    "phở gà",
+    "tô phở"
+   ],
+   "gi": null,
+   "gi_source": null,
+   "gi_url": null,
+   "serve_g": null,
+   "carb_g": null,
+   "gl": null,
+   "gl_source": null,
+   "gl_url": null,
+   "swaps": [],
+   "base": "banh_pho"
+  },
+  {
+   "id": "bun_cha",
+   "name": "Bún chả",
+   "group": "món chính",
+   "aliases": [
+    "bún chả",
+    "bún thịt nướng"
+   ],
+   "gi": null,
+   "gi_source": null,
+   "gi_url": null,
+   "serve_g": null,
+   "carb_g": null,
+   "gl": null,
+   "gl_source": null,
+   "gl_url": null,
+   "swaps": [],
+   "base": "bun_tuoi"
+  },
+  {
+   "id": "bun_bo",
+   "name": "Bún bò Huế",
+   "group": "món nước",
+   "aliases": [
+    "bún bò"
+   ],
+   "gi": null,
+   "gi_source": null,
+   "gi_url": null,
+   "serve_g": null,
+   "carb_g": null,
+   "gl": null,
+   "gl_source": null,
+   "gl_url": null,
+   "swaps": [],
+   "base": "bun_tuoi"
+  },
+  {
+   "id": "banh_mi_kep",
+   "name": "Bánh mì kẹp thịt",
+   "group": "món chính",
+   "aliases": [
+    "bánh mì thịt",
+    "bánh mì kẹp"
+   ],
+   "gi": null,
+   "gi_source": null,
+   "gi_url": null,
+   "serve_g": null,
+   "carb_g": null,
+   "gl": null,
+   "gl_source": null,
+   "gl_url": null,
+   "swaps": [],
+   "base": "banh_mi"
+  },
+  {
+   "id": "banh_chung",
+   "name": "Bánh chưng",
+   "group": "món chính",
+   "aliases": [
+    "bánh tét"
+   ],
+   "gi": null,
+   "gi_source": null,
+   "gi_url": null,
+   "serve_g": null,
+   "carb_g": null,
+   "gl": null,
+   "gl_source": null,
+   "gl_url": null,
+   "swaps": [],
+   "base": "com_nep"
+  },
+  {
+   "id": "nuoc_mia",
+   "name": "Nước mía",
+   "group": "đồ uống",
+   "aliases": [],
+   "gi": null,
+   "gi_source": null,
+   "gi_url": null,
+   "serve_g": null,
+   "carb_g": null,
+   "gl": null,
+   "gl_source": null,
+   "gl_url": null,
+   "swaps": [],
+   "base": null
+  },
+  {
+   "id": "tra_sua",
+   "name": "Trà sữa trân châu",
+   "group": "đồ uống",
+   "aliases": [
+    "trà sữa"
+   ],
+   "gi": null,
+   "gi_source": null,
+   "gi_url": null,
+   "serve_g": null,
+   "carb_g": null,
+   "gl": null,
+   "gl_source": null,
+   "gl_url": null,
+   "swaps": [],
+   "base": null
+  },
+  {
+   "id": "che",
+   "name": "Chè đậu",
+   "group": "ăn vặt",
+   "aliases": [
+    "chè"
+   ],
+   "gi": null,
+   "gi_source": null,
+   "gi_url": null,
+   "serve_g": null,
+   "carb_g": null,
+   "gl": null,
+   "gl_source": null,
+   "gl_url": null,
+   "swaps": [],
+   "base": "dau_xanh"
+  }
+ ]
+}

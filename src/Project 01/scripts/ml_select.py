@@ -13,6 +13,7 @@ import numpy as np  # noqa: E402
 import xgboost as xgb  # noqa: E402
 
 from dnx.mem import slot  # noqa: E402
+from dnx.ml.boost import load_xgb  # noqa: E402
 from dnx.ml.metrics import bootstrap_auc, full_eval  # noqa: E402
 from dnx.ml.serve import LABEL_VI, PROB_RANGE  # noqa: E402
 from dnx.ml.tasks import MODEL_DIR, PRED_DIR, TASKS, feature_groups, splits  # noqa: E402
@@ -24,7 +25,7 @@ TITLE = {"full": "Dự đoán đái tháo đường có xét nghiệm", "screeni
 
 
 def compare(task):
-    rows = {**load_json(f"ml_classic_{task}")["models"], **load_json(f"dl_{task}")["models"]}
+    rows = {m: r for f in ("ml_classic", "dl", "ml_extra") for m, r in load_json(f"{f}_{task}")["models"].items()}
     table = {m: {"val_pr_auc_raw": r["val_raw_pr_auc"], "threshold": r["val"]["threshold"],
                  **{f"test_{k}": r["test"][k] for k in KEYS}, "test_ece_raw": r["test_raw_ece"],
                  "test_brier_raw": r["test_raw_brier"], "seconds": r["seconds"], "framework": r["framework"]}
@@ -38,8 +39,7 @@ def shap_global(task, n=4000):
     pre, _, _, data = splits(task)
     X = data["test"][0]
     idx = np.random.default_rng(42).choice(len(X), min(n, len(X)), replace=False)
-    b = xgb.Booster()
-    b.load_model(MODEL_DIR / f"{task}_xgb.json")
+    b = load_xgb(task)
     con = b.predict(xgb.DMatrix(X[idx]), pred_contribs=True)[:, :-1]
     groups = feature_groups(pre, task)
     names = list(dict.fromkeys(groups))

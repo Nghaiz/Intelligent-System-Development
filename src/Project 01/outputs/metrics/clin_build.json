@@ -1,0 +1,16 @@
+{
+ "quotes_checked": 137,
+ "quotes_failed": 0,
+ "guideline_rules": 64,
+ "thresholds": 7,
+ "targets": 6,
+ "drugs": 10,
+ "safety_edges": 36,
+ "safety_from_qd5481": 25,
+ "recommended": 12,
+ "foods": 63,
+ "foods_with_gi": 55,
+ "foods_with_gl": 41,
+ "foods_gi_null": 8,
+ "swap_pairs": 44
+}

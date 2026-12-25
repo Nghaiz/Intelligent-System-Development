@@ -12,6 +12,7 @@ from dnx.kb import search as K, store  # noqa: E402
 from dnx.plot_style import C, SEQ, plt, save, vn  # noqa: E402
 
 W = 6.3
+TOP_REL = 20
 SRC_VI = {"europepmc": "Europe PMC", "medlineplus": "MedlinePlus", "niddk": "NIDDK", "cdc": "CDC", "who": "WHO", "wikipedia_vi": "Wikipedia vi",
           "bo_y_te": "Bộ Y tế, lâm sàng VN", "medlineplus_vi": "MedlinePlus vi"}
 MODE_VI = {"bm25": "BM25", "dense": "Dense", "graph": "Graph", "hybrid": "Hybrid", "hybrid_rerank": "Hybrid + rerank"}
@@ -65,13 +66,13 @@ def fig_kg():
     ax.set_title(f"Nhãn nút: tổng {vn(s['nodes'])} nút")
     save(fig, "kg_labels")
     rel = s["by_type"]
-    n = sorted(rel, key=lambda k: -rel[k])
-    fig, ax = plt.subplots(figsize=(W, 7.2))
+    n = sorted(rel, key=lambda k: -rel[k])[:TOP_REL]
+    fig, ax = plt.subplots(figsize=(W, 5.6))
     bars(ax, n, [rel[k] for k in n], C["purple"])
     ax.set_xscale("log")
     ax.set_xlim(1, max(rel.values()) * 10)
     ax.set_xlabel("Số cạnh (thang log)")
-    ax.set_title(f"Loại quan hệ: tổng {vn(s['relationships'])} cạnh")
+    ax.set_title(f"{TOP_REL} trong {len(rel)} loại quan hệ, tổng {vn(s['relationships'])} cạnh")
     save(fig, "kg_relations")
 
 

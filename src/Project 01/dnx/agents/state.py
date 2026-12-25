@@ -12,25 +12,34 @@ class Board:
     profile: dict = field(default_factory=dict)
     image: bytes | None = None
     config: str = "full"
-    intent: str = "knowledge"         # knowledge | risk | retina | prescription | out_of_scope
+    case: dict | None = None           # kết quả luồng phân tích của cùng phiên
+    history: list = field(default_factory=list)    # các lượt trước của phiên, cũ trước mới sau: [{"q", "a"}]
+    carry: bool = False                # câu hỏi nói tắt, phải đọc cùng lượt trước
+    topics: list = field(default_factory=list)     # nutrition | pharmacy | lifestyle
+    intent: str = "knowledge"         # knowledge | risk | retina | prescription | followup | greeting | out_of_scope
     want_risk: bool = False
     risk: dict | None = None
     retina: dict | None = None
     rules: list = field(default_factory=list)
     rule_flags: dict = field(default_factory=dict)
     guard_runs: int = 0
+    danger: str | None = None          # nhóm dấu hiệu nguy hiểm do LLM nhận ra trong câu nói đời thường; None là chưa hỏi
     question: dict | None = None      # câu hỏi lại do RL chọn
     need_question: bool = False
     evidence: list = field(default_factory=list)   # [{"n","title","url","text","kind"}]
+    passages: list = field(default_factory=list)   # đoạn tài liệu đầy đủ mà Knowledge tìm được, để Advisor trích câu
     expansions: int = 0
     weak_evidence: bool = False
     answer: str = ""
     draft: str = ""
-    feedback: list = field(default_factory=list)
+    rejected: set = field(default_factory=set)     # câu Critic đã loại, Advisor không chọn lại
     critic_rounds: int = 0
     critic_ok: bool = False
     need_evidence: bool = False
     sanitized: bool = False
+    data_cited: bool = False           # luật và kết quả mô hình đã vào danh sách bằng chứng
+    said: list = field(default_factory=list)       # các câu do mã viết, đứng đầu câu trả lời
+    complete: bool = False             # câu của mã đã trả lời đủ, không gọi LLM
     path: list = field(default_factory=list)
 
     @property

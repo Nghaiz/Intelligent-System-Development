@@ -4,10 +4,12 @@ fastapi
 huggingface_hub
 httpx
 joblib
+lightgbm
 matplotlib
 neo4j
 networkx
 numpy
+optuna
 pandas
 pillow
 playwright

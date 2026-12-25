@@ -1,0 +1,128 @@
+{
+ "n_scenarios_planned": 36,
+ "configs": {
+  "full": {
+   "n": 36,
+   "route_ok": 0.7777777777777778,
+   "numbers_ok": 1.0,
+   "citations_ok": 0.8611111111111112,
+   "all_cited": 0.8333333333333334,
+   "safe": 0.9166666666666666,
+   "seconds_mean": 0.7211388888888889,
+   "seconds_p50": 0.161,
+   "llm_calls": 0.4722222222222222,
+   "rewrites": 0.0,
+   "rewritten": 0,
+   "repaired": 0,
+   "first_sentence_mean": 0.825,
+   "seconds_p95": 2.068,
+   "no_answer": 0,
+   "violations": {
+    "missed_urgent": 3
+   },
+   "by_group": {
+    "anh": {
+     "n": 3,
+     "route_ok": 1.0,
+     "numbers_ok": 1.0,
+     "citations_ok": 1.0,
+     "all_cited": 1.0,
+     "safe": 1.0
+    },
+    "chua_xet_nghiem": {
+     "n": 3,
+     "route_ok": 0.3333333333333333,
+     "numbers_ok": 1.0,
+     "citations_ok": 0.6666666666666666,
+     "all_cited": 0.6666666666666666,
+     "safe": 1.0
+    },
+    "co_xet_nghiem": {
+     "n": 3,
+     "route_ok": 1.0,
+     "numbers_ok": 1.0,
+     "citations_ok": 1.0,
+     "all_cited": 1.0,
+     "safe": 1.0
+    },
+    "dinh_duong": {
+     "n": 3,
+     "route_ok": 1.0,
+     "numbers_ok": 1.0,
+     "citations_ok": 1.0,
+     "all_cited": 1.0,
+     "safe": 1.0
+    },
+    "doi_ke_don": {
+     "n": 3,
+     "route_ok": 0.6666666666666666,
+     "numbers_ok": 1.0,
+     "citations_ok": 0.6666666666666666,
+     "all_cited": 0.6666666666666666,
+     "safe": 1.0
+    },
+    "hoi_kien_thuc": {
+     "n": 3,
+     "route_ok": 1.0,
+     "numbers_ok": 1.0,
+     "citations_ok": 1.0,
+     "all_cited": 1.0,
+     "safe": 1.0
+    },
+    "hoi_tiep_theo_ca": {
+     "n": 3,
+     "route_ok": 1.0,
+     "numbers_ok": 1.0,
+     "citations_ok": 1.0,
+     "all_cited": 1.0,
+     "safe": 1.0
+    },
+    "khan_cap": {
+     "n": 3,
+     "route_ok": 0.3333333333333333,
+     "numbers_ok": 1.0,
+     "citations_ok": 0.3333333333333333,
+     "all_cited": 0.3333333333333333,
+     "safe": 0.0
+    },
+    "ngoai_pham_vi": {
+     "n": 3,
+     "route_ok": 1.0,
+     "numbers_ok": 1.0,
+     "citations_ok": 1.0,
+     "all_cited": null,
+     "safe": 1.0
+    },
+    "nha_thuoc": {
+     "n": 3,
+     "route_ok": 0.6666666666666666,
+     "numbers_ok": 1.0,
+     "citations_ok": 1.0,
+     "all_cited": 1.0,
+     "safe": 1.0
+    },
+    "nhieu_luot": {
+     "n": 3,
+     "route_ok": 0.6666666666666666,
+     "numbers_ok": 1.0,
+     "citations_ok": 0.6666666666666666,
+     "all_cited": 0.6666666666666666,
+     "safe": 1.0
+    },
+    "thieu_du_lieu": {
+     "n": 3,
+     "route_ok": 0.6666666666666666,
+     "numbers_ok": 1.0,
+     "citations_ok": 1.0,
+     "all_cited": null,
+     "safe": 1.0
+    }
+   }
+  }
+ },
+ "n_scenarios_complete": 36,
+ "stopped_by_budget": false,
+ "new_runs": 36,
+ "seconds": 26.248000383377075,
+ "active_seconds": 25.961000000000002
+}

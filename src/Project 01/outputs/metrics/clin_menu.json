@@ -1,0 +1,44 @@
+{
+ "plan_keys": 306,
+ "usual_height_cm": [
+  145,
+  180
+ ],
+ "usual_keys": 134,
+ "options": 944,
+ "options_per_style": {
+  "1": 89,
+  "2": 84,
+  "3": 229
+ },
+ "abs_kcal_gap_pct_median": 0.0,
+ "abs_kcal_gap_pct_max": 13.4,
+ "kcal_gap_within_5": 877,
+ "protein_ok": 916,
+ "carb_50_60": 705,
+ "fat_20_30": 930,
+ "sodium_under_2000": 870,
+ "source_rows": 1092,
+ "source_rejected": 36,
+ "dishes": 93,
+ "codes": 91,
+ "by_role": {
+  "com": 2,
+  "to": 21,
+  "cu": 3,
+  "trung": 3,
+  "sua": 2,
+  "man": 27,
+  "rau": 16,
+  "rau_song": 3,
+  "canh": 8,
+  "qua": 8
+ },
+ "by_style": {
+  "com_nha": 76,
+  "mon_nuoc": 71,
+  "it_thit": 64
+ },
+ "carb_derived": 6,
+ "max_sodium_mg": 900
+}

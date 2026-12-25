@@ -40,6 +40,8 @@ if (-not (Test-Port 11434)) {
 Wait-Port 11434 "Ollama" 60
 
 if (-not (Test-Port $webPort)) {
+    $env:DNX_WARM = "1"           # nap san mo hinh de cau hoi dau tien khong phai cho
+    $env:DNX_KEEP_ALIVE = "15m"   # giu LLM trong GPU giua cac cau hoi
     Start-Process $python -WorkingDirectory $project -WindowStyle Hidden `
         -ArgumentList "-m uvicorn web.server:app --host 127.0.0.1 --port $webPort" `
         -RedirectStandardOutput "outputs\logs\web_server.log" -RedirectStandardError "outputs\logs\web_server.err.log"
