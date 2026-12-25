@@ -35,6 +35,7 @@ Coursework for **Intelligent System Development** at the Posts and Telecommunica
 | # | Topic | Highlights | Source | Report |
 |---|---|---|---|---|
 | **Project 01** | DiaNexus: multi-agent diabetes screening and advice | Classical and deep models for diagnosis, lab-free screening and readmission; diabetic retinopathy grading with Grad-CAM; a Neo4j knowledge graph with hybrid retrieval; a Double DQN policy that picks screening questions; a state-graph multi-agent system with a Critic; FastAPI website. For reference only, not a medical diagnosis | [`src/Project 01`](src/Project%2001) | [PDF](Report/Project%2001/project01_CT_07_nghiand.pdf) |
+| **Project Thi** | DiaNexus, completed version: 14 agents, answers to exam questions 43 to 51 | Two flows: a deterministic case analysis (boundary checks, five risk models, treatment proposal reviewed by a rule guard, nutrition, exercise, pharmacy, follow-up, audit) and a cited chat; a clinical Neo4j layer built from the Ministry of Health guideline (Decision 5481); external check on NHANES 2017-2018; redesigned website. For reference only, not a medical diagnosis | [`src/Project 01`](src/Project%2001) | [PDF](Report/Project%20Thi/projectThi_CT_07_nghiand.pdf) |
 
 Each project has its own README in its source folder with instructions for rebuilding it from scratch.
 
@@ -66,7 +67,7 @@ Intelligent-System-Development/
 │   ├── Assignment 02–04/         Python: build_report.py, chapters_*.py, figures/
 │   ├── Assignment 05–06/         LaTeX + TikZ: build.py, main.tex, chapters/, tikz/
 │   ├── Agent 01–02/              LaTeX + TikZ: build.py, main.tex, chapters/, tikz/
-│   ├── Project 01/               LaTeX + TikZ: build.py, main.tex, chapters/, tikz/
+│   ├── Project 01, Thi/          LaTeX + TikZ: build.py, main.tex, chapters/, tikz/
 │   └── TieuLuan 01–03, Final/    LaTeX + TikZ: build.py, main.tex, chapters/, tikz/
 │
 └── TAILIEU/                    Course materials
