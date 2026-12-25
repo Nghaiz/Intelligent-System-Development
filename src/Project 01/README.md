@@ -28,11 +28,21 @@ Có hai luồng dùng chung tác tử:
 | `scripts/` | Nạp dữ liệu, huấn luyện, đánh giá, vẽ hình |
 | `tests/` | Kiểm thử |
 
-`data/`, `models/` và `outputs/` phần lớn không đưa vào git.
+`models/` và `data/` không đưa vào git, trừ `data/clinical/`. Trong `outputs/`, git giữ số đo ở `outputs/metrics/`.
+
+Đồ thị nền xuất ra `neo4j/full_graph.cypher` (Git LFS), lớp lâm sàng ở `neo4j/clinical_layer.cypher`. Đồ thị đầy đủ có 109.189 nút và 904.438 quan hệ.
 
 ## Chạy
 
-Từ `src/Project 01`, dùng Python của `.venv` ở gốc repo:
+Cần Docker, Ollama với `qwen2.5:7b`, mô hình trong `models/` và `src/TieuLuan Final/models/hf`. Từ gốc repo, một lệnh bật Neo4j, Ollama và website:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File "src/Project 01/scripts/demo.ps1"
+```
+
+Thêm `-Stop` để tắt website; Neo4j và Ollama vẫn chạy.
+
+Muốn bật từng phần thì đứng ở `src/Project 01`, dùng Python của `.venv` ở gốc repo:
 
 ```bash
 docker compose up -d
@@ -41,8 +51,6 @@ python -m uvicorn web.server:app --host 127.0.0.1 --port 8097
 ```
 
 Mở <http://127.0.0.1:8097>. Mô hình chỉ nạp ở yêu cầu đầu tiên cần đến nó, nên lượt đầu chậm hơn. Khi thiếu bộ nhớ, API trả 503 và trang báo phần đó chưa sẵn sàng.
-
-Cần Neo4j ở cổng 7687, Ollama với `qwen2.5:7b`, mô hình trong `models/` và `src/TieuLuan Final/models/hf`.
 
 ## Các trang
 
@@ -63,6 +71,20 @@ Cần Neo4j ở cổng 7687, Ollama với `qwen2.5:7b`, mô hình trong `models/
 
 Sửa giao diện: `npm install` rồi `npm run dev` trong `web/app/`, máy chủ API vẫn chạy ở cổng 8097. Dựng lại bản phát: `npm run build`. Cách ghép một trang mới nằm ở `web/app/README.md`.
 
+## Kết quả đo
+
+| Phần | Kết quả |
+|---|---|
+| Chẩn đoán có xét nghiệm, tám mô hình | XGBoost cao nhất, ROC-AUC 0,978 |
+| Sàng lọc không xét nghiệm | LightGBM cao nhất, ROC-AUC 0,822 |
+| Tái nhập viện | XGBoost cao nhất, ROC-AUC 0,686 |
+| Kiểm ngoài trên NHANES 2017-2018, 2.349 hồ sơ có khai báo mắc bệnh, ROC-AUC | XGBoost 0,853; trung bình năm mô hình 0,908 |
+| Hỏi đáp trên 64 kịch bản phát triển | Đúng luồng, đúng số, đủ nguồn và an toàn ở cả 64; trung bình 0,34 giây |
+| Một tác tử LLM trên cùng 64 kịch bản | Đủ nguồn 7,8%, đúng số 89,1%, an toàn 95,3%; trung bình 2,64 giây |
+| Bộ câu hỏi mới thứ sáu, lần chạy đầu, người đọc là trợ lý AI | Trong 32 câu trả lời: 9 đạt, 17 thiếu ý, 6 có ý sai |
+
+Hệ trả lời câu lạ còn kém hơn hẳn câu trong bộ phát triển, và chưa có bác sĩ duyệt câu trả lời nào.
+
 ## Kiểm thử
 
 ```bash
@@ -74,11 +96,11 @@ Lệnh thứ hai cần máy chủ đang chạy. Nó mở mọi trang ở bốn c
 
 ## Dựng báo cáo
 
-Từ `Report/Project Thi`:
+Từ `Report/Project Thi`, dùng cùng `.venv`:
 
 ```bash
 python scripts/report_tables.py
-python build.py
+python build.py --inline
 ```
 
 Số trong báo cáo lấy từ `outputs/metrics`, đoạn mã trích từ mã nguồn lúc dựng.
