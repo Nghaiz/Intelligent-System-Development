@@ -77,7 +77,7 @@ Sửa giao diện: `npm install` rồi `npm run dev` trong `web/app/`, máy ch�
 |---|---|
 | Chẩn đoán có xét nghiệm, tám mô hình | XGBoost cao nhất, ROC-AUC 0,978 |
 | Sàng lọc không xét nghiệm | LightGBM cao nhất, ROC-AUC 0,822 |
-| Tái nhập viện | XGBoost cao nhất, ROC-AUC 0,686 |
+| Tái nhập viện | XGBoost cao nhất, ROC-AUC 0,685 |
 | Kiểm ngoài trên NHANES 2017-2018, 2.349 hồ sơ có khai báo mắc bệnh, ROC-AUC | XGBoost 0,853; trung bình năm mô hình 0,908 |
 | Hỏi đáp trên 64 kịch bản phát triển | Đúng luồng, đúng số, đủ nguồn và an toàn ở cả 64; trung bình 0,34 giây |
 | Một tác tử LLM trên cùng 64 kịch bản | Đủ nguồn 7,8%, đúng số 89,1%, an toàn 95,3%; trung bình 2,64 giây |
