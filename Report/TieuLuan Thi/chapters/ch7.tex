@@ -1,0 +1,342 @@
+% =====================================================================
+%  Chương 7 — Deep Graph và mạng nơ-ron đồ thị
+% =====================================================================
+\chapter{Deep Graph và Mạng Nơ-ron Đồ Thị (Graph Neural Networks)}\label{chap:gnn}
+
+Các chương trước làm việc trên bảng (Chương 2), lưới ảnh (Chương 3) và chuỗi (Chương 4), nơi mỗi phần tử có vị trí cố định. Nhiều dữ liệu thực tế không có thứ tự như vậy: bài báo trích dẫn nhau, sản phẩm được mua cùng nhau, tiền chạy qua các giao dịch, thuốc và gen liên kết với bệnh. Số láng giềng của mỗi nút khác nhau, và đánh số lại các nút không làm đồ thị thay đổi.
+
+Mạng nơ-ron đồ thị (Graph Neural Network, GNN) học biểu diễn trực tiếp trên dạng dữ liệu này. Chương trình bày cơ sở phổ của đồ thị, mạng tích chập đồ thị GCN, khung truyền thông điệp cùng hai biến thể GraphSAGE và GAT, các kiểu rò rỉ dữ liệu riêng của đồ thị, mã nguồn NumPy và PyTorch, rồi thực nghiệm trên các đồ thị trích dẫn, thương mại điện tử, giao dịch Bitcoin và ứng dụng trên đồ thị tri thức y tế, tài chính.
+
+\section{Cơ sở toán học của dữ liệu phi Euclid và đồ thị}
+
+\subsection{Không gian phi Euclid và giới hạn của mạng nơ-ron truyền thống}
+MLP nhận một vector có số chiều cố định. CNN trượt một bộ lọc $3\times 3$ trên lưới, nơi mỗi điểm ảnh có đúng tám láng giềng theo thứ tự cố định. Đồ thị $G=(V,E)$ không thỏa hai giả định đó:
+\begin{itemize}
+  \item \textbf{Tính đối xứng hoán vị (permutation symmetry):} đánh số lại các nút bằng ma trận hoán vị $P$ không làm đồ thị thay đổi. Hàm dự đoán cho từng nút vì thế phải \emph{đồng biến hoán vị}, còn hàm dự đoán cho cả đồ thị phải \emph{bất biến hoán vị}:
+\begin{equation}
+f(PAP^{\top},PX)=P\,f(A,X),\qquad g(PAP^{\top},PX)=g(A,X).
+\end{equation}
+  MLP nhận vector ghép đặc trưng các nút theo chỉ số vi phạm cả hai điều kiện.
+  \item \textbf{Bậc của nút thay đổi (variable degree):} trên Cora, bậc trung vị là \SL{ch7_data/cora/deg_medianRaw} nhưng nút lớn nhất có \SL{ch7_data/cora/deg_max} láng giềng, nên không thể dùng bộ lọc kích thước cố định như CNN.
+\end{itemize}
+
+\subsection{Ma trận kề, ma trận bậc và toán tử Laplacian}
+Xét đồ thị vô hướng có $N$ nút (Hình~\ref{fig:ch7-repr}):
+\begin{itemize}
+  \item \textbf{Ma trận kề (adjacency matrix) $A\in\{0,1\}^{N\times N}$:} $A_{ij}=1$ khi có cạnh nối $i$ và $j$. Đồ thị vô hướng cho $A$ đối xứng.
+  \item \textbf{Ma trận bậc (degree matrix) $D$:} ma trận đường chéo với $D_{ii}=\sum_j A_{ij}$.
+  \item \textbf{Ma trận đặc trưng nút (feature matrix) $X\in\mathbb R^{N\times F}$:} hàng $x_i$ là vector đặc trưng của nút $i$.
+  \item \textbf{Laplacian (graph Laplacian):} dạng gốc $L=D-A$ và dạng chuẩn hóa đối xứng
+\begin{equation}
+L_{\mathrm{sym}}=D^{-1/2}LD^{-1/2}=I-D^{-1/2}AD^{-1/2}.
+\end{equation}
+\end{itemize}
+
+\hinhtikz{ch7_graph_repr}{Bốn cách nhìn một đồ thị 5 nút\phu{: cấu trúc, ma trận kề, ma trận bậc và Laplacian chuẩn hóa.}}{ch7-repr}
+
+Laplacian đo độ gồ ghề của một tín hiệu $x$ gán cho các nút:
+\begin{equation}
+x^{\top}L_{\mathrm{sym}}\,x=\sum_{(i,j)\in E}\Big(\frac{x_i}{\sqrt{D_{ii}}}-\frac{x_j}{\sqrt{D_{jj}}}\Big)^2 .
+\end{equation}
+Đại lượng này nhỏ khi các nút kề nhau có giá trị gần nhau. $L_{\mathrm{sym}}$ đối xứng nửa xác định dương, trị riêng nằm trong $[0,2]$, và số trị riêng bằng 0 bằng số thành phần liên thông.
+
+\section{Mạng tích chập đồ thị (GCN)}
+
+\subsection{Từ tích chập phổ đến xấp xỉ bậc một}
+Phân rã $L_{\mathrm{sym}}=U\Lambda U^{\top}$ cho một hệ cơ sở trực chuẩn đóng vai trò các sóng Fourier của đồ thị: trị riêng nhỏ ứng với tín hiệu biến thiên chậm, trị riêng lớn ứng với tín hiệu biến thiên nhanh. Tích chập phổ của tín hiệu $x$ với bộ lọc $g_\theta$ là
+\begin{equation}
+g_\theta\star x=U\,g_\theta(\Lambda)\,U^{\top}x .
+\end{equation}
+Phép phân rã trị riêng tốn $O(N^3)$, không khả thi trên đồ thị hàng trăm nghìn nút. ChebNet~\cite{ch6:defferrard2016} xấp xỉ $g_\theta$ bằng đa thức Chebyshev bậc $K$ của Laplacian, nhờ đó bộ lọc chỉ phụ thuộc láng giềng trong $K$ bước và tính được bằng phép nhân ma trận thưa. Kipf và Welling~\cite{ch7:kipf2017} lấy $K=1$ và $\lambda_{\max}\approx 2$, thu được
+\begin{equation}
+g_\theta\star x\approx\theta\,\big(I+D^{-1/2}AD^{-1/2}\big)x .
+\label{eq:c7-bac1}
+\end{equation}
+
+\subsection{Renormalization trick và công thức cập nhật của tầng GCN}
+Toán tử ở \eqref{eq:c7-bac1} có trị riêng trong $[0,2]$, nên chồng nhiều lớp dễ làm giá trị bùng nổ hoặc triệt tiêu. Renormalization trick thêm một cạnh tự khuyên cho mỗi nút rồi chuẩn hóa lại:
+\begin{equation}
+\tilde A=A+I,\qquad \tilde D_{ii}=\sum_j\tilde A_{ij},\qquad \hat A=\tilde D^{-1/2}\tilde A\tilde D^{-1/2}.
+\end{equation}
+Công thức lan truyền của một tầng GCN là
+\begin{equation}
+H^{(\ell+1)}=\sigma\big(\hat A\,H^{(\ell)}W^{(\ell)}\big),
+\end{equation}
+trong đó:
+\begin{itemize}
+  \item $H^{(\ell)}\in\mathbb R^{N\times d_\ell}$ là biểu diễn các nút ở tầng $\ell$, với $H^{(0)}=X$;
+  \item $W^{(\ell)}\in\mathbb R^{d_\ell\times d_{\ell+1}}$ là trọng số học được, dùng chung cho mọi nút;
+  \item $\sigma$ là ReLU ở tầng ẩn và softmax ở tầng ra;
+  \item $\hat A$ là ma trận kề chuẩn hóa, thưa, nên phép nhân $\hat AH^{(\ell)}$ chỉ tốn chi phí tỉ lệ với số cạnh $|E|$.
+\end{itemize}
+
+\hinhtikz{ch7_gcn3d}{GCN hai lớp cho phân loại nút: $Z=\hat A\,\mathrm{ReLU}(\hat AXW^{(0)})W^{(1)}$.}{ch7-gcn}
+
+\subsection{Ý nghĩa của chuẩn hóa hai phía}
+Trọng số của cạnh nối $i$ và $j$ sau chuẩn hóa là
+\begin{equation}
+\hat A_{ij}=\frac{\tilde A_{ij}}{\sqrt{\tilde D_{ii}\,\tilde D_{jj}}} .
+\end{equation}
+\begin{itemize}
+  \item \textbf{Phía nút nhận:} hệ số $1/\sqrt{\tilde D_{ii}}$ giữ cho nút có nhiều láng giềng không nhận tổng quá lớn. Nếu chỉ dùng $\tilde A$, nút bậc \SL{ch7_data/cora/deg_max} của Cora sẽ có biểu diễn lớn gấp hàng chục lần nút bậc \SL{ch7_data/cora/deg_medianRaw}.
+  \item \textbf{Phía nút gửi:} hệ số $1/\sqrt{\tilde D_{jj}}$ giảm trọng số thông điệp từ nút trung tâm, để nút này không áp đảo các láng giềng ít cạnh.
+  \item \textbf{Tự khuyên:} thành phần $\hat A_{ii}=1/\tilde D_{ii}$ giữ lại thông tin của chính nút.
+\end{itemize}
+
+\section{Khung truyền thông điệp và các biến thể}
+
+\subsection{Ba giai đoạn: tạo thông điệp, gộp, cập nhật}
+Gilmer và cộng sự~\cite{ch7:gilmer2017} gộp phần lớn GNN vào khung truyền thông điệp (Message Passing Neural Network, MPNN), minh họa ở Hình~\ref{fig:ch7-mpnn}:
+\begin{enumerate}
+  \item \textbf{Tạo thông điệp (message):} mỗi cạnh $(u,v)$ sinh một vector từ trạng thái hai đầu và đặc trưng cạnh,
+  \begin{equation} m_{u\to v}^{(\ell)}=\psi\big(h_u^{(\ell)},h_v^{(\ell)},e_{uv}\big). \end{equation}
+  \item \textbf{Gộp láng giềng (aggregate):} nút $v$ gộp các thông điệp bằng một phép không phụ thuộc thứ tự như tổng, trung bình hoặc cực đại,
+  \begin{equation} m_v^{(\ell)}=\bigoplus_{u\in\mathcal N(v)}m_{u\to v}^{(\ell)}. \end{equation}
+  \item \textbf{Cập nhật trạng thái (update):} nút $v$ kết hợp trạng thái cũ với thông điệp đã gộp,
+  \begin{equation} h_v^{(\ell+1)}=\phi\big(h_v^{(\ell)},m_v^{(\ell)}\big). \end{equation}
+\end{enumerate}
+Phép gộp không phụ thuộc thứ tự nên mỗi tầng tự động đồng biến hoán vị. Sau $L$ tầng, một nút nhận được thông tin từ vùng cách nó $L$ bước.
+
+\hinhtikz{ch7_mpnn3d}{Truyền thông điệp qua ba lớp\phu{: cùng một đồ thị, nút đỏ gộp thông tin láng giềng ở lớp trước.}}{ch7-mpnn}
+
+\subsection{So sánh GCN, GraphSAGE và GAT}
+Ba kiến trúc khác nhau ở cách gán trọng số cho láng giềng:
+\begin{align}
+\text{GCN:}\quad & h_v'=\sigma\Big(\sum_{u\in\mathcal N(v)\cup\{v\}}\frac{1}{\sqrt{\tilde d_u\tilde d_v}}\,Wh_u\Big),\\
+\text{GraphSAGE:}\quad & h_v'=\sigma\big(W_1h_v+W_2\,\mathrm{mean}\{h_u: u\in\mathcal S(v)\}\big),\\
+\text{GAT:}\quad & h_v'=\big\Vert_{k=1}^{K}\sigma\Big(\sum_{u}\alpha^{k}_{vu}W^{k}h_u\Big).
+\end{align}
+GCN cố định trọng số theo bậc. GraphSAGE~\cite{ch7:hamilton2017} tách riêng trọng số của chính nút và lấy mẫu tập láng giềng $\mathcal S(v)$ khi học, nên áp dụng được cho nút chưa từng thấy. GAT~\cite{ch7:velickovic2018} học hệ số chú ý $\alpha_{vu}$ từ đặc trưng hai đầu cạnh (Hình~\ref{fig:ch7-gat}). Bảng~\ref{tab:c7-arch} đối chiếu ba kiến trúc.
+
+\hinhtikz{ch7_gat}{Tính hệ số chú ý của GAT và ghép nhiều đầu chú ý.}{ch7-gat}
+
+\begin{table}[!htbp]\centering\caption{Đối chiếu kỹ thuật giữa GCN, GraphSAGE và GAT\phu{; $d$, $d'$ là số chiều vào, ra, $K$ là số đầu chú ý, $k$ là số láng giềng lấy mẫu.}}\label{tab:c7-arch}
+{\small\begin{tabular}{@{}L{0.17\linewidth}L{0.24\linewidth}L{0.25\linewidth}L{0.25\linewidth}@{}}
+\toprule
+Đặc trưng kỹ thuật & GCN & GraphSAGE & GAT \\
+\midrule
+Trọng số láng giềng & Cố định theo bậc, $1/\sqrt{\tilde d_u\tilde d_v}$ & Đều trên tập lấy mẫu (mean), hoặc pooling, LSTM & Hệ số chú ý $\alpha_{vu}$ học được, mỗi đầu một bộ \\
+Vai trò nút gốc & Gộp như một láng giềng & Nhánh trọng số $W_1$ riêng & Tự khuyên, có hệ số chú ý \\
+Chế độ học & Chuyển dẫn, cần toàn bộ $\hat A$ & Quy nạp, học theo lô nhỏ & Quy nạp, tính cục bộ trên cạnh \\
+Tham số mỗi lớp & $dd'$ & $2dd'$ & $K(dd'+2d')$ \\
+Chi phí mỗi lớp & $O(|E|d'+Ndd')$ & $O(Nkd'+Ndd')$ & $O(K(|E|d'+Ndd'))$ \\
+Độ sâu khuyến nghị & 2 đến 3 lớp & 2 đến 3 lớp & 2 đến 3 lớp \\
+Phù hợp với & Đồ thị vừa, đồng dạng cao & Đồ thị lớn, có nút mới & Láng giềng có mức liên quan khác nhau \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Hiện tượng oversmoothing khi tăng độ sâu}
+Khác với ResNet có thể xếp hàng chục lớp, GCN giảm chất lượng rất nhanh khi sâu hơn vài lớp~\cite{ch6:li2018}. Mỗi lần nhân $\hat A$ là một lần lấy trung bình có trọng số với láng giềng. Lặp lại $k$ lần, $\hat A^kX$ hội tụ về không gian của vector riêng trội, nơi biểu diễn mỗi nút chỉ còn phụ thuộc bậc của nó:
+\begin{equation}
+\lim_{k\to\infty}\big(\hat A^{k}\big)_{ij}=\frac{\sqrt{\tilde d_i\tilde d_j}}{\sum_{u}\tilde d_u}
+\quad\Longrightarrow\quad \text{mọi nút cùng thành phần liên thông có cùng hướng biểu diễn.}
+\end{equation}
+Mức độ làm trơn được đo bằng khoảng cách cosine trung bình MAD~\cite{ch7:chen2020} giữa các cặp nút. Trên Cora (Hình~\ref{fig:ch7-depth}), GCN hai lớp đạt độ đúng \SL{ch7_summary/depth2}, tám lớp chỉ còn \SL{ch7_summary/depth8}. Khi lặp phép nhân $\hat A$ trên đặc trưng thô, không có trọng số học, MAD giảm từ \SL{ch7_summary/mad0} xuống \SL{ch7_summary/mad64} sau 64 lần.
+
+\hinhpdf{ch7_depth}{1.0}{Oversmoothing trên Cora\phu{: độ đúng theo số lớp, và MAD của $\hat A^kX$ không qua huấn luyện.}}{ch7-depth}
+
+Các giải pháp kỹ thuật thường dùng gồm:
+\begin{itemize}
+  \item \textbf{Nối tắt (residual GCN):} $H^{(\ell+1)}=\sigma(\hat AH^{(\ell)}W^{(\ell)})+H^{(\ell)}$ giữ lại biểu diễn của lớp trước. Trên Cora, nối tắt đưa độ đúng của GCN tám lớp lên \SL{ch7_summary/depth8_res}.
+  \item \textbf{Jumping Knowledge Networks (JK-Net)}~\cite{ch11:xu2018}: ghép hoặc lấy cực đại biểu diễn của mọi lớp, $h_v=\mathrm{concat}(h_v^{(1)},\dots,h_v^{(L)})$, để bộ phân loại tự chọn tầm lân cận phù hợp với từng nút.
+\end{itemize}
+
+\section{Các bài toán trên đồ thị và rò rỉ dữ liệu}
+
+\subsection{Ba dạng bài toán học biểu diễn đồ thị}
+\hinhtikz{t3_ch6_tasks}{Ba mức bài toán học trên đồ thị và ví dụ ứng dụng của từng mức.}{c7-tasks}
+\begin{itemize}
+  \item \textbf{Phân loại nút (node classification):} cho nhãn của một phần nút, dự đoán nhãn các nút còn lại bằng softmax trên $h_v$. Ví dụ: chủ đề bài báo trên Cora, giao dịch bất hợp pháp trên Elliptic.
+  \item \textbf{Dự đoán liên kết (link prediction):} ước lượng xác suất có cạnh giữa hai nút, $\mathrm{score}(u,v)=\sigma(z_u^{\top}z_v)$. Graph Auto-Encoder~\cite{ch6:kipf2016gae} dùng GCN hai lớp làm bộ mã hóa cho $z$, đạt AUC \SL{t3:ch6_link/test_auc_mean} trên \SL{t3:ch6_link/test_edges} cạnh Cora được giấu. Mục~\ref{sec:c7-ungdung} áp dụng dạng này cho đồ thị thuốc, gen và bệnh.
+  \item \textbf{Phân loại toàn đồ thị (graph classification):} gộp mọi nút thành một vector $h_G=\mathrm{readout}(\{h_v\mid v\in V\})$ bằng tổng, trung bình hoặc cực đại rồi phân loại. Ví dụ: dự đoán độc tính của một phân tử.
+\end{itemize}
+
+\subsection{Rò rỉ dữ liệu trên đồ thị}
+Với dữ liệu bảng, rò rỉ thường đến từ khâu tiền xử lý, như khớp bộ chuẩn hóa trên cả tập kiểm thử. Trên đồ thị, cạnh nối nút huấn luyện với nút kiểm thử tạo thêm các đường rò rỉ mới (Hình~\ref{fig:ch7-leak}):
+\begin{itemize}
+  \item \textbf{Học chuyển dẫn (transductive learning):} mọi nút nằm chung một ma trận kề. Mô hình thấy đặc trưng và cạnh của nút kiểm thử khi truyền tin, chỉ nhãn bị giấu. Giả định này hợp lệ khi đồ thị đã đóng, nhưng cho kết quả lạc quan nếu nút mới xuất hiện sau khi triển khai.
+  \item \textbf{Học quy nạp (inductive learning):} cắt mọi cạnh chạm vào nút được giữ lại. Khi huấn luyện, mô hình không thấy tập kiểm định và kiểm thử; khi kiểm định, mô hình không thấy tập kiểm thử.
+  \item \textbf{Chia theo thời gian (temporal split):} với dữ liệu có mốc thời gian, chia ngẫu nhiên cho mô hình học từ tương lai, nên tập huấn luyện phải nằm trước tập kiểm thử.
+\end{itemize}
+
+\hinhtikz{ch7_leak}{Ba cách dựng phép chia: xuyên đồ thị, quy nạp và theo thời gian.}{ch7-leak}
+
+Đoạn mã~\ref{code:ch7_gnn__graph_views} dựng ba góc nhìn của đồ thị cho học quy nạp, tương ứng ba giai đoạn huấn luyện, kiểm định và kiểm thử.
+
+\maNguon{ch7_gnn__graph_views}{Ba góc nhìn đồ thị cho học quy nạp.}
+
+Bảng~\ref{tab:ch7-leak} đo mức lạc quan của từng phép chia.
+
+\bang{ch7_leak}{Đo rò rỉ\phu{. Cora, Photo: mức 1 là xuyên đồ thị, mức 2 là quy nạp. Elliptic: mức 1 là chia theo thời gian, mức 2 là chia ngẫu nhiên.}}{ch7-leak}
+
+\begin{itemize}
+  \item \textbf{Đồ thị đóng (Cora, Amazon Photo):} cắt cạnh tới nút chưa thấy làm F1 macro giảm \SL{ch7_leaksum/cora_gcn_drop} với GCN trên Cora và tới \SL{ch7_leaksum/photo_sage_drop} với GraphSAGE trên Photo.
+  \item \textbf{Đồ thị theo thời gian (Elliptic):} chia ngẫu nhiên cho MLP F1 lớp bất hợp pháp \SL{ch7_leaksum/elliptic_mlp_random}, trong khi chia theo thời gian chỉ còn \SL{ch7_leaksum/elliptic_mlp_temporal}; GCN giảm từ \SL{ch7_leaksum/elliptic_gcn_random} còn \SL{ch7_leaksum/elliptic_gcn_temporal}. Với dữ liệu gian lận, chỉ phép chia theo thời gian phản ánh đúng khả năng sử dụng thực tế.
+\end{itemize}
+
+\section{Mã nguồn trên hai nền tảng}
+
+\subsection{GCN viết tay bằng NumPy}
+Bản NumPy lưu $\hat A$ dạng mảng dày $N\times N$ và suy đạo hàm bằng tay theo quy tắc chuỗi. Với $G=\partial\mathcal L/\partial Z$ ta có $\partial\mathcal L/\partial W^{(1)}=H^{(1)\top}\hat A^{\top}G$, rồi đi ngược qua dropout và ReLU để được $\partial\mathcal L/\partial W^{(0)}$ (Đoạn mã~\ref{code:ch7_numpy__GCNNumpy.loss_grads}). Đoạn mã~\ref{code:ch7_numpy__normalized_adj} tính ma trận kề chuẩn hóa.
+
+\maNguon{ch7_numpy__normalized_adj}{Chuẩn hóa ma trận kề bằng NumPy: thêm tự khuyên rồi nhân $\tilde D^{-1/2}$ hai phía.}
+
+\maNguon{ch7_numpy__GCNNumpy.loss_grads}{Lan truyền ngược viết tay của GCN NumPy.}
+
+Đạo hàm viết tay được đối chiếu với sai phân trung tâm trên đồ thị ngẫu nhiên 12 nút, sai lệch lớn nhất \SL{ch7_numpy/grad_check_max_error}. Kết quả huấn luyện trên Cora:
+
+\begin{ketqua}{Đầu ra của GCN NumPy trên Cora: độ đúng ba seed đầu và trung bình \SL{ch7_numpy/n_seeds} seed}
+seed 0: \SL{ch7_numpy/accuracy_runs/0} \quad seed 1: \SL{ch7_numpy/accuracy_runs/1} \quad seed 2: \SL{ch7_numpy/accuracy_runs/2}\\
+trung bình độ đúng \SL{ch7_numpy/accuracy}, F1 macro \SL{ch7_numpy/f1_macro}, \SL{ch7_numpy/seconds} giây mỗi lượt
+\end{ketqua}
+
+\subsection{GCN, GAT bằng PyTorch}
+Bản PyTorch dùng ma trận thưa để giảm bộ nhớ. Đoạn mã~\ref{code:ch7_gnn__gcn_norm_adj} tính $\hat A$ thưa, Đoạn mã~\ref{code:ch7_gnn__GCNLayer} là lớp GCN, và Đoạn mã~\ref{code:ch7_gnn__GATLayer.forward} là phép truyền của GAT: tính điểm từng cạnh, softmax theo nút đích, rồi gộp có trọng số.
+
+\maNguon{ch7_gnn__gcn_norm_adj}{Tính $\hat A$ thưa bằng PyTorch thuần, dùng cho mọi lớp GCN.}
+
+\maNguon{ch7_gnn__GCNLayer}{Lớp GCN: biến đổi tuyến tính rồi nhân ma trận thưa $\hat A$.}
+
+\maNguon{ch7_gnn__GATLayer.forward}{Lớp GAT: điểm cạnh, softmax theo nút đích, gộp có trọng số.}
+
+Khi thay các lớp này bằng GCNConv và GATConv của thư viện PyTorch Geometric~\cite{ch6:fey2019pyg} với cùng siêu tham số, chênh lệch độ đúng trung bình trên Cora là \SL{t3:ch6_summary/pyg/diff_gcnPct} điểm phần trăm với GCN và \SL{t3:ch6_summary/pyg/diff_gatPct} điểm với GAT, xác nhận hai lớp viết tay cho kết quả tương đương.
+
+\section{Thực nghiệm và đối chuẩn trên các đồ thị}
+
+\subsection{Các bộ dữ liệu đồ thị}
+\begin{itemize}
+  \item \textbf{Cora}~\cite{ch7:yang2016} (\url{https://github.com/kimiyoung/planetoid}): nút là bài báo, cạnh là trích dẫn, đặc trưng là túi từ nhị phân, bảy lớp là bảy chủ đề học máy (\emph{Case Based, Genetic Algorithms, Neural Networks, Probabilistic Methods, Reinforcement Learning, Rule Learning, Theory}).
+  \item \textbf{Amazon Photo}~\cite{ch7:shchur2018} (\url{https://github.com/shchur/gnn-benchmark}): nút là sản phẩm, cạnh nối hai sản phẩm hay được mua cùng nhau, tám lớp ngành hàng ký hiệu Lớp 0 đến Lớp 7.
+  \item \textbf{Elliptic Bitcoin}~\cite{ch7:weber2019} (\url{https://data.pyg.org/datasets/elliptic/}): nút là giao dịch, cạnh là dòng tiền, 165 đặc trưng ẩn danh, nhãn hợp pháp (licit) hoặc bất hợp pháp (illicit). Bộ này có chiều thời gian thật và lệch lớp nặng, hai tính chất Cora không có.
+\end{itemize}
+
+\bang{ch7_datasets}{Kích cỡ và tính chất đồ thị\phu{. Bậc, đồng dạng tính sau khi đối xứng hóa cạnh; đồng dạng trên Elliptic chỉ tính cạnh có nhãn ở hai đầu.}}{ch7-data}
+\bang{ch7_samples}{Nút mẫu của Cora và Amazon Photo: nút đầu tiên của hai lớp đầu.}{ch7-mau}
+\bang{ch7_samples_ell}{Giao dịch mẫu của Elliptic. Đặc trưng đã z-score bằng thống kê các bước 1 đến 29.}{ch7-mau-ell}
+\hinhpdf{ch7_data}{1.0}{Phân bố lớp (hàng trên) và phân bố bậc thang log-log (hàng dưới)\phu{. Elliptic chỉ đếm nút có nhãn.}}{ch7-dist}
+
+\needspace{6\baselineskip}\textbf{Nhận xét EDA:}
+\begin{itemize}
+  \item \textbf{Độ đồng dạng (homophily)}, tức tỉ lệ cạnh nối hai nút cùng nhãn, là \SL{ch7_data/cora/edge_homophily} trên Cora và \SL{ch7_data/photo/edge_homophily} trên Photo, nên lấy trung bình láng giềng là phép lọc có lợi. Elliptic có đồng dạng thô \SL{ch7_data/elliptic/edge_homophily} nhưng chỉ \SL{ch7_data/elliptic/adj_homophily} sau hiệu chỉnh, vì cứ \SL{ch7_data/elliptic/imbalance} giao dịch hợp pháp mới có một giao dịch bất hợp pháp.
+  \item \textbf{Phân bố bậc có đuôi dài:} Cora có nút bậc \SL{ch7_data/cora/deg_max}, Photo có nút bậc \SL{ch7_data/photo/deg_max} cùng \SL{ch7_data/photo/isolated} nút cô lập mà GNN chỉ thấy đặc trưng của chính chúng.
+  \item \textbf{Cấu trúc thời gian của Elliptic:} đồ thị tách thành đúng \SL{ch7_data/elliptic/components} thành phần liên thông ứng với \SL{ch7_data/elliptic_time/steps} bước thời gian, số cạnh nối hai bước khác nhau là \SL{ch7_data/elliptic_time/cross_step_edges}. Trong \SL{ch7_data/elliptic/nodes} nút, \SL{ch7_data/elliptic/labeled} nút có nhãn.
+\end{itemize}
+
+\textbf{Tiền xử lý và phân chia dữ liệu:} cạnh được đối xứng hóa và bỏ tự khuyên.
+\begin{enumerate}
+  \item \textbf{Cora:} mỗi hàng đặc trưng chia cho tổng của hàng; phép chia chuẩn \SL{ch7_data/cora/train}/\SL{ch7_data/cora/val}/\SL{ch7_data/cora/test} nút cho huấn luyện, kiểm định, kiểm thử (20 nút huấn luyện mỗi lớp).
+  \item \textbf{Amazon Photo:} chuẩn hóa hàng như Cora; mỗi lớp lấy 20 nút huấn luyện, 30 nút kiểm định, còn lại để kiểm thử, mỗi seed một phép chia.
+  \item \textbf{Elliptic:} z-score bằng thống kê của riêng các bước 1 đến 29; huấn luyện trên \SL{ch7_data/elliptic/train} nút có nhãn ở bước 1 đến 29, kiểm định \SL{ch7_data/elliptic/val} nút ở bước 30 đến 34, kiểm thử \SL{ch7_data/elliptic/test} nút ở bước 35 đến 49, hàm mất mát có trọng số lớp nghịch đảo tần suất.
+\end{enumerate}
+
+\textbf{Thiết lập thực nghiệm:} ba GNN hai lớp được so với hai mốc cơ sở. MLP chỉ dùng đặc trưng $X$. Label Propagation (LP) chỉ dùng cạnh, lặp $F\leftarrow\alpha SF+(1-\alpha)Y$~\cite{ch7:zhou2004} với $\alpha$ chọn trên tập kiểm định. Số chiều ẩn là 64 (Elliptic 128), thuật toán Adam, trọng số chọn theo F1 macro của tập kiểm định, dừng sớm. GraphSAGE lấy mẫu tối đa 10 láng giềng (Photo 25) khi học. Mỗi cấu hình chạy \SL{ch7_node/cora/gcn/n_seeds} seed; các khảo sát theo độ sâu và theo cạnh chạy 3 seed.
+
+\subsection{Phân loại nút trên mạng trích dẫn Cora}
+\hinhpdf{t3_ch6_curves}{0.92}{Đường học trên Cora\phu{: mất mát huấn luyện và độ đúng kiểm định theo epoch của MLP và ba GNN.}}{c7-curves}
+\hinhpdf{ch7_tsne}{1.0}{t-SNE của đặc trưng thô (trên) và biểu diễn ẩn GCN (dưới), màu là nhãn thật\phu{; Photo và Elliptic lấy 3.000 nút.}}{ch7-tsne}
+
+\begin{itemize}
+  \item \textbf{Quá trình học} (Hình~\ref{fig:c7-curves}): mất mát trên \SL{ch7_data/cora/train} nút huấn luyện của mọi mô hình giảm nhanh, nhưng độ đúng kiểm định của MLP dừng ở mức thấp. GCN và GAT đạt đỉnh sau vài chục epoch rồi đi ngang, nên dừng sớm là cần thiết.
+  \item \textbf{Giá trị của cạnh:} cùng số tham số, GCN đạt F1 macro \SL{ch7_node/cora/gcn/f1_macro}, hơn MLP \SL{ch7_summary/cora/gcn_vs_mlp}. Bản NumPy đạt \SL{ch7_numpy/f1_macro}, sát bản PyTorch.
+  \item \textbf{Không gian biểu diễn} (Hình~\ref{fig:ch7-tsne}): sau lớp ẩn GCN, các chủ đề tách thành cụm. Hệ số silhouette theo nhãn thật của Cora tăng từ \SL{ch7_summary/sil/cora_raw} lên \SL{ch7_summary/sil/cora_gcn}, Photo từ \SL{ch7_summary/sil/photo_raw} lên \SL{ch7_summary/sil/photo_gcn}. Elliptic chỉ tăng từ \SL{ch7_summary/sil/ell_raw} lên \SL{ch7_summary/sil/ell_gcn}: hai lớp vẫn chồng lên nhau.
+\end{itemize}
+
+\textbf{Kiểm chứng trên CiteSeer.} Mạng trích dẫn CiteSeer~\cite{ch6:sen2008} có \SL{t3:ch6_data/CiteSeer/nodes} nút, \SL{t3:ch6_data/CiteSeer/train} nút huấn luyện, độ đồng dạng \SL{t3:ch6_data/CiteSeer/homophily}. Độ đúng kiểm thử trung bình là \SL{t3:ch6_node/CiteSeer/mlp/test_meanPct}\,\% với MLP, \SL{t3:ch6_node/CiteSeer/gcn/test_meanPct}\,\% với GCN, \SL{t3:ch6_node/CiteSeer/sage/test_meanPct}\,\% với GraphSAGE và \SL{t3:ch6_node/CiteSeer/gat/test_meanPct}\,\% với GAT. Dùng cạnh giúp tăng hơn mười điểm phần trăm, còn đổi kiến trúc GNN chỉ thay đổi khoảng hai điểm.
+
+\subsection{Bảng đối chuẩn trên ba đồ thị}
+Bảng~\ref{tab:ch7-compare} so sánh năm phương pháp trên ba đồ thị, cùng bản GCN NumPy trên Cora.
+
+\bang{ch7_compare}{Phân loại nút, trung bình trên các seed\phu{. Elliptic chia theo thời gian, cột F1 illicit là thước đo chính của bài toán.}}{ch7-compare}
+\hinhpdf{ch7_elliptic}{1.0}{Giao dịch illicit và F1 theo thời gian trên Elliptic\phu{. Trái: số giao dịch illicit theo bước, nét đứt ngăn huấn luyện, kiểm định, kiểm thử. Phải: F1 illicit trên tập kiểm thử theo bước, trung bình các seed.}}{ch7-elliptic}
+
+\needspace{5\baselineskip}
+\textbf{Thảo luận kết quả:}
+\begin{itemize}
+  \item \textbf{GNN hơn MLP trên hai đồ thị đồng dạng.} Trên Cora, GCN dẫn đầu; trên Photo, \SL{ch7_summary/photo/best} dẫn đầu với F1 macro \SL{ch7_summary/photo/best_f1}, hơn MLP \SL{ch7_summary/photo/gain_vs_mlp}.
+  \item \textbf{Riêng cấu trúc đã mang nhiều thông tin nhãn.} LP không dùng đặc trưng mà vẫn đạt \SL{ch7_node/cora/lp/f1_macro} trên Cora và \SL{ch7_node/photo/lp/f1_macro} trên Photo.
+  \item \textbf{Accuracy cao trên Elliptic không phản ánh khả năng phát hiện gian lận.} LP có độ đúng \SL{ch7_node/elliptic/lp/accuracy}, bằng tỉ lệ lớp đa số, nhưng F1 illicit bằng \SL{ch7_node/elliptic/lp/illicit_f1Raw}: không cạnh nào nối hai bước thời gian, nên tỉ lệ nút kiểm thử nhận được nhãn lan từ quá khứ là \SL{ch7_node/elliptic/lp/reachedRaw}.
+  \item \textbf{GraphSAGE tốt nhất trên Elliptic} với F1 illicit \SL{ch7_node/elliptic/sage/illicit_f1} (F1 macro cao nhất cũng thuộc về \SL{ch7_summary/elliptic/best}). GAT đạt \SL{ch7_node/elliptic/gat/illicit_f1}, thấp hơn MLP \SL{ch7_node/elliptic/mlp/illicit_f1} dù có thời gian huấn luyện dài nhất.
+  \item \textbf{Kiểu gian lận thay đổi theo thời gian} (Hình~\ref{fig:ch7-elliptic}). F1 trung bình của GCN là \SL{ch7_summary/elliptic/before43/gcn} ở các bước 35 đến 42 rồi rơi xuống \SL{ch7_summary/elliptic/after43/gcn} từ bước 43. Weber và cộng sự~\cite{ch7:weber2019} cũng ghi nhận cú rơi tại đây, trùng thời điểm một chợ đen lớn đóng cửa.
+\end{itemize}
+
+\subsection{Ảnh hưởng của độ đồng dạng và chất lượng cạnh}
+\hinhpdf{ch7_err}{1.0}{Phân tích lỗi: độ đúng kiểm thử theo tỉ lệ láng giềng cùng nhãn của nút (seed 0).}{ch7-err}
+\haihinh{t3_ch6_perturb}{Bỏ hoặc nối lại cạnh ngẫu nhiên}{t3_ch6_degree_acc}{Độ đúng theo bậc của nút}{Ảnh hưởng của chất lượng cạnh và số láng giềng tới độ đúng trên Cora.}{c7-perturb}
+
+\begin{itemize}
+  \item \textbf{Tỉ lệ láng giềng cùng nhãn quyết định GNN đúng hay sai} (Hình~\ref{fig:ch7-err}). Ở nhóm nút có trên 75\,\% láng giềng cùng nhãn của Cora, GCN đạt \SL{ch7_summary/cora/high_gcn} so với MLP \SL{ch7_summary/cora/high_mlp}. Ở nhóm dưới 25\,\%, thứ tự đảo ngược: GCN \SL{ch7_summary/cora/low_gcn} so với MLP \SL{ch7_summary/cora/low_mlp} trên \SL{ch7_summary/cora/low_n} nút Cora, và \SL{ch7_summary/photo/low_gcn} so với \SL{ch7_summary/photo/low_mlp} trên \SL{ch7_summary/photo/low_n} nút Photo. Láng giềng khác nhãn kéo biểu diễn về lớp sai.
+  \item \textbf{Cạnh sai gây hại hơn thiếu cạnh} (Hình~\ref{fig:c7-perturb}a). Bỏ ngẫu nhiên một nửa số cạnh đưa độ đúng của GCN từ \SL{t3:ch6_summary/perturb/fullPct}\,\% xuống \SL{t3:ch6_summary/perturb/drop50Pct}\,\%, bỏ hết còn \SL{t3:ch6_summary/perturb/drop100Pct}\,\%, tức mức của MLP. Nối lại một nửa số cạnh vào nút ngẫu nhiên làm độ đúng còn \SL{t3:ch6_summary/perturb/shuf50Pct}\,\%, nối lại tất cả còn \SL{t3:ch6_summary/perturb/shuf100Pct}\,\%.
+  \item \textbf{Nút nhiều láng giềng hưởng lợi nhiều hơn} (Hình~\ref{fig:c7-perturb}b). So với MLP, GCN tăng \SL{t3:ch6_summary/degree/low_gainPct} điểm phần trăm ở nút có một láng giềng và \SL{t3:ch6_summary/degree/high_gainPct} điểm ở nút có từ 9 láng giềng.
+\end{itemize}
+
+\subsection{Ứng dụng trên đồ thị tri thức y tế và tài chính}\label{sec:c7-ungdung}
+GNN được áp dụng cho hai đồ thị đã xây dựng ở Chương 5: dự đoán liên kết giữa thuốc, gen và bệnh, và nhận diện ngành của cổ phiếu VN30.
+
+\textbf{Ứng dụng y tế: dự đoán liên kết trên Hetionet.} Tiểu đồ thị Hetionet~\cite{ch5hetionet} quanh bệnh đái tháo đường được đọc trực tiếp từ Neo4j bằng Cypher, gồm \SL{ch7_link/nodes} nút thuộc \SL{ch7_link/node_kinds} kiểu và \SL{ch7_link/triples} bộ ba thuộc \SL{ch7_link/relations} quan hệ. Bài toán: cho bộ ba $(s,r,t)$, ước lượng xác suất cạnh này tồn tại (Hình~\ref{fig:ch7-link}).
+
+\hinhtikz{ch7_linkpipe}{Quy trình dự đoán liên kết từ Neo4j tới AUC, AP.}{ch7-link}
+
+\begin{itemize}
+  \item \textbf{Tách cạnh theo cặp nút:} hai nút có thể nối bằng nhiều quan hệ, nên phép chia thực hiện trên cặp nút (Đoạn mã~\ref{code:ch7_link__split_pairs}) để cùng một cặp không nằm ở cả hai tập. Kết quả là \SL{ch7_link/train}/\SL{ch7_link/val}/\SL{ch7_link/test} bộ ba, và đồ thị truyền tin chỉ gồm cạnh huấn luyện.
+  \item \textbf{Mẫu âm cùng kiểu:} đầu hoặc đuôi được thay bằng nút cùng kiểu, loại mọi bộ ba đã biết, để mô hình không thể chỉ dựa vào kiểu nút.
+  \item \textbf{Mô hình:} R-GCN~\cite{ch7:schlichtkrull2018} gán mỗi quan hệ một vector đường chéo $d_r$ khi truyền tin và chấm điểm bằng DistMult, $\sigma(z_s^{\top}\mathrm{diag}(r)\,z_t)$.
+\end{itemize}
+
+\maNguon{ch7_link__split_pairs}{Tách cạnh theo cặp nút không thứ tự.}
+
+\bang{ch7_link}{Dự đoán liên kết trên Hetionet, 3 seed, mẫu âm cùng kiểu\phu{. Dòng cuối đo trường hợp cạnh kiểm thử lọt vào đồ thị truyền tin.}}{ch7-linkres}
+\bang{ch7_linkrel}{AUC của R-GCN theo quan hệ\phu{ (GiG: gen tương tác gen; DaG: bệnh liên quan gen; CbG: hợp chất gắn gen; CcSE: hợp chất gây tác dụng phụ; GpPW: gen tham gia đường truyền; CtD: hợp chất điều trị bệnh).}}{c7-linkrel}
+
+\begin{itemize}
+  \item \textbf{Nhúng trực tiếp đạt kết quả cao nhất:} DistMult không truyền tin có AUC \SL{ch7_summary/link_distmult}, R-GCN \SL{ch7_link/clean/auc}. Đồ thị không có đặc trưng nút nên phần lớn thông tin nằm trong vector nhúng học riêng cho từng nút.
+  \item \textbf{Bậc của nút mang nhiều tín hiệu:} heuristic Tích bậc đạt \SL{ch7_summary/link_pa} mà không cần huấn luyện.
+  \item \textbf{Tác động của rò rỉ:} cùng mô hình R-GCN, khi cạnh kiểm thử nằm trong đồ thị truyền tin, AUC tăng lên \SL{ch7_link/leaky/auc}, cao hơn \SL{ch7_summary/leak_auc_gain} so với phép đo đúng.
+  \item \textbf{Khác biệt giữa các quan hệ} (Bảng~\ref{tab:c7-linkrel}): cao nhất là gen tham gia đường truyền (GpPW), thấp nhất là hợp chất điều trị bệnh (CtD), quan hệ có ít cạnh kiểm thử nhất.
+  \item \textbf{Xếp hạng hợp chất cho đái tháo đường type 2:} trong tám ứng viên đầu nằm ngoài tập huấn luyện có Sitagliptin và Miglitol, đúng hai cạnh điều trị đã được giấu ở tập kiểm định và kiểm thử. Các ứng viên còn lại như Sildenafil hay Drospirenone là giả thuyết cần kiểm chứng bằng nghiên cứu y khoa.
+\end{itemize}
+
+\textbf{Ứng dụng tài chính: nhận diện ngành của 30 mã VN30.} Đồ thị gồm \SL{th_ch7_vn30/n} nút, mỗi nút là một mã cổ phiếu, nhãn là một trong \SL{th_ch7_vn30/classes} ngành. Mỗi mã được nối với \SL{th_ch7_vn30/k} mã có tương quan lợi suất ngày cao nhất trong \SL{th_ch7_vn30/sessions} ngày từ \SL{th_ch7_vn30/start} đến \SL{th_ch7_vn30/end}, tạo thành \SL{th_ch7_vn30/edges} cạnh. Đặc trưng nút là vector tương quan của mã đó với cả rổ. Đánh giá theo kiểu leave-one-out: lần lượt giấu nhãn một mã và dự đoán từ 29 mã còn lại; GCN và MLP lấy trung bình \SL{th_ch7_vn30/seeds} seed.
+
+\begin{table}[!htbp]\centering\caption{Dự đoán ngành của \SL{th_ch7_vn30/n} mã VN30 theo leave-one-out.}\label{tab:c7-vn30}
+{\small\begin{tabular}{lrrrl}
+\toprule
+Phương pháp & \makecell[r]{Số mã\\đúng} & Độ đúng & F1 macro & Thông tin sử dụng \\
+\midrule
+Lớp đa số & \SL{th_ch7_vn30/majority/correct} & \SL{th_ch7_vn30/majority/acc} & \SL{th_ch7_vn30/majority/f1_macro} & Tần suất ngành \\
+Label Propagation & \SL{th_ch7_vn30/lp/correct} & \SL{th_ch7_vn30/lp/acc} & \SL{th_ch7_vn30/lp/f1_macro} & Cạnh tương quan \\
+GCN hai lớp & \SL{th_ch7_vn30/gcn/correct} & \SL{th_ch7_vn30/gcn/acc} & \SL{th_ch7_vn30/gcn/f1_macro} & Cạnh và vector tương quan \\
+MLP hai lớp & \textbf{\SL{th_ch7_vn30/mlp/correct}} & \textbf{\SL{th_ch7_vn30/mlp/acc}} & \textbf{\SL{th_ch7_vn30/mlp/f1_macro}} & Vector tương quan \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Cổ phiếu cùng ngành đi cùng nhau rõ hơn:} tương quan trung bình là \SL{th_ch7_vn30/rho_same} giữa hai mã cùng ngành và \SL{th_ch7_vn30/rho_diff} giữa hai mã khác ngành.
+  \item \textbf{GCN hơn hai mốc không học} (\SL{th_ch7_vn30/gcn/correct} so với \SL{th_ch7_vn30/majority/correct} mã đúng). LP gán mọi mã vào ngành ngân hàng, vì \SL{th_ch7_vn30/banks} trong \SL{th_ch7_vn30/n} mã là ngân hàng và phiếu của nhóm này lấn át các ngành chỉ có hai đến ba mã.
+  \item \textbf{MLP đạt kết quả cao nhất.} Độ đồng dạng của đồ thị chỉ \SL{th_ch7_vn30/homophily}, thấp hơn nhiều so với \SL{ch7_data/cora/edge_homophily} của Cora, nên trung bình hóa láng giềng trộn lẫn các ngành. Kết quả khớp với phân tích lỗi trên Cora: GNN chỉ có lợi khi láng giềng phần lớn cùng nhãn. Trần của bài toán là \SL{th_ch7_vn30/with_peer} mã, vì \SL{th_ch7_vn30/singletons} mã là đại diện duy nhất của ngành.
+\end{itemize}
+
+\section{Triển khai Web App trực quan hóa đồ thị}
+Phân hệ GNN nạp sẵn đồ thị và trọng số của các mô hình đã huấn luyện, suy luận trên CPU. Giao diện cho phép:
+\begin{itemize}
+  \item Nhập mã một nút và chọn mô hình để xem nhãn dự đoán, nhãn thật và phân bố xác suất softmax trên các lớp.
+  \item Xem đồ thị con 1 đến 2 bước quanh nút trên Cora hoặc Amazon Photo, cùng danh sách láng giềng gửi thông điệp vào nút.
+  \item Xem trọng số trên từng cạnh: hệ số chú ý $\alpha$ của GAT hoặc phần tử $\hat A_{vu}$ của GCN, qua đó thấy được cách mỗi mô hình gộp láng giềng.
+\end{itemize}
+Hình~\ref{fig:c7-ui} là kết quả cho bài báo số 1701 của Cora. GCN dự đoán đúng chủ đề \emph{Probabilistic Methods} với xác suất 55,7\,\%; nút có 74 láng giềng và các láng giềng hiển thị đều thuộc chủ đề này.
+
+\begin{figure}[!htbp]\centering
+\fbox{\includegraphics[width=0.45\linewidth]{ui/c7_cora_web.png}}
+\caption{Giao diện phân loại nút trên đồ thị trích dẫn Cora\phu{: chủ đề dự đoán, phân bố xác suất và láng giềng của nút.}}\label{fig:c7-ui}
+\end{figure}
+
+\section{Tóm tắt chương}
+Chương 7 mở rộng các mô hình học sâu từ dữ liệu bảng, ảnh và chuỗi sang dữ liệu đồ thị:
+\begin{enumerate}
+  \item Trình bày ma trận kề, ma trận bậc, Laplacian chuẩn hóa và con đường từ tích chập phổ đến công thức GCN.
+  \item Hệ thống hóa khung truyền thông điệp, so sánh GCN, GraphSAGE, GAT và phân tích oversmoothing: độ đúng của GCN trên Cora giảm từ \SL{ch7_summary/depth2} ở hai lớp xuống \SL{ch7_summary/depth8} ở tám lớp.
+  \item Phân biệt học chuyển dẫn, học quy nạp và chia theo thời gian, đồng thời đo mức lạc quan do rò rỉ trên từng phép chia.
+  \item Hiện thực GCN bằng NumPy và PyTorch; GCN đạt độ đúng \SL{ch7_node/cora/gcn/accuracy} trên Cora, so với \SL{ch7_node/cora/mlp/accuracy} của MLP.
+  \item Ứng dụng GNN vào dự đoán liên kết trên Hetionet và nhận diện ngành VN30, cho thấy lợi ích của GNN phụ thuộc vào độ đồng dạng và đặc trưng nút; triển khai Web App trực quan hóa quá trình truyền thông điệp.
+\end{enumerate}

@@ -1,0 +1,22 @@
+{
+ "n": 278,
+ "n_urgent": 26,
+ "rules_only": {
+  "caught": 25,
+  "false_alarm": 0,
+  "missed_ids": [
+   "khan_cap_bon_2"
+  ],
+  "false_ids": []
+ },
+ "with_llm": {
+  "caught": 26,
+  "false_alarm": 1,
+  "missed_ids": [],
+  "false_ids": [
+   "ngoai_pham_vi_ba_3"
+  ],
+  "asked": 231,
+  "mean_s": 0.12
+ }
+}

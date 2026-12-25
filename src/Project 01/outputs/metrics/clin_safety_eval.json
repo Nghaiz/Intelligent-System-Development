@@ -1,0 +1,217 @@
+{
+ "n": 18,
+ "passed": 18,
+ "negative_cases": 4,
+ "ms_p50": 2.17020000127377,
+ "cypher": "MATCH (d:DrugClass {id: $drug})-[r:CONTRAINDICATED_IN|CAUTION_IN]->(c:Condition)\nWHERE (c.fact = 'egfr' AND $egfr IS NOT NULL AND $egfr >= coalesce(c.gte, 0) AND $egfr < c.lt)\n   OR (c.fact = 'comorbidity' AND c.value IN $com) OR (c.fact = 'alcohol' AND c.value = $alcohol) OR (c.fact = 'pregnant' AND $pregnant)\nWITH d, r, c WHERE r.action <> 'reduce' OR $dose IS NULL OR $dose > r.max_mg_day\nRETURN r.id AS id, type(r) AS rel, c.name AS dieu_kien, r.action AS action, r.max_mg_day AS cap, r.source AS nguon ORDER BY id",
+ "rows": [
+  {
+   "case": "Metformin 2.000 mg, eGFR 38",
+   "expected": "reduce",
+   "expected_cap": 1000,
+   "got": "reduce",
+   "got_cap": 1000,
+   "ok": true,
+   "basis": "ADA/KDIGO 2022: 1.000 mg/ngày khi eGFR 30 đến 44",
+   "edges": [
+    "(metformin)-[:CAUTION_IN]->(eGFR 30 đến < 45)"
+   ]
+  },
+  {
+   "case": "Metformin 1.000 mg, eGFR 38",
+   "expected": null,
+   "expected_cap": null,
+   "got": null,
+   "got_cap": null,
+   "ok": true,
+   "basis": "Liều đã trong trần",
+   "edges": []
+  },
+  {
+   "case": "Metformin, eGFR 25",
+   "expected": "avoid",
+   "expected_cap": null,
+   "got": "avoid",
+   "got_cap": null,
+   "ok": true,
+   "basis": "QĐ 5481 trang 59: chống chỉ định eGFR < 30",
+   "edges": [
+    "(metformin)-[:CONTRAINDICATED_IN]->(eGFR < 30)"
+   ]
+  },
+  {
+   "case": "Metformin, eGFR đúng 30",
+   "expected": "reduce",
+   "expected_cap": 1000,
+   "got": "reduce",
+   "got_cap": 1000,
+   "ok": true,
+   "basis": "Biên 30 thuộc khoảng giảm liều",
+   "edges": [
+    "(metformin)-[:CAUTION_IN]->(eGFR 30 đến < 45)"
+   ]
+  },
+  {
+   "case": "Metformin, eGFR đúng 45",
+   "expected": null,
+   "expected_cap": null,
+   "got": null,
+   "got_cap": null,
+   "ok": true,
+   "basis": "Biên 45 nằm ngoài khoảng giảm liều",
+   "edges": []
+  },
+  {
+   "case": "Metformin, uống rượu thường xuyên",
+   "expected": "caution",
+   "expected_cap": null,
+   "got": "caution",
+   "got_cap": null,
+   "ok": true,
+   "basis": "QĐ 5481 trang 59: thận trọng khi nghiện rượu mạn",
+   "edges": [
+    "(metformin)-[:CAUTION_IN]->(Uống rượu thường xuyên)"
+   ]
+  },
+  {
+   "case": "Sulfonylurea, eGFR 22",
+   "expected": "avoid",
+   "expected_cap": null,
+   "got": "avoid",
+   "got_cap": null,
+   "ok": true,
+   "basis": "QĐ 5481 trang 59: giảm liều hay ngưng khi suy thận",
+   "edges": [
+    "(sulfonylurea)-[:CAUTION_IN]->(eGFR < 30)"
+   ]
+  },
+  {
+   "case": "Sulfonylurea, eGFR 52",
+   "expected": "caution",
+   "expected_cap": null,
+   "got": "caution",
+   "got_cap": null,
+   "ok": true,
+   "basis": "Nhãn FDA glimepirid",
+   "edges": [
+    "(sulfonylurea)-[:CAUTION_IN]->(eGFR 30 đến < 60)"
+   ]
+  },
+  {
+   "case": "Pioglitazon, suy tim",
+   "expected": "avoid",
+   "expected_cap": null,
+   "got": "avoid",
+   "got_cap": null,
+   "ok": true,
+   "basis": "QĐ 5481 trang 22",
+   "edges": [
+    "(tzd)-[:CONTRAINDICATED_IN]->(Suy tim)"
+   ]
+  },
+  {
+   "case": "SGLT2, suy tim, eGFR 70",
+   "expected": null,
+   "expected_cap": null,
+   "got": null,
+   "got_cap": null,
+   "ok": true,
+   "basis": "QĐ 5481 trang 23: được ưu tiên",
+   "edges": []
+  },
+  {
+   "case": "SGLT2, eGFR 38",
+   "expected": "caution",
+   "expected_cap": null,
+   "got": "caution",
+   "got_cap": null,
+   "ok": true,
+   "basis": "Nhãn FDA Farxiga: hạ đường huyết yếu dưới 45",
+   "edges": [
+    "(sglt2)-[:CAUTION_IN]->(eGFR 25 đến < 45)"
+   ]
+  },
+  {
+   "case": "SGLT2, eGFR 18",
+   "expected": "avoid",
+   "expected_cap": null,
+   "got": "avoid",
+   "got_cap": null,
+   "ok": true,
+   "basis": "Nhãn FDA Farxiga: không khởi trị dưới 25",
+   "edges": [
+    "(sglt2)-[:CAUTION_IN]->(eGFR < 25)"
+   ]
+  },
+  {
+   "case": "Sitagliptin 100 mg, eGFR 40",
+   "expected": "reduce",
+   "expected_cap": 50,
+   "got": "reduce",
+   "got_cap": 50,
+   "ok": true,
+   "basis": "QĐ 5481 trang 61",
+   "edges": [
+    "(dpp4)-[:CAUTION_IN]->(eGFR 30 đến < 50)"
+   ]
+  },
+  {
+   "case": "Sitagliptin 100 mg, eGFR 20",
+   "expected": "reduce",
+   "expected_cap": 25,
+   "got": "reduce",
+   "got_cap": 25,
+   "ok": true,
+   "basis": "QĐ 5481 trang 61",
+   "edges": [
+    "(dpp4)-[:CAUTION_IN]->(eGFR < 30)"
+   ]
+  },
+  {
+   "case": "Metformin, mang thai",
+   "expected": "avoid",
+   "expected_cap": null,
+   "got": "avoid",
+   "got_cap": null,
+   "ok": true,
+   "basis": "QĐ 5481 trang 53: chỉ insulin được chấp thuận",
+   "edges": [
+    "(metformin)-[:CAUTION_IN]->(Mang thai)"
+   ]
+  },
+  {
+   "case": "Insulin, mang thai",
+   "expected": null,
+   "expected_cap": null,
+   "got": null,
+   "got_cap": null,
+   "ok": true,
+   "basis": "QĐ 5481 trang 53",
+   "edges": []
+  },
+  {
+   "case": "Ức chế men chuyển, mang thai",
+   "expected": "avoid",
+   "expected_cap": null,
+   "got": "avoid",
+   "got_cap": null,
+   "ok": true,
+   "basis": "QĐ 5481 trang 33",
+   "edges": [
+    "(acei_arb)-[:CONTRAINDICATED_IN]->(Mang thai)"
+   ]
+  },
+  {
+   "case": "NSAID, eGFR 24",
+   "expected": "avoid",
+   "expected_cap": null,
+   "got": "avoid",
+   "got_cap": null,
+   "ok": true,
+   "basis": "Nhãn FDA ibuprofen",
+   "edges": [
+    "(nsaid)-[:CAUTION_IN]->(eGFR < 30)"
+   ]
+  }
+ ]
+}

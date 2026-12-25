@@ -1,0 +1,18 @@
+% Sinh bởi build.py
+\begin{tabular}{llrrrrrrr}
+\toprule
+Kiến trúc & Nền tảng & RMSE FPT & F1 KKBox & AUC KKBox & \makecell[r]{Tham số\\(FPT)} & \makecell[r]{Dung\\lượng} & \makecell[r]{Trễ CPU\\(ms)} & \makecell[r]{Huấn\\luyện (s)} \\
+\midrule
+Simple RNN & PyTorch & 1{,}575 & 0{,}3280 & 0{,}6713 & 15{.}233 & 62{,}9 KB & 0{,}775 & 3{,}3 / 13{,}1 \\
+ & Keras & 1{,}591 & 0{,}3246 & 0{,}6645 & 15{.}105 & 218{,}0 KB & 1{,}487 & 27{,}7 / 100 \\
+\midrule
+LSTM & PyTorch & 1{,}574 & 0{,}3333 & 0{,}6763 & 54{.}593 & 216{,}7 KB & 0{,}454 & 2{,}2 / 19{,}1 \\
+ & Keras & 1{,}593 & 0{,}3357 & 0{,}6760 & 54{.}081 & 674{,}8 KB & 1{,}880 & 122 / 794 \\
+\midrule
+GRU & PyTorch & 1{,}574 & 0{,}3406 & 0{,}6846 & 41{.}473 & 165{,}4 KB & 1{,}961 & 3{,}2 / 45{,}2 \\
+ & Keras & 1{,}575 & 0{,}3445 & 0{,}6830 & 41{.}473 & 527{,}1 KB & 2{,}189 & 36{,}6 / 1{.}452 \\
+\midrule
+BiLSTM & PyTorch & 1{,}605 & 0{,}3439 & 0{,}6760 & 141{.}889 & 558{,}5 KB & 0{,}815 & 4{,}4 / 61{,}6 \\
+ & Keras & 1{,}572 & 0{,}3411 & 0{,}6799 & 140{.}865 & 1{,}7 MB & 2{,}667 & 29{,}0 / 4{.}156 \\
+\bottomrule
+\end{tabular}

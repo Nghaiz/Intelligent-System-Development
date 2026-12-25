@@ -1,0 +1,111 @@
+% =====================================================================
+%  Chương 8: Tác tử học tăng cường và tác tử dựa trên luật
+% =====================================================================
+\chapter{Tác Tử Học Tăng Cường và Tác Tử Dựa Trên Luật}\label{chap:rl}
+
+Các tác tử ở Chương~\ref{chap:kg} và Chương~\ref{chap:ch6} dùng LLM để suy luận và không thay đổi sau mỗi lần chạy. Chương này xét loại tác tử học được từ hậu quả hành động của chính nó. Bài toán là hai cửa hàng bán cùng một mặt hàng, ở mỗi bước cùng quyết định giữ giá hay giảm giá. Một cửa hàng dùng Q-learning, cửa hàng kia dùng luật viết tay. Môi trường là một bộ mô phỏng, nên mọi quan sát trong chương đều là dữ liệu tổng hợp.
+
+\section{Cơ sở lý thuyết}
+
+\subsection{Quá trình quyết định Markov và phương trình Bellman}
+
+Học tăng cường mô tả bài toán bằng bộ năm thành phần $(\mathcal{S},\mathcal{A},P,R,\gamma)$: tập trạng thái, tập hành động, xác suất chuyển $P(s'\mid s,a)$, phần thưởng $R(s,a)$ và hệ số chiết khấu $\gamma\in[0,1)$. Tác tử tìm chính sách $\pi(a\mid s)$ có tổng phần thưởng chiết khấu kỳ vọng lớn nhất. Giá trị tối ưu của một cặp trạng thái và hành động thỏa phương trình Bellman:
+\begin{equation}\label{eq:c8-bellman}
+  Q^*(s,a)=R(s,a)+\gamma\sum_{s'}P(s'\mid s,a)\max_{a'}Q^*(s',a').
+\end{equation}
+
+\subsection{Thuật toán Q-learning}
+
+Khi không biết $P$ và $R$, Q-learning~\cite{ch8:watkins1992} ước lượng $Q^*$ từ từng bước tương tác. Sau khi làm $a_t$ ở $s_t$, nhận $r_t$ và sang $s_{t+1}$, tác tử kéo giá trị cũ về phía mục tiêu mới:
+\begin{equation}\label{eq:ch8-q}
+  Q(s_t,a_t)\leftarrow Q(s_t,a_t)+\alpha\bigl[r_t+\gamma\max_{a'}Q(s_{t+1},a')-Q(s_t,a_t)\bigr].
+\end{equation}
+
+Phần trong ngoặc là sai số thời sai (Temporal Difference, TD), còn $\alpha$ là tốc độ học. Ví dụ một bước trong quá trình huấn luyện: $Q=\SL{ch8_q3/q_old}$, $r=\SL{ch8_q3/r}$, $\max Q'=\SL{ch8_q3/max_next}$. Mục tiêu là $\SL{ch8_q3/r}+\SL{ch8_q3/gamma}\times\SL{ch8_q3/max_next}=\SL{ch8_q3/target}$, sai số TD là \SL{ch8_q3/td}, và giá trị mới là \SL{ch8_q3/q_new}.
+
+Để không kẹt ở hành động đầu tiên có thưởng dương, tác tử chọn ngẫu nhiên với xác suất $\varepsilon$ và chọn hành động có $Q$ lớn nhất trong phần còn lại. $\varepsilon$ giảm dần theo số lượt chơi.
+
+\subsection{Tác tử dựa trên luật}
+
+Tác tử luật không học. Người thiết kế viết sẵn hành động cho từng trạng thái: giữ giá khi nhu cầu thấp; khi nhu cầu cao thì chỉ giảm giá nếu đối thủ vừa giảm. Luật chạy tất định, dễ đọc, dễ kiểm, nhưng không tự đổi khi thị trường đổi.
+
+\section{Mô hình hóa bài toán định giá}
+
+Ở mỗi bước $t$, cửa hàng $i$ chọn đồng thời với đối thủ một hành động $a_i\in\{0,1\}$ (0 là giữ giá, 1 là giảm giá). Các thành phần gồm:
+
+\begin{itemize}
+  \item \textbf{Trạng thái:} $s_i=(d_t,c_i)$, trong đó $d_t\in\{0,1\}$ là nhu cầu thấp hoặc cao và $c_i=a_{-i}(t-1)$ là hành động trước đó của đối thủ. Có bốn trạng thái và hai hành động, nên bảng $Q$ có tám ô.
+  \item \textbf{Môi trường:} số khách $N_t$ là 10 hoặc 20 tùy nhu cầu; số đơn bán được $S_i\sim\mathrm{Binomial}(N_t,p_i)$, với $p_i$ phụ thuộc hành động của cả hai bên (Hình~\ref{fig:ch8-loop}).
+  \item \textbf{Phần thưởng:} lợi nhuận của bước đó với giá bán $P=10$, giá vốn $C=5$ và mức giảm $\delta=20\%$. Giảm giá làm mất 40\% biên lợi nhuận để đổi lấy 15 điểm phần trăm tỉ lệ mua.
+  \item \textbf{Lượt chơi:} 20 bước. Tham số học là $\alpha=0{,}10$, $\gamma=0{,}90$, $\varepsilon_e=\max(0{,}02;\,0{,}20\cdot0{,}995^e)$.
+\end{itemize}
+
+\hinhtikz{ch8_loop}{Một bước tương tác\phu{: hai tác tử chọn hành động đồng thời, thị trường tính xác suất mua, doanh số và phần thưởng.}}{ch8-loop}
+
+Hai tác tử không gửi thông điệp cho nhau. Chúng ảnh hưởng nhau qua thị trường chung: phần thưởng của bên này phụ thuộc hành động của bên kia ngay trong bước đó (qua $p_i$) và ở bước sau (qua $c_i$). Đây là một hệ đa tác tử cạnh tranh. Mô hình có bốn trạng thái và không xét tồn kho.
+
+Mô hình đủ nhỏ để tính chính xác lợi nhuận kỳ vọng (Bảng~\ref{tab:ch8-reward}). Với $\delta=20\%$, giữ giá có lợi hơn ở ba trên bốn ô, nên chính sách tối ưu là không bao giờ giảm giá, đạt \SL{ch8_model/d20/optimal} mỗi bước. Tác tử luật vốn đã làm như vậy. Với $\delta=5\%$, chính sách tối ưu chuyển thành luôn giảm giá, đạt \SL{ch8_model/d05/optimal}.
+
+\bang{ch8_reward}{Lợi nhuận kỳ vọng một bước theo nhu cầu $d$ và hành động hiện tại $b$ của đối thủ}{ch8-reward}
+
+\section{Hiện thực hóa tác tử Q-learning}
+
+Đoạn mã~\ref{code:ch8_agents__QLearningAgent.learn} cài đặt công thức~\eqref{eq:ch8-q}. Ở bước cuối của lượt chơi không còn trạng thái kế tiếp, nên mục tiêu chỉ còn phần thưởng $r_t$.
+
+\maNguon{ch8_agents__QLearningAgent.learn}{Cập nhật bảng Q sau mỗi bước tương tác}
+
+\section{Đánh giá thực nghiệm}
+
+Tác tử RL huấn luyện 5.000 lượt chơi. Khi đánh giá, bảng $Q$ bị đóng băng, $\varepsilon=0$ và chạy \SL{ch8_a/steps} bước với chuỗi ngẫu nhiên riêng. Tác tử luật được đặt vào đúng vị trí của RL trên cùng chuỗi đó để so theo cặp.
+
+\subsection{Lượt tham chiếu và quá trình học}
+
+Ngoài thưởng lấy mẫu, mỗi chính sách còn có giá trị chính xác, tính bằng cách lan truyền phân phối trạng thái. Lượt tham chiếu đạt \SL{ch8_a/eval_mean} mỗi bước với tỉ lệ giảm giá \SL{ch8_a/eval_discPct}\%, trùng với tác tử luật trên cùng chuỗi ngẫu nhiên; giá trị chính xác là \SL{ch8_a/exact}. Hình~\ref{fig:ch8-q} cho thấy cột giữ giá cao hơn cột giảm giá ở cả bốn trạng thái. Thưởng huấn luyện tăng từ \SL{ch8_b/first500} ở 500 lượt đầu lên \SL{ch8_b/last500} ở 500 lượt cuối. Đường học rất nhiễu (Hình~\ref{fig:ch8-learning}, trái) vì dao động của số đơn bán lớn hơn mức cải thiện nhờ học.
+
+\hinhtikz{ch8_qbar3d}{Bảng $Q$ của lượt tham chiếu: ở cả bốn trạng thái, giữ giá có giá trị cao hơn giảm giá}{ch8-q}
+
+\hinhpdf{ch8_learning}{0.85}{Quá trình học và thưởng đánh giá của Q-learning\phu{. Trái: đường học của lượt tham chiếu, trung bình trượt 100 lượt. Phải: thưởng đánh giá trên mười hạt giống ngẫu nhiên}}{ch8-learning}
+
+\subsection{Ảnh hưởng của tốc độ học và mức khám phá}
+
+Bảng~\ref{tab:ch8-sweeps} là kết quả chạy lại với các giá trị khác của $\alpha$ và $\varepsilon$, mỗi cấu hình mười hạt giống:
+
+\begin{itemize}
+  \item \textbf{Tốc độ học:} $\alpha=0{,}50$ cho thưởng thấp nhất và chính sách đổi \SL{ch8_c/0.50/switches} lần, vì mỗi mẫu nhiễu thay một nửa giá trị cũ. $\alpha=0{,}01$ chỉ đổi \SL{ch8_c/0.01/switches} lần nhưng học chậm, thưởng khi huấn luyện dừng ở \SL{ch8_c/0.01/train_mean}.
+  \item \textbf{Khám phá:} không khám phá là cấu hình tệ nhất (\SL{ch8_d/khong/eval_mean}, chỉ \SL{ch8_d/khong/n_opt}/10 hạt giống đạt tối ưu), do hành động đầu tiên có thưởng dương được giữ mãi. Lịch khám phá thấp cho kết quả tốt nhất (\SL{ch8_d/thap/eval_mean}) vì bảng chỉ có tám ô cần thử; lịch cao giảm còn \SL{ch8_d/cao/eval_mean}.
+\end{itemize}
+
+\bang{ch8_sweeps}{Kết quả theo tốc độ học và lịch khám phá, mười hạt giống mỗi cấu hình}{ch8-sweeps}
+
+\subsection{So sánh tác tử học và tác tử luật}
+
+Trên mười hạt giống, RL đạt \SL{ch8_e/agg/eval_mean} $\pm$ \SL{ch8_e/agg/eval_sd} mỗi bước, tác tử luật đạt \SL{ch8_e/agg/rule_mean}. Chênh lệch theo cặp là \SL{ch8_e/agg/diff_mean} với khoảng tin cậy 95\% $[\SL{ch8_e/agg/ci_lo};\ \SL{ch8_e/agg/ci_hi}]$. Khoảng này chứa 0 nên chưa đủ bằng chứng để nói bên nào hơn. \SL{ch8_e/agg/n_opt} trên \SL{ch8_e/agg/n} hạt giống học được chính sách tối ưu, một hạt giống học hỏng kéo trung bình xuống (Hình~\ref{fig:ch8-learning}, phải).
+
+Hai thí nghiệm phụ cho thấy tác tử học nhạy với cách đặt bài toán. Nếu thưởng tính theo doanh thu thay vì lợi nhuận, lợi nhuận thật tụt còn \SL{ch8_g/doanh_thu/eval_mean}, vì tác tử tối ưu đúng đại lượng được thưởng. Nếu cả hai cửa hàng cùng học, tỉ lệ giảm giá khi huấn luyện tăng từ \SL{ch8_e/agg/train_discPct}\% lên \SL{ch8_h/agg/train_discPct}\%: mỗi bên phải học trong một môi trường đang đổi theo bên kia~\cite{ch8:busoniu2008}, và không hạt giống nào đưa cả hai về chính sách luôn giữ giá.
+
+\section{Ảnh hưởng của môi trường}\label{sec:ch8-env}
+
+Bảng~\ref{tab:ch8-env} và Hình~\ref{fig:ch8-delta} thay đổi mức giảm giá, độ bền của nhu cầu và cách tính thưởng. Ở $\delta=5\%$, RL hơn luật, khoảng tin cậy của chênh lệch là $[\SL{ch8_f/005/ci_lo};\ \SL{ch8_f/005/ci_hi}]$, vì luật viết sẵn không biết giảm giá lúc này có lợi. Ở $\delta=10\%$, RL lại thua, khoảng tin cậy $[\SL{ch8_f/010/ci_lo};\ \SL{ch8_f/010/ci_hi}]$. Ở mức này nó hay giảm giá khi nhu cầu thấp để lấy lợi ngay trong bước đó, rồi chịu phản ứng của đối thủ ở bước sau.
+
+\bang{ch8_env}{Kết quả khi thay đổi môi trường, mười hạt giống, đánh giá theo lợi nhuận}{ch8-env}
+
+\hinhpdf{ch8_delta}{0.85}{Theo mức giảm $\delta$: thưởng của RL, của luật, mức tối ưu, và tỉ lệ giảm giá của RL}{ch8-delta}
+
+\section{Tác tử cải tiến}\label{sec:ch8-better}
+
+Trạng thái $(d_t,c_i)$ không chứa hành động trước đó của chính tác tử, trong khi đối thủ phản ứng theo đúng hành động ấy. Hai cách khắc phục được thử:
+
+\begin{enumerate}
+  \item \textbf{Q-learning mở rộng:} thêm $a_i(t-1)$ vào trạng thái.
+  \item \textbf{Tác tử dựa trên mô hình (Model-based Agent):} đếm tần suất từ kinh nghiệm để ước lượng phản ứng của đối thủ, phần thưởng và diễn biến nhu cầu, rồi quy hoạch động ngược cho 20 bước (Hình~\ref{fig:ch8-mb}).
+\end{enumerate}
+
+\hinhtikz{ch8_mb}{Tác tử dựa trên mô hình\phu{: thu kinh nghiệm, cập nhật ba mô hình đếm tần suất, quy hoạch động ngược, chọn hành động}}{ch8-mb}
+
+Chỉ thêm biến trạng thái thì chưa đủ: Q-learning mở rộng cho kết quả gần như Q-learning gốc và còn kém hơn khi đối thủ luôn giảm giá, vì bảng lớn hơn cần nhiều mẫu hơn. Tác tử dựa trên mô hình đạt tối ưu ở cả năm kịch bản. Với $\delta=5\%$, nó đạt \SL{ch8_q10/giam_5/model/n_opt}/10 hạt giống, trong khi Q-learning gốc chỉ đạt \SL{ch8_q10/giam_5/q/n_opt}/10 (Bảng~\ref{tab:ch8-q10}). Đổi lại, nó phải biết cấu trúc trạng thái chung và giả định đối thủ không đổi cách chơi.
+
+\bang{ch8_q10}{So sánh ba tác tử trong năm kịch bản}{ch8-q10}
+
+\section{Tóm tắt chương}
+
+Chương này đặt một tác tử Q-learning cạnh một tác tử luật trong cùng một thị trường mô phỏng. Khi luật viết tay đã trùng với chính sách tối ưu, tác tử học chỉ hòa được và còn phụ thuộc hạt giống. Khi mức giảm giá còn 5\%, tác tử học vượt luật dù phần lớn hạt giống chưa tới tối ưu; ở mức 10\% nó lại thua. Tác tử dựa trên mô hình ổn định nhất, với điều kiện biết trước cấu trúc của môi trường.

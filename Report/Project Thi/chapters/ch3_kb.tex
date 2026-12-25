@@ -1,0 +1,63 @@
+\section{Thu thập dữ liệu và kiểm chứng kho tri thức}\label{sec:khotrithuc}
+
+\subsection{Nguồn tài liệu và đường ống xử lý}
+
+Kho tri thức gồm bài phổ biến kiến thức của các tổ chức y tế, văn bản hướng dẫn của Bộ Y tế, tóm tắt bài báo khoa học kèm từ khóa MeSH và đồ thị y sinh Hetionet \cite{hetionet}. Mỗi tài liệu giữ lại địa chỉ nguồn và ngày lấy. Hình~\ref{fig:ingest} là đường đi từ tài liệu thô tới chỉ mục và đồ thị.
+
+\hinhtikz{ch5_ingest}{Đường ống từ tài liệu thô đến chỉ mục và đồ thị}{ingest}
+
+Văn bản được chia theo câu thành đoạn tối đa 180 từ, chồng lấn tối đa 30 từ. Kho có \SL{kb_chunks/chunks} đoạn từ \SL{kb_chunks/docs} tài liệu (Bảng~\ref{tab:kbsrc}). Tóm tắt bài báo tiếng Anh chiếm phần lớn, nên truy xuất chéo ngôn ngữ là yêu cầu bắt buộc.
+
+\bang{p3_kbsrc}{Nguồn văn bản của kho tri thức}{kbsrc}
+
+\input{chapters/ch3_kb_byt}
+
+\subsection{Đồ thị tri thức trên Neo4j}
+
+Đồ thị có \SL{kg_stats/nodes} nút thuộc \SL{kg_stats/n_labels} nhãn và \SL{kg_stats/relationships} cạnh thuộc \SL{kg_stats/n_rel_types} loại quan hệ, ghép từ năm lớp:
+
+\begin{itemize}
+  \item \textbf{Lớp y sinh:} \SL{kg_hetionet/kept_nodes} nút và \SL{kg_hetionet/kept_edges} cạnh của Hetionet quanh 11 bệnh liên quan tới đái tháo đường: bệnh, gen, hợp chất, triệu chứng.
+  \item \textbf{Lớp chủ đề:} từ khóa MeSH của các bài báo và quan hệ đồng xuất hiện.
+  \item \textbf{Lớp văn bản:} tài liệu, đoạn văn và cạnh \texttt{MENTIONS} nối đoạn văn với thực thể.
+  \item \textbf{Lớp trích bằng LLM:} mô hình đọc \SL{kg_llm_extract/chunks_processed} đoạn và sinh \SL{kg_llm_extract/funnel/raw_edges} cạnh thô. Bộ lọc loại \SL{kg_llm_extract/funnel/rej_evidence_not_in_text} cạnh có câu bằng chứng không nằm trong đoạn văn và \SL{kg_llm_extract/funnel/rej_domain_range} cạnh sai miền giá trị; 71 cạnh nữa bị bỏ vì sai lược đồ, dùng quan hệ ngoài danh sách, trùng hoặc tự nối. Còn lại \SL{kg_llm_extract/funnel/accepted} cạnh.
+  \item \textbf{Lớp lâm sàng:} thuốc, tình trạng chống chỉ định, sản phẩm nhà thuốc, thực phẩm và văn bản hướng dẫn.
+\end{itemize}
+
+\maNguon{ontology__LLM_RELATIONS}{Ontology đóng: mỗi quan hệ quy định loại chủ thể và đối tượng hợp lệ}
+
+Mẫu ngẫu nhiên \SL{kg_llm_audit/n} cạnh do LLM trích, được một mô hình ngôn ngữ khác chấm lại theo câu bằng chứng, chỉ có \SL{kg_llm_audit/correct} cạnh đúng, tức precision \SL{kg_llm_audit/precision} (khoảng Wilson 95\%: \SL{kg_llm_audit/wilson95/0} đến \SL{kg_llm_audit/wilson95/1}). Vì vậy các cạnh này chỉ dùng để mở rộng truy vấn. Mọi quyết định về ngưỡng và thuốc chỉ đọc lớp lâm sàng, nơi mỗi cạnh ghi rõ nguồn là Quyết định 5481, đồng thuận ADA/KDIGO hay nhãn thuốc. Hình~\ref{fig:kgrel} cho số cạnh của hai mươi loại quan hệ lớn nhất, Hình~\ref{fig:kgsub} là vùng đồ thị quanh bệnh đái tháo đường típ 2.
+
+\hinhpdf{kg_relations}{0.86}{Số cạnh của hai mươi loại quan hệ lớn nhất trong đồ thị (thang log)}{kgrel}
+
+\hinhpdf{kg_subgraph}{0.86}{Một phần đồ thị quanh đái tháo đường típ 2}{kgsub}
+
+\input{chapters/ch3_kb_clin}
+
+\subsection{Đánh giá truy xuất và sinh câu trả lời}
+
+Bộ đánh giá thứ nhất gồm \SL{rag_eval/n_questions} câu hỏi về toàn kho: \SL{rag_eval/by_kind/hand} câu tự viết và \SL{rag_eval/funnel/ok} câu do LLM sinh từ chính đoạn văn, trong đó \SL{rag_eval/by_kind/cross_vi_on_en} câu hỏi tiếng Việt trên nguồn tiếng Anh. Chỉ số là Hit@$k$, MRR và nDCG@10.
+
+\bang{p3_rag}{Năm chế độ truy xuất và thí nghiệm bỏ từng bộ khỏi RRF}{rag}
+
+\hinhpdf{rag_by_group}{0.9}{MRR theo nhóm câu hỏi}{raggroup}
+
+\begin{itemize}
+  \item \textbf{Xếp hạng lại tạo khác biệt lớn nhất:} MRR tăng từ \SL{rag_eval/modes/hybrid/all/mrr} lên \SL{rag_eval/modes/hybrid_rerank/all/mrr}, đổi lại trung vị độ trễ tăng từ \SL{rag_eval/modes/hybrid/latency_ms/p50Mot} lên \SL{rag_eval/modes/hybrid_rerank/latency_ms/p50Mot} ms.
+  \item \textbf{RRF không vượt vector đơn:} bỏ từng bộ truy xuất chỉ làm MRR giảm khoảng 0,01 đến 0,02. Đồ thị góp ít vào xếp hạng đoạn văn; giá trị của nó nằm ở truy vấn nhiều bước và kiểm tra an toàn thuốc.
+  \item \textbf{Câu hỏi tiếng Việt trên nguồn tiếng Anh là nhóm khó nhất:} MRR đạt \SL{rag_eval/modes/hybrid/kind=cross_vi_on_en/mrr} với truy xuất lai và \SL{rag_eval/modes/hybrid_rerank/kind=cross_vi_on_en/mrr} khi có xếp hạng lại (Hình~\ref{fig:raggroup}).
+\end{itemize}
+
+Bộ thứ hai gồm \SL{clin_rag_eval/n_new} câu tự viết chỉ về Quyết định 5481, chạy sau khi văn bản này được đưa vào kho (Hình~\ref{fig:rag5481}). Truy xuất lai có xếp hạng lại đưa đúng đoạn lên vị trí đầu ở \SL{clin_rag_eval/modes/hybrid_rerank/new/hit@1Pct}\% số câu, MRR \SL{clin_rag_eval/modes/hybrid_rerank/new/mrr}. Thêm tài liệu mới không làm hỏng kho cũ: MRR trên bộ thứ nhất từ \SL{clin_rag_eval/modes/hybrid_rerank/old_before/mrr} thành \SL{clin_rag_eval/modes/hybrid_rerank/old_after/mrr}, và là \SL{clin_rag_eval/modes/hybrid_rerank/old_after_regold/mrr} khi các đoạn mới trả lời đúng cũng được tính là đáp án.
+
+\hinhpdf{rag_5481}{0.95}{Truy xuất trên các câu hỏi về Quyết định 5481 (trái) và MRR của bộ câu hỏi thứ nhất trước, sau khi thêm văn bản (phải)}{rag5481}
+
+Ở khâu sinh, cùng một LLM trả lời \SL{rag_eval/generation/n} câu khi có và không có ngữ cảnh truy xuất (Bảng~\ref{tab:gen}). RAG tăng F1 theo token và tỉ lệ chứa đáp án, và mọi con số trong câu trả lời đều có trong ngữ cảnh. Tỉ lệ chứa đáp án vẫn dưới một nửa, nên hệ thống cần thêm Critic ở bước cuối.
+
+\begin{table}[!htbp]\centering\caption{Sinh câu trả lời có và không có RAG}\label{tab:gen}
+\small\begin{tabular}{@{}lcc@{}}\toprule
+\textbf{Chỉ số} & \textbf{Có RAG} & \textbf{Không RAG}\\\midrule
+F1 theo token & \SL{rag_eval/generation/rag_f1/mean} & \SL{rag_eval/generation/norag_f1/mean}\\
+Câu trả lời chứa đáp án & \SL{rag_eval/generation/rag_contains/mean} & \SL{rag_eval/generation/norag_contains/mean}\\
+Con số có trong ngữ cảnh & \SL{rag_eval/generation/rag_faith/mean} & \SL{rag_eval/generation/norag_faith/mean}\\\bottomrule
+\end{tabular}\end{table}

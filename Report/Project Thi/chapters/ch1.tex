@@ -1,0 +1,136 @@
+\chapter{Cơ sở lý thuyết và nền tảng công nghệ}\label{chap:lythuyet}
+
+\section{Lý thuyết hệ đa tác tử}
+
+\subsection{Từ tác tử đơn sang kiến trúc lai}
+
+Cách dựng trợ lý y tế nhanh nhất là đưa một mô hình ngôn ngữ lớn (Large Language Model, LLM) vào vòng ReAct: mô hình tự suy luận, tự gọi công cụ và tự viết câu trả lời trong cùng một cửa sổ ngữ cảnh \cite{yao2023react}. Với bài toán đái tháo đường, cách này gặp ba khó khăn:
+
+\begin{itemize}
+  \item \textbf{Quá tải ngữ cảnh (Context Overload):} tiêu chuẩn chẩn đoán, quy tắc chỉnh liều theo chức năng thận, bảng thực phẩm và danh mục thuốc cùng nằm trong một lời nhắc. Ràng buộc an toàn càng dài thì mô hình càng dễ bỏ sót.
+  \item \textbf{Lan truyền sai số (Error Cascading):} bước đọc hồ sơ nhận nhầm “sụt 3 kg” thành cân nặng 3 kg thì BMI, nguy cơ và lời khuyên phía sau đều sai theo.
+  \item \textbf{Không có bên kiểm tra độc lập:} người viết câu trả lời cũng là người tự chấm. Trong hội chẩn thật, dược sĩ và bác sĩ nội tiết đọc lại phương án của nhau.
+\end{itemize}
+
+DiaNexus dùng kiến trúc lai: các bước cần kết quả tất định (kiểm biên dữ liệu, mô hình dự đoán, luật, truy vấn Cypher, soát phương án) chạy bằng mã, LLM chỉ tham gia luồng hỏi đáp, để phân loại câu hỏi và chọn câu trả lời từ tài liệu, và luôn bị kiểm lại. Hình~\ref{fig:topo} so sánh bốn cấu trúc thường gặp. Hệ thống theo cấu trúc (b), có một điều phối viên, và mượn từ cấu trúc (d) quan hệ phản biện giữa bên đề xuất và bên soát.
+
+\hinhtikz{p1_topologies}{Bốn cấu trúc phối hợp thường gặp: tác tử đơn, điều phối viên, phân cấp và tranh luận}{topo}
+
+\subsection{Mô hình Dec-POMDP và hợp đồng thông điệp}
+
+Hoạt động phối hợp của $N$ tác tử $\mathcal{I}=\{1,\dots,N\}$ được mô tả bằng quá trình quyết định Markov quan sát một phần, phi tập trung (Dec-POMDP) \cite{ch6bernstein2002,ch6oliehoek2016}:
+\begin{equation}
+  \mathcal{M}=\langle \mathcal{I},\mathcal{S},\{\mathcal{A}_i\},\mathcal{P},\mathcal{R},\{\Omega_i\},\mathcal{O},\gamma\rangle ,
+\end{equation}
+trong đó $\mathcal{S}$ là không gian trạng thái chung, $\mathcal{A}_i$ là tập hành động của tác tử $i$, $\mathcal{P}$ là xác suất chuyển trạng thái, $\mathcal{R}$ là hàm thưởng chung, $\Omega_i$ là tập quan sát và $\mathcal{O}$ là xác suất quan sát. Mỗi tác tử chỉ thấy phần $o_{i,t}\in\Omega_i$ liên quan tới việc của mình. Tác tử \texttt{Pharmacy} chẳng hạn chỉ đọc danh sách hoạt chất đã soát, không đọc lại xét nghiệm.
+
+Trong cài đặt, mỗi lần một tác tử làm xong, nó gửi một thông điệp có cấu trúc cố định:
+\begin{equation}\small
+  m_i=(\texttt{request\_id},\texttt{agent},\texttt{status},\texttt{payload},\texttt{evidence},\texttt{version},\texttt{latency\_ms}).
+\end{equation}
+Trường \texttt{status} cho biết việc đã xong, có cảnh báo, bị phủ quyết hay gặp lỗi; \texttt{evidence} giữ nguồn làm căn cứ. Hình~\ref{fig:message} đặt thông điệp này cạnh chuẩn FIPA-ACL \cite{ch6fipa2002}: hành vi giao tiếp (performative) của FIPA tương ứng với \texttt{status}, còn \texttt{latency\_ms} được thêm để đo thời gian từng tác tử.
+
+\hinhtikz{p1_message}{Thông điệp FIPA-ACL và thông điệp \texttt{AgentMessage} dùng trong hệ thống}{message}
+
+\subsection{Mô hình BDI và vòng phản biện}
+
+Mỗi tác tử được thiết kế theo mô hình Belief--Desire--Intention \cite{ch6rao1995}:
+
+\begin{itemize}
+  \item \textbf{Niềm tin (Belief, $\mathcal{B}$):} hồ sơ người dùng trong trạng thái chung và tri thức lấy từ Neo4j, bộ luật, kho văn bản.
+  \item \textbf{Mong muốn (Desire, $\mathcal{D}$):} mục tiêu riêng của vai trò. \texttt{Treatment} muốn đưa HbA1c về mục tiêu; \texttt{RuleGuard} muốn không còn vi phạm an toàn.
+  \item \textbf{Ý định (Intention, $\mathcal{I}$):} kết quả có cấu trúc mà tác tử cam kết ghi vào trạng thái chung.
+\end{itemize}
+
+Hai mong muốn trên có thể xung đột: thuốc hạ đường huyết tốt vẫn có thể chống chỉ định ở người suy thận. Vòng phản biện (Reflection Loop) giải quyết xung đột này. \texttt{RuleGuard} trả danh sách vi phạm kèm nguồn, \texttt{Treatment} sửa phương án rồi gửi lại, tối đa hai vòng. Cách này khác với tự phản biện bằng chính LLM: Huang và cộng sự cho thấy LLM khó tự sửa lỗi suy luận khi không có tín hiệu từ bên ngoài \cite{ch7:huang2024selfcorrect}. Ở đây tín hiệu đến từ luật và đồ thị tri thức.
+
+Bảng~\ref{tab:framework} so sánh ba khung phát triển đa tác tử phổ biến với kiến trúc của hệ thống.
+
+\begin{table}[!htbp]\centering
+\caption{So sánh các khung phát triển đa tác tử và DiaNexus}\label{tab:framework}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}L{2.4cm}L{2.9cm}L{2.8cm}L{2.7cm}L{3.8cm}@{}}\toprule
+\textbf{Tiêu chí} & \textbf{LangGraph} \cite{ch6langgraph} & \textbf{AutoGen} \cite{ch6autogen} & \textbf{CrewAI} \cite{ch6crewai} & \textbf{DiaNexus}\\\midrule
+Mô hình chính & Đồ thị trạng thái có chu trình & Hội thoại giữa các tác tử & Vai trò và nhiệm vụ & Đồ thị trạng thái khai báo dưới dạng dữ liệu, có cạnh quay lui\\
+Quản lý trạng thái & Từ điển trạng thái và bộ nhớ điểm dừng & Lịch sử tin nhắn & Ngữ cảnh truyền giữa các nhiệm vụ & Bảng đen \texttt{Board}, tách theo phiên và ca trong SQLite\\
+Kiểm soát an toàn & Người dùng tự viết nút kiểm tra & Người dùng tự thêm tác tử phản biện & Hàm kiểm tra gắn với nhiệm vụ & Kiểm biên, bộ luật, soát trên Neo4j và Critic chạy bằng mã\\
+Vai trò của LLM & Trong từng nút & Trung tâm hội thoại & Trung tâm vai trò & Chỉ ở luồng hỏi đáp; luồng phân tích không gọi LLM\\\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Học máy, học sâu và giải thích dự đoán}
+
+Khi hồ sơ có đủ chỉ số, năm mô hình cùng chấm: XGBoost, LightGBM, mạng nơ-ron đa tầng (MLP), FT-Transformer và mạng tích chập một chiều (1D-CNN). Mức đồng thuận giữa các mô hình được đưa cho người dùng xem cùng xác suất.
+
+\subsection{Cây tăng cường gradient: XGBoost và LightGBM}
+
+Hai mô hình cộng dần các cây $f_k$ để giảm log-loss có điều chuẩn \cite{xgboost,ch2:ke2017}:
+\begin{equation}
+  \mathcal{L}=-\frac1N\sum_{i=1}^{N}\bigl[w_{+}y_i\log\hat p_i+(1-y_i)\log(1-\hat p_i)\bigr]+\sum_{k=1}^{K}\Bigl(\gamma T_k+\tfrac12\lambda\lVert w_k\rVert^2\Bigr),
+\end{equation}
+với $T_k$ là số lá, $w_k$ là trọng số lá của cây thứ $k$ và $w_{+}$ là trọng số lớp dương. XGBoost mặc định mở rộng cây theo từng tầng. LightGBM mở lá có mức giảm mất mát lớn nhất (leaf-wise), giữ lại các mẫu có gradient lớn (GOSS) và gộp các đặc trưng thưa loại trừ nhau (EFB) để huấn luyện nhanh hơn.
+
+\subsection{Mạng học sâu cho dữ liệu bảng}
+
+\begin{itemize}
+  \item \textbf{MLP:} các tầng tuyến tính xen chuẩn hóa, hàm kích hoạt và dropout, học biên quyết định liên tục trên vector đặc trưng đã chuẩn hóa.
+  \item \textbf{FT-Transformer:} mỗi đặc trưng $x_j$ được nhúng thành token $t_j=x_jw_j+b_j$, các token trao đổi qua tự chú ý rồi token \texttt{[CLS]} đưa ra dự đoán \cite{ftt} (Hình~\ref{fig:ftt}). Phép chú ý là $\mathrm{Attention}(Q,K,V)=\mathrm{softmax}\bigl(QK^{\top}/\sqrt d\bigr)V$.
+  \item \textbf{1D-CNN:} vector đặc trưng được coi như một chuỗi, bộ lọc $w$ trượt dọc chuỗi và tính $h_j=\sigma\bigl(\sum_{m}w_m x_{j+m}+b\bigr)$ (Hình~\ref{fig:cnn1d}). Bộ lọc chỉ thấy các cột đứng cạnh nhau, nên thứ tự cột ảnh hưởng tới kết quả; đây là điểm yếu của tích chập trên dữ liệu bảng so với FT-Transformer.
+\end{itemize}
+
+\hinhtikz{ch2_ftt}{FT-Transformer: mỗi đặc trưng là một token, token \texttt{[CLS]} đưa ra dự đoán}{ftt}
+
+\hinhtikz{p1_cnn1d}{1D-CNN trên dữ liệu bảng: bộ lọc trượt dọc chuỗi đặc trưng}{cnn1d}
+
+Với ảnh đáy mắt, hệ thống dùng EfficientNet-B0 \cite{ch3:tan2019} phân năm cấp bệnh võng mạc và Grad-CAM để chỉ vùng ảnh có ảnh hưởng tới kết luận \cite{gradcam}.
+
+\subsection{Hiệu chỉnh xác suất và giải thích bằng SHAP}
+
+Người dùng đọc trực tiếp xác suất, nên $\hat p=0{,}7$ phải ứng với khoảng 70\% ca bệnh thật. Hồi quy isotonic học một hàm đơn điệu trên tập kiểm định để sửa độ lệch này \cite{isotonic}. Độ lệch còn lại được đo bằng sai số hiệu chỉnh kỳ vọng:
+\begin{equation}
+  \mathrm{ECE}=\sum_{m=1}^{M}\frac{|B_m|}{N}\bigl|\mathrm{acc}(B_m)-\mathrm{conf}(B_m)\bigr| .
+\end{equation}
+
+Mỗi dự đoán được giải thích bằng giá trị Shapley \cite{shap}. Đóng góp của đặc trưng $j$ là trung bình có trọng số của phần thay đổi khi thêm $j$ vào mọi tập con $S$ của tập đặc trưng $F$:
+\begin{equation}
+  \phi_j(x)=\sum_{S\subseteq F\setminus\{j\}}\frac{|S|!\,(|F|-|S|-1)!}{|F|!}\bigl[f(S\cup\{j\})-f(S)\bigr].
+\end{equation}
+Trên mô hình cây, thuật toán TreeSHAP tính giá trị này trong thời gian đa thức. Các cột one-hot của cùng một đặc trưng được cộng lại, nên người dùng thấy “Hút thuốc” là một dòng.
+
+\section{Học tăng cường}
+
+Bài toán ra quyết định tuần tự được viết dưới dạng MDP $\langle\mathcal{S},\mathcal{A},\mathcal{P},\mathcal{R},\gamma\rangle$ \cite{sutton}. Hệ thống dùng hai tác tử học tăng cường cho hai việc khác nhau, cả hai đều không quyết định về thuốc.
+
+\begin{itemize}
+  \item \textbf{Chọn câu hỏi sàng lọc (Double DQN):} trạng thái là các câu đã trả lời, hành động là hỏi thêm một câu hoặc dừng, phần thưởng cân bằng chất lượng dự đoán với công sức trả lời \cite{costly} (Hình~\ref{fig:mdp}). Double DQN tách việc chọn hành động khỏi việc đánh giá hành động để giảm ước lượng quá cao \cite{ddqn}:
+  \begin{equation}
+    y=r+\gamma\,Q_{\theta^-}\bigl(s',\arg\max_{a'}Q_\theta(s',a')\bigr).
+  \end{equation}
+  \item \textbf{Gợi ý lịch tái khám (Q-learning bảng):} trạng thái là bốn mức nguy cơ, hành động là bốn khoảng hẹn. Bảng $Q$ được cập nhật theo \cite{qlearning}:
+  \begin{equation}
+    Q(s_t,a_t)\leftarrow Q(s_t,a_t)+\alpha\bigl[r_t+\gamma\max_{a'}Q(s_{t+1},a')-Q(s_t,a_t)\bigr].
+  \end{equation}
+  Tác tử học trong môi trường mô phỏng, nên kết quả luôn mang nhãn mô phỏng. Khi có cảnh báo an toàn, lịch hẹn chỉ được rút ngắn.
+\end{itemize}
+
+\hinhtikz{ch2_mdp}{Sàng lọc thích ứng dưới dạng MDP: tác tử chọn câu hỏi kế tiếp hoặc dừng}{mdp}
+
+\section{Đồ thị tri thức và chuẩn hóa theo hướng dẫn của Bộ Y tế}
+
+\subsection{Mô hình bộ ba tri thức trên Neo4j}
+
+Đồ thị tri thức là tập bộ ba có hướng $\mathcal{KG}=\{(h,r,t)\mid h,t\in\mathcal{E},\ r\in\mathcal{R}_{rel}\}$ \cite{kg}, lưu trên Neo4j theo mô hình đồ thị thuộc tính. Hình~\ref{fig:ontology} là phần bản thể học (ontology) phục vụ quyết định lâm sàng. Một hoạt chất nối tới sản phẩm trên thị trường và nhóm thuốc của nó; nhóm thuốc nối tới tình trạng chống chỉ định và văn bản làm căn cứ. Cạnh \texttt{MAPS\_TO} nối cột dữ liệu của mô hình học máy với xét nghiệm và ngưỡng tương ứng, nhờ đó một dự đoán truy được về tri thức.
+
+\hinhtikz{p1_ontology}{Bản thể học của lớp tri thức lâm sàng: bộ ba quanh một hoạt chất, một món ăn và một cột dữ liệu}{ontology}
+
+\subsection{Sinh có truy xuất tăng cường và GraphRAG}
+
+Sinh có truy xuất tăng cường (Retrieval-Augmented Generation, RAG) đưa đoạn văn tìm được vào ngữ cảnh của LLM để câu trả lời bám theo tài liệu \cite{lewis2020rag}. DiaNexus ghép ba bộ truy xuất (Hình~\ref{fig:rag}): BM25 bắt đúng tên thuốc và mã xét nghiệm \cite{bm25}, vector e5 đa ngôn ngữ nối câu hỏi tiếng Việt với tài liệu tiếng Anh \cite{wang2024me5}, còn bộ truy xuất đồ thị đi từ thực thể trong câu hỏi sang các nút lân cận trên Neo4j. Ba danh sách được hợp bằng Reciprocal Rank Fusion \cite{rrf}:
+\begin{equation}
+  \mathrm{RRF}(d)=\sum_{r\in R}\frac{1}{k+\mathrm{rank}_r(d)},
+\end{equation}
+rồi một mô hình cross-encoder đọc từng cặp câu hỏi và đoạn văn để xếp hạng lại.
+
+\hinhtikz{ch2_rag}{Hybrid GraphRAG: ba bộ truy xuất, hợp nhất RRF rồi xếp hạng lại}{rag}
+
+\input{chapters/ch1_byt}

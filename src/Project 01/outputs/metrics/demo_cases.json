@@ -1,0 +1,5953 @@
+{
+ "backend": "neo4j",
+ "cases": [
+  {
+   "id": "ca1",
+   "title": "Ca 1: chưa xét nghiệm",
+   "subtitle": "Nữ 47 tuổi, có triệu chứng, mẹ bị đái tháo đường",
+   "result": {
+    "request_id": "req_1fdfb1f0",
+    "case_id": "case_d716d6423c",
+    "session_id": null,
+    "status": "ok",
+    "lab_mode": "none",
+    "validation": {
+     "ok": true,
+     "errors": [],
+     "notes": []
+    },
+    "profile": {
+     "case_name": "Ca 1: chưa xét nghiệm",
+     "age": 47,
+     "sex": "female",
+     "height_cm": 154,
+     "weight_kg": 66,
+     "waist_cm": 90,
+     "family_history": 1,
+     "symptoms_text": "khát nước, tiểu đêm 2 lần, sụt 3kg trong một tháng",
+     "meds": [],
+     "comorbidities": [],
+     "foods": [],
+     "bmi": 27.8
+    },
+    "symptoms": [
+     "khát nước nhiều",
+     "tiểu nhiều hoặc tiểu đêm",
+     "sụt cân ngoài ý muốn"
+    ],
+    "risk": {
+     "mode": "screening",
+     "variant": "screening",
+     "prob": 0.04884064942598343,
+     "label": 0,
+     "threshold": 0.23,
+     "model": "xgboost",
+     "calibrated": true,
+     "shap": [
+      {
+       "feature": "high_bp",
+       "label_vi": "Huyết áp cao",
+       "value": null,
+       "contribution": -0.4740505516529083
+      },
+      {
+       "feature": "high_chol",
+       "label_vi": "Cholesterol cao",
+       "value": null,
+       "contribution": -0.3024927079677582
+      },
+      {
+       "feature": "age",
+       "label_vi": "Tuổi",
+       "value": 6,
+       "contribution": -0.29712191224098206
+      },
+      {
+       "feature": "gen_hlth",
+       "label_vi": "Sức khỏe tự đánh giá",
+       "value": null,
+       "contribution": 0.26651111245155334
+      },
+      {
+       "feature": "bmi",
+       "label_vi": "Chỉ số khối cơ thể (BMI)",
+       "value": 27.8,
+       "contribution": -0.20661088824272156
+      },
+      {
+       "feature": "sex",
+       "label_vi": "Giới tính",
+       "value": 0,
+       "contribution": -0.08860670030117035
+      },
+      {
+       "feature": "ment_hlth",
+       "label_vi": "Số ngày tinh thần kém",
+       "value": null,
+       "contribution": 0.07938211411237717
+      },
+      {
+       "feature": "income",
+       "label_vi": "Mức thu nhập",
+       "value": null,
+       "contribution": -0.048875946551561356
+      },
+      {
+       "feature": "heart_disease_or_attack",
+       "label_vi": "Bệnh mạch vành hoặc nhồi máu cơ tim",
+       "value": null,
+       "contribution": -0.034532349556684494
+      },
+      {
+       "feature": "chol_check",
+       "label_vi": "Đã kiểm tra cholesterol trong 5 năm",
+       "value": null,
+       "contribution": 0.030756158754229546
+      },
+      {
+       "feature": "hvy_alcohol_consump",
+       "label_vi": "Uống nhiều rượu bia",
+       "value": null,
+       "contribution": 0.029750151559710503
+      },
+      {
+       "feature": "phys_hlth",
+       "label_vi": "Số ngày thể chất kém",
+       "value": null,
+       "contribution": 0.0256582573056221
+      },
+      {
+       "feature": "diff_walk",
+       "label_vi": "Khó khăn khi đi lại",
+       "value": null,
+       "contribution": -0.0219342652708292
+      },
+      {
+       "feature": "smoker",
+       "label_vi": "Từng hút ≥ 100 điếu",
+       "value": null,
+       "contribution": 0.014728515408933163
+      },
+      {
+       "feature": "stroke",
+       "label_vi": "Từng đột quỵ",
+       "value": null,
+       "contribution": -0.012687770649790764
+      },
+      {
+       "feature": "education",
+       "label_vi": "Trình độ học vấn",
+       "value": null,
+       "contribution": 0.01174682006239891
+      },
+      {
+       "feature": "any_healthcare",
+       "label_vi": "Có bảo hiểm y tế",
+       "value": null,
+       "contribution": 0.005707646254450083
+      },
+      {
+       "feature": "veggies",
+       "label_vi": "Ăn rau mỗi ngày",
+       "value": null,
+       "contribution": -0.004790324252098799
+      },
+      {
+       "feature": "phys_activity",
+       "label_vi": "Vận động thể lực",
+       "value": null,
+       "contribution": 0.003315265756100416
+      },
+      {
+       "feature": "fruits",
+       "label_vi": "Ăn trái cây mỗi ngày",
+       "value": null,
+       "contribution": 0.0023995013907551765
+      },
+      {
+       "feature": "no_docbc_cost",
+       "label_vi": "Không đi khám vì chi phí",
+       "value": null,
+       "contribution": 0.0012166259111836553
+      }
+     ],
+     "raw_prob": 0.06034565344452858,
+     "base_value": -1.724891185760498,
+     "models": [
+      {
+       "name": "XGBoost",
+       "label": 0,
+       "prob": 0.04884064942598343
+      },
+      {
+       "name": "LightGBM",
+       "label": 0,
+       "prob": 0.07471264367816093
+      },
+      {
+       "name": "MLP",
+       "label": 0,
+       "prob": 0.05636070853462158
+      },
+      {
+       "name": "FT-Transformer",
+       "label": 0,
+       "prob": 0.05413105413105413
+      },
+      {
+       "name": "1D-CNN",
+       "label": 0,
+       "prob": 0.04482911673324457
+      }
+     ],
+     "ensemble_prob": 0.05827814569536424,
+     "agreement": 1.0,
+     "imputed": [
+      "high_bp",
+      "high_chol",
+      "chol_check",
+      "smoker",
+      "stroke",
+      "heart_disease_or_attack",
+      "phys_activity",
+      "fruits",
+      "veggies",
+      "hvy_alcohol_consump",
+      "any_healthcare",
+      "no_docbc_cost",
+      "gen_hlth",
+      "ment_hlth",
+      "phys_hlth",
+      "diff_walk",
+      "education",
+      "income"
+     ],
+     "score": {
+      "total": 12,
+      "max": 26,
+      "band": "moderate",
+      "band_label": "trung bình",
+      "ten_year": "khoảng 1/6 người mắc trong 10 năm",
+      "items": [
+       {
+        "label": "Tuổi",
+        "points": 2,
+        "max": 4
+       },
+       {
+        "label": "BMI",
+        "points": 1,
+        "max": 3
+       },
+       {
+        "label": "Vòng eo",
+        "points": 4,
+        "max": 4
+       },
+       {
+        "label": "Vận động ít nhất 30 phút mỗi ngày",
+        "points": null,
+        "max": 2
+       },
+       {
+        "label": "Rau, trái cây mỗi ngày",
+        "points": null,
+        "max": 1
+       },
+       {
+        "label": "Đang dùng thuốc huyết áp",
+        "points": null,
+        "max": 2
+       },
+       {
+        "label": "Từng có đường huyết cao",
+        "points": null,
+        "max": 5
+       },
+       {
+        "label": "Bố mẹ, anh chị em ruột hoặc con bị đái tháo đường",
+        "points": 5,
+        "max": 5
+       }
+      ],
+      "missing": [
+       "Vận động ít nhất 30 phút mỗi ngày",
+       "Rau, trái cây mỗi ngày",
+       "Đang dùng thuốc huyết áp",
+       "Từng có đường huyết cao"
+      ],
+      "complete": false,
+      "notes": [
+       "Thiếu 4/8 mục nên 12 là điểm tối thiểu; tối đa có thể tới 22.",
+       "Vòng eo vượt mức khuyến cáo cho người Việt (80 cm, QĐ 5481/QĐ-BYT, trang 28)."
+      ],
+      "source": "FINDRISC: Lindström J, Tuomilehto J. Diabetes Care 2003;26(3):725-731"
+     }
+    },
+    "retina": null,
+    "diagnosis": {
+     "code": "unknown",
+     "label": "Chưa đủ xét nghiệm để xếp mức",
+     "basis": [],
+     "confirm_note": "Cần HbA1c hoặc đường huyết lúc đói (nhịn ăn ít nhất 8 giờ)."
+    },
+    "plan": {
+     "status": "locked",
+     "tier": "Chưa đủ xét nghiệm",
+     "target": null,
+     "items": [],
+     "avoided": [],
+     "missing_tests": [
+      {
+       "test": "HbA1c",
+       "why": "phản ánh đường huyết khoảng 3 tháng, là tiêu chí chẩn đoán và mục tiêu điều trị"
+      },
+      {
+       "test": "Đường huyết lúc đói",
+       "why": "tiêu chí chẩn đoán, cần nhịn ăn ít nhất 8 giờ"
+      },
+      {
+       "test": "Creatinin và eGFR",
+       "why": "quyết định được dùng metformin, SGLT2i hay không và trần liều"
+      }
+     ],
+     "revisions": []
+    },
+    "nutrition": {
+     "kcal": 1300,
+     "kcal_basis": "Cân nặng lý tưởng 52,2 kg × 25 kcal/kg (QĐ 5481/QĐ-BYT, trang 29)",
+     "macros": {
+      "carb_pct": 55,
+      "protein_pct": 18,
+      "fat_pct": 27
+     },
+     "renal_adjusted": false,
+     "notes": [
+      {
+       "text": "Ưu tiên rau, đậu, ngũ cốc nguyên hạt; bớt bánh kẹo, mứt sấy, nước ngọt.",
+       "source": "QĐ 5481/QĐ-BYT, trang 29"
+      },
+      {
+       "text": "Ăn đủ bữa, không thay đổi khẩu phần quá nhanh.",
+       "source": "QĐ 5481/QĐ-BYT, trang 28"
+      },
+      {
+       "text": "Đang sụt cân ngoài ý muốn: chưa đặt mục tiêu giảm cân, cần tìm nguyên nhân trước.",
+       "source": "QĐ 5481/QĐ-BYT, trang 28"
+      }
+     ],
+     "swaps": [
+      {
+       "food": "Xôi nếp",
+       "gi": 94,
+       "gl": 31,
+       "swap": "Xôi nếp ngỗng lứt",
+       "swap_gi": 63,
+       "swap_gl": null,
+       "note": "GI cao, đổi sang món GI thấp hơn.",
+       "source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+       "url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf"
+      },
+      {
+       "food": "Khoai tây nghiền",
+       "gi": 87,
+       "gl": 17,
+       "swap": "Khoai sọ luộc",
+       "swap_gi": 55,
+       "swap_gl": 4,
+       "note": "GI cao, đổi sang món GI thấp hơn.",
+       "source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+       "url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf"
+      },
+      {
+       "food": "Cơm tấm (gạo tấm)",
+       "gi": 86,
+       "gl": 37,
+       "swap": "Cơm gạo lứt",
+       "swap_gi": 58,
+       "swap_gl": 24,
+       "note": "GI cao, đổi sang món GI thấp hơn.",
+       "source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+       "url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf"
+      },
+      {
+       "food": "Mì sợi tươi",
+       "gi": 82,
+       "gl": 34,
+       "swap": "Mì sợi khô, luộc",
+       "swap_gi": 46,
+       "swap_gl": 19,
+       "note": "GI cao, đổi sang món GI thấp hơn.",
+       "source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+       "url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf"
+      }
+     ],
+     "menus": [
+      {
+       "id": "com_nha",
+       "label": "Cơm nhà",
+       "note": "Hợp với người tự nấu, trưa và tối ăn cơm với món mặn, rau và canh.",
+       "options": [
+        {
+         "meals": [
+          {
+           "slot": "sang",
+           "label": "Bữa sáng",
+           "kcal": 353,
+           "items": [
+            {
+             "name": "Khoai lang luộc",
+             "kcal": 155,
+             "protein_g": 1.0,
+             "fat_g": 0.3,
+             "carb_g": 37.2,
+             "code": "VPF-000449",
+             "portion": "1 củ"
+            },
+            {
+             "name": "Trứng gà luộc",
+             "kcal": 67,
+             "protein_g": 5.9,
+             "fat_g": 4.7,
+             "carb_g": 0.4,
+             "code": "VPF-000375",
+             "portion": "1 quả"
+            },
+            {
+             "name": "Sữa tươi không đường",
+             "kcal": 110,
+             "protein_g": 5.4,
+             "fat_g": 5.9,
+             "carb_g": 8.8,
+             "code": "VPF-000394",
+             "portion": "1 hộp"
+            },
+            {
+             "name": "Dưa chuột",
+             "kcal": 21,
+             "protein_g": 1.0,
+             "fat_g": 0.1,
+             "carb_g": 3.7,
+             "code": "VPF-000202",
+             "portion": "1 phần"
+            }
+           ]
+          },
+          {
+           "slot": "trua",
+           "label": "Bữa trưa",
+           "kcal": 515,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 258,
+             "protein_g": 5.7,
+             "fat_g": 0.8,
+             "carb_g": 57.2,
+             "code": "VPF-000006",
+             "portion": "1 miệng bát"
+            },
+            {
+             "name": "Thịt lợn nạc vai luộc",
+             "kcal": 92,
+             "protein_g": 7.1,
+             "fat_g": 7.0,
+             "carb_g": 0.2,
+             "code": "VPF-000096",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Bí xanh luộc",
+             "kcal": 10,
+             "protein_g": 0.5,
+             "fat_g": 0.0,
+             "carb_g": 1.9,
+             "code": "VPF-000064",
+             "portion": "1 đĩa"
+            },
+            {
+             "name": "Canh cá rô đồng nấu rau cải",
+             "kcal": 117,
+             "protein_g": 9.9,
+             "fat_g": 7.4,
+             "carb_g": 2.7,
+             "code": "VPF-000023",
+             "portion": "1 bát"
+            },
+            {
+             "name": "Táo tây",
+             "kcal": 38,
+             "protein_g": 0.4,
+             "fat_g": 0.0,
+             "carb_g": 9.0,
+             "code": "VPF-000423",
+             "portion": "1 phần"
+            }
+           ]
+          },
+          {
+           "slot": "toi",
+           "label": "Bữa tối",
+           "kcal": 432,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 258,
+             "protein_g": 5.7,
+             "fat_g": 0.8,
+             "carb_g": 57.2,
+             "code": "VPF-000006",
+             "portion": "1 miệng bát"
+            },
+            {
+             "name": "Thịt lợn thăn luộc",
+             "kcal": 49,
+             "protein_g": 6.7,
+             "fat_g": 2.5,
+             "carb_g": 0.0,
+             "code": "VPF-000097",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Rau mùng tơi luộc",
+             "kcal": 11,
+             "protein_g": 1.6,
+             "fat_g": 0.0,
+             "carb_g": 1.1,
+             "code": "VPF-000087",
+             "portion": "1 đĩa"
+            },
+            {
+             "name": "Canh rau ngót nấu thịt",
+             "kcal": 114,
+             "protein_g": 6.0,
+             "fat_g": 9.3,
+             "carb_g": 1.7,
+             "code": "VPF-000033",
+             "portion": "1 bát"
+            }
+           ]
+          }
+         ],
+         "total": {
+          "kcal": 1300,
+          "protein_g": 56.9,
+          "fat_g": 38.8,
+          "carb_g": 181.1,
+          "carb_pct": 56,
+          "protein_pct": 18,
+          "fat_pct": 27,
+          "sodium_mg": 1083
+         },
+         "fit": {
+          "kcal_gap_pct": 0.0,
+          "protein_ok": true
+         }
+        },
+        {
+         "meals": [
+          {
+           "slot": "sang",
+           "label": "Bữa sáng",
+           "kcal": 355,
+           "items": [
+            {
+             "name": "Ngô nếp luộc",
+             "kcal": 216,
+             "protein_g": 4.5,
+             "fat_g": 2.5,
+             "carb_g": 43.6,
+             "code": "VPF-000454",
+             "portion": "1 bắp"
+            },
+            {
+             "name": "Trứng gà ta luộc",
+             "kcal": 57,
+             "protein_g": 5.1,
+             "fat_g": 4.0,
+             "carb_g": 0.2,
+             "code": "VPF-000377",
+             "portion": "1 quả"
+            },
+            {
+             "name": "Sữa chua không đường",
+             "kcal": 61,
+             "protein_g": 3.3,
+             "fat_g": 3.7,
+             "carb_g": 3.6,
+             "code": "VPF-000387",
+             "portion": "1 hộp"
+            },
+            {
+             "name": "Dưa chuột",
+             "kcal": 21,
+             "protein_g": 1.0,
+             "fat_g": 0.1,
+             "carb_g": 3.7,
+             "code": "VPF-000202",
+             "portion": "1 phần"
+            }
+           ]
+          },
+          {
+           "slot": "trua",
+           "label": "Bữa trưa",
+           "kcal": 514,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 258,
+             "protein_g": 5.7,
+             "fat_g": 0.8,
+             "carb_g": 57.2,
+             "code": "VPF-000006",
+             "portion": "1 miệng bát"
+            },
+            {
+             "name": "Đậu phụ luộc",
+             "kcal": 190,
+             "protein_g": 21.8,
+             "fat_g": 10.8,
+             "carb_g": 1.4,
+             "code": "VPF-000072",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Rau ngót luộc",
+             "kcal": 28,
+             "protein_g": 4.2,
+             "fat_g": 0.0,
+             "carb_g": 2.7,
+             "code": "VPF-000088",
+             "portion": "1 đĩa"
+            },
+            {
+             "name": "Táo tây",
+             "kcal": 38,
+             "protein_g": 0.4,
+             "fat_g": 0.0,
+             "carb_g": 9.0,
+             "code": "VPF-000423",
+             "portion": "1 phần"
+            }
+           ]
+          },
+          {
+           "slot": "toi",
+           "label": "Bữa tối",
+           "kcal": 431,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 258,
+             "protein_g": 5.7,
+             "fat_g": 0.8,
+             "carb_g": 57.2,
+             "code": "VPF-000006",
+             "portion": "1 miệng bát"
+            },
+            {
+             "name": "Thịt bò bắp luộc",
+             "kcal": 59,
+             "protein_g": 10.5,
+             "fat_g": 1.9,
+             "carb_g": 0.0,
+             "code": "VPF-000092",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Rau khoai lang xào tỏi",
+             "kcal": 114,
+             "protein_g": 4.0,
+             "fat_g": 8.0,
+             "carb_g": 6.5,
+             "code": "VPF-000178",
+             "portion": "1 đĩa"
+            }
+           ]
+          }
+         ],
+         "total": {
+          "kcal": 1300,
+          "protein_g": 66.2,
+          "fat_g": 32.6,
+          "carb_g": 185.1,
+          "carb_pct": 57,
+          "protein_pct": 20,
+          "fat_pct": 23,
+          "sodium_mg": 624
+         },
+         "fit": {
+          "kcal_gap_pct": 0.0,
+          "protein_ok": true
+         }
+        },
+        {
+         "meals": [
+          {
+           "slot": "sang",
+           "label": "Bữa sáng",
+           "kcal": 365,
+           "items": [
+            {
+             "name": "Ngô nếp luộc",
+             "kcal": 216,
+             "protein_g": 4.5,
+             "fat_g": 2.5,
+             "carb_g": 43.6,
+             "code": "VPF-000454",
+             "portion": "1 bắp"
+            },
+            {
+             "name": "Trứng gà luộc",
+             "kcal": 67,
+             "protein_g": 5.9,
+             "fat_g": 4.7,
+             "carb_g": 0.4,
+             "code": "VPF-000375",
+             "portion": "1 quả"
+            },
+            {
+             "name": "Sữa chua không đường",
+             "kcal": 61,
+             "protein_g": 3.3,
+             "fat_g": 3.7,
+             "carb_g": 3.6,
+             "code": "VPF-000387",
+             "portion": "1 hộp"
+            },
+            {
+             "name": "Dưa chuột",
+             "kcal": 21,
+             "protein_g": 1.0,
+             "fat_g": 0.1,
+             "carb_g": 3.7,
+             "code": "VPF-000202",
+             "portion": "1 phần"
+            }
+           ]
+          },
+          {
+           "slot": "trua",
+           "label": "Bữa trưa",
+           "kcal": 520,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 258,
+             "protein_g": 5.7,
+             "fat_g": 0.8,
+             "carb_g": 57.2,
+             "code": "VPF-000006",
+             "portion": "1 miệng bát"
+            },
+            {
+             "name": "Thịt lợn sốt cà chua",
+             "kcal": 98,
+             "protein_g": 7.5,
+             "fat_g": 7.1,
+             "carb_g": 1.1,
+             "code": "VPF-000058",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Ngọn su su luộc",
+             "kcal": 14,
+             "protein_g": 2.2,
+             "fat_g": 0.0,
+             "carb_g": 1.4,
+             "code": "VPF-000081",
+             "portion": "1 đĩa"
+            },
+            {
+             "name": "Canh rau ngót nấu thịt",
+             "kcal": 114,
+             "protein_g": 6.0,
+             "fat_g": 9.3,
+             "carb_g": 1.7,
+             "code": "VPF-000033",
+             "portion": "1 bát"
+            },
+            {
+             "name": "Cam",
+             "kcal": 36,
+             "protein_g": 0.9,
+             "fat_g": 0.0,
+             "carb_g": 8.2,
+             "code": "VPF-000398",
+             "portion": "1 phần"
+            }
+           ]
+          },
+          {
+           "slot": "toi",
+           "label": "Bữa tối",
+           "kcal": 415,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 189,
+             "protein_g": 4.2,
+             "fat_g": 0.6,
+             "carb_g": 41.9,
+             "code": "VPF-000001",
+             "portion": "1 lưng bát"
+            },
+            {
+             "name": "Tôm nướng",
+             "kcal": 86,
+             "protein_g": 16.8,
+             "fat_g": 0.9,
+             "carb_g": 2.8,
+             "code": "VPF-000110",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Rau khoai lang xào tỏi",
+             "kcal": 114,
+             "protein_g": 4.0,
+             "fat_g": 8.0,
+             "carb_g": 6.5,
+             "code": "VPF-000178",
+             "portion": "1 đĩa"
+            },
+            {
+             "name": "Ổi",
+             "kcal": 26,
+             "protein_g": 0.5,
+             "fat_g": 0.0,
+             "carb_g": 6.2,
+             "code": "VPF-000417",
+             "portion": "1 phần"
+            }
+           ]
+          }
+         ],
+         "total": {
+          "kcal": 1300,
+          "protein_g": 62.5,
+          "fat_g": 37.7,
+          "carb_g": 178.3,
+          "carb_pct": 55,
+          "protein_pct": 19,
+          "fat_pct": 26,
+          "sodium_mg": 1530
+         },
+         "fit": {
+          "kcal_gap_pct": 0.0,
+          "protein_ok": true
+         }
+        }
+       ]
+      },
+      {
+       "id": "mon_nuoc",
+       "label": "Món nước",
+       "note": "Hợp với người quen ăn phở, bún; nước dùng nhiều muối nên ăn phần cái, chừa lại nước.",
+       "options": [
+        {
+         "meals": [
+          {
+           "slot": "sang",
+           "label": "Bữa sáng",
+           "kcal": 358,
+           "items": [
+            {
+             "name": "Bánh canh thịt gà",
+             "kcal": 337,
+             "protein_g": 12.5,
+             "fat_g": 11.0,
+             "carb_g": 46.8,
+             "code": "VPF-000215",
+             "portion": "1 bát"
+            },
+            {
+             "name": "Dưa chuột",
+             "kcal": 21,
+             "protein_g": 1.0,
+             "fat_g": 0.1,
+             "carb_g": 3.7,
+             "code": "VPF-000202",
+             "portion": "1 phần"
+            }
+           ]
+          },
+          {
+           "slot": "trua",
+           "label": "Bữa trưa",
+           "kcal": 501,
+           "items": [
+            {
+             "name": "Bún gà",
+             "kcal": 443,
+             "protein_g": 23.4,
+             "fat_g": 15.3,
+             "carb_g": 53.0,
+             "code": "SFF-211046",
+             "portion": "1 bát"
+            },
+            {
+             "name": "Cà chua",
+             "kcal": 19,
+             "protein_g": 0.6,
+             "fat_g": 0.2,
+             "carb_g": 3.9,
+             "code": "VPF-000198",
+             "portion": "1 quả"
+            },
+            {
+             "name": "Quýt",
+             "kcal": 39,
+             "protein_g": 0.8,
+             "fat_g": 0.0,
+             "carb_g": 8.8,
+             "code": "VPF-000420",
+             "portion": "1 phần"
+            }
+           ]
+          },
+          {
+           "slot": "toi",
+           "label": "Bữa tối",
+           "kcal": 441,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 258,
+             "protein_g": 5.7,
+             "fat_g": 0.8,
+             "carb_g": 57.2,
+             "code": "VPF-000006",
+             "portion": "1 miệng bát"
+            },
+            {
+             "name": "Thịt bò bắp luộc",
+             "kcal": 59,
+             "protein_g": 10.5,
+             "fat_g": 1.9,
+             "carb_g": 0.0,
+             "code": "VPF-000092",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Bí xanh luộc",
+             "kcal": 10,
+             "protein_g": 0.5,
+             "fat_g": 0.0,
+             "carb_g": 1.9,
+             "code": "VPF-000064",
+             "portion": "1 đĩa"
+            },
+            {
+             "name": "Canh rau ngót nấu thịt",
+             "kcal": 114,
+             "protein_g": 6.0,
+             "fat_g": 9.3,
+             "carb_g": 1.7,
+             "code": "VPF-000033",
+             "portion": "1 bát"
+            }
+           ]
+          }
+         ],
+         "total": {
+          "kcal": 1300,
+          "protein_g": 61.0,
+          "fat_g": 38.6,
+          "carb_g": 177.0,
+          "carb_pct": 54,
+          "protein_pct": 19,
+          "fat_pct": 27,
+          "sodium_mg": 1396
+         },
+         "fit": {
+          "kcal_gap_pct": 0.0,
+          "protein_ok": true
+         }
+        },
+        {
+         "meals": [
+          {
+           "slot": "sang",
+           "label": "Bữa sáng",
+           "kcal": 350,
+           "items": [
+            {
+             "name": "Bún cá",
+             "kcal": 331,
+             "protein_g": 12.8,
+             "fat_g": 8.1,
+             "carb_g": 51.8,
+             "code": "HAP-221029",
+             "portion": "1 bát"
+            },
+            {
+             "name": "Cà chua",
+             "kcal": 19,
+             "protein_g": 0.6,
+             "fat_g": 0.2,
+             "carb_g": 3.9,
+             "code": "VPF-000198",
+             "portion": "1 quả"
+            }
+           ]
+          },
+          {
+           "slot": "trua",
+           "label": "Bữa trưa",
+           "kcal": 522,
+           "items": [
+            {
+             "name": "Phở lõi bò",
+             "kcal": 462,
+             "protein_g": 19.9,
+             "fat_g": 11.4,
+             "carb_g": 69.9,
+             "code": "SFF-113049",
+             "portion": "1 bát"
+            },
+            {
+             "name": "Dưa chuột",
+             "kcal": 21,
+             "protein_g": 1.0,
+             "fat_g": 0.1,
+             "carb_g": 3.7,
+             "code": "VPF-000202",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Quýt",
+             "kcal": 39,
+             "protein_g": 0.8,
+             "fat_g": 0.0,
+             "carb_g": 8.8,
+             "code": "VPF-000420",
+             "portion": "1 phần"
+            }
+           ]
+          },
+          {
+           "slot": "toi",
+           "label": "Bữa tối",
+           "kcal": 428,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 189,
+             "protein_g": 4.2,
+             "fat_g": 0.6,
+             "carb_g": 41.9,
+             "code": "VPF-000001",
+             "portion": "1 lưng bát"
+            },
+            {
+             "name": "Thịt bò xào su su",
+             "kcal": 203,
+             "protein_g": 21.9,
+             "fat_g": 10.9,
+             "carb_g": 4.2,
+             "code": "VPF-000190",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Bí xanh luộc",
+             "kcal": 10,
+             "protein_g": 0.5,
+             "fat_g": 0.0,
+             "carb_g": 1.9,
+             "code": "VPF-000064",
+             "portion": "1 đĩa"
+            },
+            {
+             "name": "Ổi",
+             "kcal": 26,
+             "protein_g": 0.5,
+             "fat_g": 0.0,
+             "carb_g": 6.2,
+             "code": "VPF-000417",
+             "portion": "1 phần"
+            }
+           ]
+          }
+         ],
+         "total": {
+          "kcal": 1300,
+          "protein_g": 62.2,
+          "fat_g": 31.3,
+          "carb_g": 192.3,
+          "carb_pct": 59,
+          "protein_pct": 19,
+          "fat_pct": 22,
+          "sodium_mg": 1991
+         },
+         "fit": {
+          "kcal_gap_pct": 0.0,
+          "protein_ok": true
+         }
+        },
+        {
+         "meals": [
+          {
+           "slot": "sang",
+           "label": "Bữa sáng",
+           "kcal": 355,
+           "items": [
+            {
+             "name": "Bún riêu cua",
+             "kcal": 334,
+             "protein_g": 9.7,
+             "fat_g": 8.1,
+             "carb_g": 55.8,
+             "code": "HAN-121048",
+             "portion": "1 bát"
+            },
+            {
+             "name": "Dưa chuột",
+             "kcal": 21,
+             "protein_g": 1.0,
+             "fat_g": 0.1,
+             "carb_g": 3.7,
+             "code": "VPF-000202",
+             "portion": "1 phần"
+            }
+           ]
+          },
+          {
+           "slot": "trua",
+           "label": "Bữa trưa",
+           "kcal": 520,
+           "items": [
+            {
+             "name": "Bún tôm",
+             "kcal": 423,
+             "protein_g": 16.8,
+             "fat_g": 13.0,
+             "carb_g": 59.6,
+             "code": "HAP-213080",
+             "portion": "1 bát"
+            },
+            {
+             "name": "Giá đỗ luộc",
+             "kcal": 65,
+             "protein_g": 8.3,
+             "fat_g": 0.0,
+             "carb_g": 8.0,
+             "code": "VPF-000077",
+             "portion": "1 đĩa"
+            },
+            {
+             "name": "Thanh long",
+             "kcal": 32,
+             "protein_g": 1.0,
+             "fat_g": 0.1,
+             "carb_g": 7.0,
+             "code": "VPF-000424",
+             "portion": "1 phần"
+            }
+           ]
+          },
+          {
+           "slot": "toi",
+           "label": "Bữa tối",
+           "kcal": 425,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 189,
+             "protein_g": 4.2,
+             "fat_g": 0.6,
+             "carb_g": 41.9,
+             "code": "VPF-000001",
+             "portion": "1 lưng bát"
+            },
+            {
+             "name": "Tôm nướng",
+             "kcal": 86,
+             "protein_g": 16.8,
+             "fat_g": 0.9,
+             "carb_g": 2.8,
+             "code": "VPF-000110",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Rau khoai lang xào tỏi",
+             "kcal": 114,
+             "protein_g": 4.0,
+             "fat_g": 8.0,
+             "carb_g": 6.5,
+             "code": "VPF-000178",
+             "portion": "1 đĩa"
+            },
+            {
+             "name": "Cam",
+             "kcal": 36,
+             "protein_g": 0.9,
+             "fat_g": 0.0,
+             "carb_g": 8.2,
+             "code": "VPF-000398",
+             "portion": "1 phần"
+            }
+           ]
+          }
+         ],
+         "total": {
+          "kcal": 1300,
+          "protein_g": 62.7,
+          "fat_g": 30.8,
+          "carb_g": 193.5,
+          "carb_pct": 60,
+          "protein_pct": 19,
+          "fat_pct": 21,
+          "sodium_mg": 1776
+         },
+         "fit": {
+          "kcal_gap_pct": 0.0,
+          "protein_ok": true
+         }
+        }
+       ]
+      },
+      {
+       "id": "it_thit",
+       "label": "Ít thịt",
+       "note": "Hợp với người muốn bớt thịt, đạm lấy từ cá, tôm, trứng và đậu phụ.",
+       "options": [
+        {
+         "meals": [
+          {
+           "slot": "sang",
+           "label": "Bữa sáng",
+           "kcal": 353,
+           "items": [
+            {
+             "name": "Khoai lang luộc",
+             "kcal": 155,
+             "protein_g": 1.0,
+             "fat_g": 0.3,
+             "carb_g": 37.2,
+             "code": "VPF-000449",
+             "portion": "1 củ"
+            },
+            {
+             "name": "Trứng gà luộc",
+             "kcal": 67,
+             "protein_g": 5.9,
+             "fat_g": 4.7,
+             "carb_g": 0.4,
+             "code": "VPF-000375",
+             "portion": "1 quả"
+            },
+            {
+             "name": "Sữa tươi không đường",
+             "kcal": 110,
+             "protein_g": 5.4,
+             "fat_g": 5.9,
+             "carb_g": 8.8,
+             "code": "VPF-000394",
+             "portion": "1 hộp"
+            },
+            {
+             "name": "Dưa chuột",
+             "kcal": 21,
+             "protein_g": 1.0,
+             "fat_g": 0.1,
+             "carb_g": 3.7,
+             "code": "VPF-000202",
+             "portion": "1 phần"
+            }
+           ]
+          },
+          {
+           "slot": "trua",
+           "label": "Bữa trưa",
+           "kcal": 514,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 258,
+             "protein_g": 5.7,
+             "fat_g": 0.8,
+             "carb_g": 57.2,
+             "code": "VPF-000006",
+             "portion": "1 miệng bát"
+            },
+            {
+             "name": "Đậu phụ luộc",
+             "kcal": 190,
+             "protein_g": 21.8,
+             "fat_g": 10.8,
+             "carb_g": 1.4,
+             "code": "VPF-000072",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Rau ngót luộc",
+             "kcal": 28,
+             "protein_g": 4.2,
+             "fat_g": 0.0,
+             "carb_g": 2.7,
+             "code": "VPF-000088",
+             "portion": "1 đĩa"
+            },
+            {
+             "name": "Táo tây",
+             "kcal": 38,
+             "protein_g": 0.4,
+             "fat_g": 0.0,
+             "carb_g": 9.0,
+             "code": "VPF-000423",
+             "portion": "1 phần"
+            }
+           ]
+          },
+          {
+           "slot": "toi",
+           "label": "Bữa tối",
+           "kcal": 433,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 189,
+             "protein_g": 4.2,
+             "fat_g": 0.6,
+             "carb_g": 41.9,
+             "code": "VPF-000001",
+             "portion": "1 lưng bát"
+            },
+            {
+             "name": "Mướp đắng xào trứng",
+             "kcal": 140,
+             "protein_g": 7.5,
+             "fat_g": 10.0,
+             "carb_g": 5.4,
+             "code": "VPF-000169",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Rau muống luộc",
+             "kcal": 78,
+             "protein_g": 10.0,
+             "fat_g": 1.2,
+             "carb_g": 6.6,
+             "code": "VPF-000086",
+             "portion": "1 đĩa"
+            },
+            {
+             "name": "Ổi",
+             "kcal": 26,
+             "protein_g": 0.5,
+             "fat_g": 0.0,
+             "carb_g": 6.2,
+             "code": "VPF-000417",
+             "portion": "1 phần"
+            }
+           ]
+          }
+         ],
+         "total": {
+          "kcal": 1300,
+          "protein_g": 67.6,
+          "fat_g": 34.4,
+          "carb_g": 180.5,
+          "carb_pct": 56,
+          "protein_pct": 21,
+          "fat_pct": 24,
+          "sodium_mg": 1054
+         },
+         "fit": {
+          "kcal_gap_pct": 0.0,
+          "protein_ok": true
+         }
+        },
+        {
+         "meals": [
+          {
+           "slot": "sang",
+           "label": "Bữa sáng",
+           "kcal": 355,
+           "items": [
+            {
+             "name": "Ngô nếp luộc",
+             "kcal": 216,
+             "protein_g": 4.5,
+             "fat_g": 2.5,
+             "carb_g": 43.6,
+             "code": "VPF-000454",
+             "portion": "1 bắp"
+            },
+            {
+             "name": "Trứng gà ta luộc",
+             "kcal": 57,
+             "protein_g": 5.1,
+             "fat_g": 4.0,
+             "carb_g": 0.2,
+             "code": "VPF-000377",
+             "portion": "1 quả"
+            },
+            {
+             "name": "Sữa chua không đường",
+             "kcal": 61,
+             "protein_g": 3.3,
+             "fat_g": 3.7,
+             "carb_g": 3.6,
+             "code": "VPF-000387",
+             "portion": "1 hộp"
+            },
+            {
+             "name": "Dưa chuột",
+             "kcal": 21,
+             "protein_g": 1.0,
+             "fat_g": 0.1,
+             "carb_g": 3.7,
+             "code": "VPF-000202",
+             "portion": "1 phần"
+            }
+           ]
+          },
+          {
+           "slot": "trua",
+           "label": "Bữa trưa",
+           "kcal": 519,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 258,
+             "protein_g": 5.7,
+             "fat_g": 0.8,
+             "carb_g": 57.2,
+             "code": "VPF-000006",
+             "portion": "1 miệng bát"
+            },
+            {
+             "name": "Mực xào dứa",
+             "kcal": 203,
+             "protein_g": 14.5,
+             "fat_g": 11.1,
+             "carb_g": 11.1,
+             "code": "VPF-000167",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Bắp cải luộc",
+             "kcal": 58,
+             "protein_g": 3.6,
+             "fat_g": 0.0,
+             "carb_g": 10.8,
+             "code": "VPF-000084",
+             "portion": "1 đĩa"
+            }
+           ]
+          },
+          {
+           "slot": "toi",
+           "label": "Bữa tối",
+           "kcal": 426,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 258,
+             "protein_g": 5.7,
+             "fat_g": 0.8,
+             "carb_g": 57.2,
+             "code": "VPF-000006",
+             "portion": "1 miệng bát"
+            },
+            {
+             "name": "Cá quả kho",
+             "kcal": 54,
+             "protein_g": 10.2,
+             "fat_g": 1.5,
+             "carb_g": 0.0,
+             "code": "VPF-000044",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Rau khoai lang xào tỏi",
+             "kcal": 114,
+             "protein_g": 4.0,
+             "fat_g": 8.0,
+             "carb_g": 6.5,
+             "code": "VPF-000178",
+             "portion": "1 đĩa"
+            }
+           ]
+          }
+         ],
+         "total": {
+          "kcal": 1300,
+          "protein_g": 57.6,
+          "fat_g": 32.5,
+          "carb_g": 193.9,
+          "carb_pct": 60,
+          "protein_pct": 18,
+          "fat_pct": 22,
+          "sodium_mg": 1320
+         },
+         "fit": {
+          "kcal_gap_pct": 0.0,
+          "protein_ok": true
+         }
+        },
+        {
+         "meals": [
+          {
+           "slot": "sang",
+           "label": "Bữa sáng",
+           "kcal": 365,
+           "items": [
+            {
+             "name": "Ngô nếp luộc",
+             "kcal": 216,
+             "protein_g": 4.5,
+             "fat_g": 2.5,
+             "carb_g": 43.6,
+             "code": "VPF-000454",
+             "portion": "1 bắp"
+            },
+            {
+             "name": "Trứng gà luộc",
+             "kcal": 67,
+             "protein_g": 5.9,
+             "fat_g": 4.7,
+             "carb_g": 0.4,
+             "code": "VPF-000375",
+             "portion": "1 quả"
+            },
+            {
+             "name": "Sữa chua không đường",
+             "kcal": 61,
+             "protein_g": 3.3,
+             "fat_g": 3.7,
+             "carb_g": 3.6,
+             "code": "VPF-000387",
+             "portion": "1 hộp"
+            },
+            {
+             "name": "Dưa chuột",
+             "kcal": 21,
+             "protein_g": 1.0,
+             "fat_g": 0.1,
+             "carb_g": 3.7,
+             "code": "VPF-000202",
+             "portion": "1 phần"
+            }
+           ]
+          },
+          {
+           "slot": "trua",
+           "label": "Bữa trưa",
+           "kcal": 520,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 258,
+             "protein_g": 5.7,
+             "fat_g": 0.8,
+             "carb_g": 57.2,
+             "code": "VPF-000006",
+             "portion": "1 miệng bát"
+            },
+            {
+             "name": "Trứng gà ngải cứu",
+             "kcal": 96,
+             "protein_g": 6.3,
+             "fat_g": 7.5,
+             "carb_g": 0.7,
+             "code": "VPF-000376",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Rau mùng tơi luộc",
+             "kcal": 11,
+             "protein_g": 1.6,
+             "fat_g": 0.0,
+             "carb_g": 1.1,
+             "code": "VPF-000087",
+             "portion": "1 đĩa"
+            },
+            {
+             "name": "Canh cá rô đồng nấu rau cải",
+             "kcal": 117,
+             "protein_g": 9.9,
+             "fat_g": 7.4,
+             "carb_g": 2.7,
+             "code": "VPF-000023",
+             "portion": "1 bát"
+            },
+            {
+             "name": "Táo tây",
+             "kcal": 38,
+             "protein_g": 0.4,
+             "fat_g": 0.0,
+             "carb_g": 9.0,
+             "code": "VPF-000423",
+             "portion": "1 phần"
+            }
+           ]
+          },
+          {
+           "slot": "toi",
+           "label": "Bữa tối",
+           "kcal": 415,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 189,
+             "protein_g": 4.2,
+             "fat_g": 0.6,
+             "carb_g": 41.9,
+             "code": "VPF-000001",
+             "portion": "1 lưng bát"
+            },
+            {
+             "name": "Tôm nướng",
+             "kcal": 86,
+             "protein_g": 16.8,
+             "fat_g": 0.9,
+             "carb_g": 2.8,
+             "code": "VPF-000110",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Rau khoai lang xào tỏi",
+             "kcal": 114,
+             "protein_g": 4.0,
+             "fat_g": 8.0,
+             "carb_g": 6.5,
+             "code": "VPF-000178",
+             "portion": "1 đĩa"
+            },
+            {
+             "name": "Ổi",
+             "kcal": 26,
+             "protein_g": 0.5,
+             "fat_g": 0.0,
+             "carb_g": 6.2,
+             "code": "VPF-000417",
+             "portion": "1 phần"
+            }
+           ]
+          }
+         ],
+         "total": {
+          "kcal": 1300,
+          "protein_g": 64.1,
+          "fat_g": 36.2,
+          "carb_g": 179.4,
+          "carb_pct": 55,
+          "protein_pct": 20,
+          "fat_pct": 25,
+          "sodium_mg": 1457
+         },
+         "fit": {
+          "kcal_gap_pct": 0.0,
+          "protein_ok": true
+         }
+        }
+       ]
+      }
+     ],
+     "menu_why": null,
+     "menu_source": "Viện Dinh dưỡng Quốc gia, Giá trị dinh dưỡng thực phẩm",
+     "menu_url": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an"
+    },
+    "lifestyle": {
+     "fitt": {
+      "frequency": "ít nhất 5 ngày mỗi tuần",
+      "intensity": "vừa, vẫn nói chuyện được khi tập",
+      "time": "30 phút mỗi ngày, tổng 150 phút mỗi tuần",
+      "type": "đi bộ, bơi; thêm kháng lực 2 đến 3 buổi"
+     },
+     "items": [
+      {
+       "title": "Đi bộ",
+       "text": "150 phút mỗi tuần, chẳng hạn 30 phút mỗi ngày, không nghỉ hai ngày liền. Có thể chia thành 10 đến 15 phút sau mỗi bữa ăn.",
+       "source": "QĐ 5481/QĐ-BYT, trang 28"
+      },
+      {
+       "title": "Tập kháng lực",
+       "text": "2 đến 3 buổi mỗi tuần với dây thun hoặc tạ nhẹ.",
+       "source": "QĐ 5481/QĐ-BYT, trang 28"
+      },
+      {
+       "title": "Bớt ngồi",
+       "text": "Đứng dậy đi lại sau mỗi 20 đến 30 phút ngồi.",
+       "source": "QĐ 5481/QĐ-BYT, trang 28"
+      }
+     ],
+     "monitoring": {
+      "needed": false,
+      "why": "Chưa có kết luận chẩn đoán; làm HbA1c và đường huyết lúc đói trước.",
+      "schedule": [],
+      "times_per_week": 0,
+      "strips_per_month": 0,
+      "targets": [],
+      "source": "QĐ 5481/QĐ-BYT, trang 56"
+     },
+     "hypo": {
+      "at_risk": false,
+      "why": "Hồ sơ không có insulin hay sulfonylurea nên ít khi hạ đường huyết.",
+      "signs": [
+       "Đói, bồn chồn, hoa mắt, vã mồ hôi, tay chân lạnh.",
+       "Khoảng 54 mg/dL: tim đập nhanh, hồi hộp, lạnh run, buồn nôn.",
+       "Dưới 50 mg/dL: bứt rứt, lú lẫn, nhìn mờ, nhức đầu, nói khó; nặng hơn có thể co giật, hôn mê."
+      ],
+      "steps": [
+       "Có máy thì đo ngay. Dưới 70 mg/dL (3,9 mmol/L) là hạ đường huyết.",
+       "Còn tỉnh và tự uống được: uống 15 đến 20 g đường glucose pha nước, hoặc ăn uống thứ có đường thay thế.",
+       "Đo lại sau 15 phút; vẫn thấp thì uống thêm một lần như trên.",
+       "Đường huyết về bình thường thì ăn nhẹ ngay để không bị hạ lại.",
+       "Lú lẫn, co giật hoặc không tự uống được: phải cấp cứu, gọi 115."
+      ],
+      "source": "QĐ 5481/QĐ-BYT, trang 40, 72"
+     },
+     "foot_care": []
+    },
+    "pharmacy": {
+     "locked": true,
+     "products": [],
+     "devices": [
+      {
+       "id": "LC:00030292",
+       "drug_id": null,
+       "name": "Máy đo đường huyết Accu-Chek",
+       "ingredient": null,
+       "manufacturer": "SANMINA",
+       "price_vnd": 1300000,
+       "unit": "Hộp",
+       "rx": false,
+       "url": "https://nhathuoclongchau.com.vn/trang-thiet-bi-y-te/may-do-duong-huyet-accu-chek-guide-mgdl-30441.html",
+       "fetched_at": "2026-12-24T22:16:10",
+       "kind": "meter",
+       "strips_per_box": null
+      },
+      {
+       "id": "LC:00041192",
+       "drug_id": null,
+       "name": "Máy đo đường huyết Premier Alpha",
+       "ingredient": null,
+       "manufacturer": "I-SENS WONJU FACTORY",
+       "price_vnd": 999000,
+       "unit": "Hộp",
+       "rx": false,
+       "url": "https://nhathuoclongchau.com.vn/trang-thiet-bi-y-te/may-do-duong-huyet-nipro-premier-alpha.html",
+       "fetched_at": "2026-12-24T22:16:13",
+       "kind": "meter",
+       "strips_per_box": null
+      },
+      {
+       "id": "LC:00028635",
+       "drug_id": null,
+       "name": "Máy đo đường huyết tự động GM3300",
+       "ingredient": null,
+       "manufacturer": "MEDIUSA",
+       "price_vnd": 1139000,
+       "unit": "Hộp",
+       "rx": false,
+       "url": "https://nhathuoclongchau.com.vn/trang-thiet-bi-y-te/may-do-duong-huyet-tu-dong-mediusa-gm3300-28936.html",
+       "fetched_at": "2026-12-24T22:16:16",
+       "kind": "meter",
+       "strips_per_box": null
+      },
+      {
+       "id": "LC:00047341",
+       "drug_id": null,
+       "name": "Yuwell 582",
+       "ingredient": null,
+       "manufacturer": "JIANGSU YUYUE",
+       "price_vnd": 690000,
+       "unit": "Hộp",
+       "rx": false,
+       "url": "https://nhathuoclongchau.com.vn/trang-thiet-bi-y-te/may-do-duong-huyet-yuwell-582.html",
+       "fetched_at": "2026-12-24T22:16:19",
+       "kind": "meter",
+       "strips_per_box": null
+      },
+      {
+       "id": "LC:00030295",
+       "drug_id": null,
+       "name": "Que thử đường huyết Accu-Chek",
+       "ingredient": null,
+       "manufacturer": "ROCHE OPREATIONS LTD.,",
+       "price_vnd": 347000,
+       "unit": "Hộp",
+       "rx": false,
+       "url": "https://nhathuoclongchau.com.vn/trang-thiet-bi-y-te/que-thu-duong-huyet-accu-chek-guide-25-que-30454.html",
+       "fetched_at": "2026-12-24T22:16:22",
+       "kind": "strip",
+       "strips_per_box": 25
+      },
+      {
+       "id": "LC:00006218",
+       "drug_id": null,
+       "name": "Que thử đường huyết Accu-Chek Active",
+       "ingredient": null,
+       "manufacturer": "ACCU CHECK",
+       "price_vnd": 232000,
+       "unit": "Hộp",
+       "rx": false,
+       "url": "https://nhathuoclongchau.com.vn/trang-thiet-bi-y-te/accu-chek-active-25s-que-thu-duong-huyet-16922.html",
+       "fetched_at": "2026-12-24T22:16:25",
+       "kind": "strip",
+       "strips_per_box": 25
+      },
+      {
+       "id": "LC:00032851",
+       "drug_id": null,
+       "name": "Que thử đường huyết Onetouch",
+       "ingredient": null,
+       "manufacturer": "NHÃN KHÁC",
+       "price_vnd": 240000,
+       "unit": "Hộp",
+       "rx": false,
+       "url": "https://nhathuoclongchau.com.vn/trang-thiet-bi-y-te/onetouch-select-plus-25-que-que-thu-duong-huyet-32971.html",
+       "fetched_at": "2026-12-24T22:16:28",
+       "kind": "strip",
+       "strips_per_box": 25
+      },
+      {
+       "id": "LC:00041193",
+       "drug_id": null,
+       "name": "Que thử đường huyết Premier",
+       "ingredient": null,
+       "manufacturer": "I-SENS, INC",
+       "price_vnd": 205000,
+       "unit": "Hộp",
+       "rx": false,
+       "url": "https://nhathuoclongchau.com.vn/trang-thiet-bi-y-te/que-do-duong-huyet-nipro-premier-hop-25-que.html",
+       "fetched_at": "2026-12-24T22:16:31",
+       "kind": "strip",
+       "strips_per_box": 25
+      },
+      {
+       "id": "LC:00028539",
+       "drug_id": null,
+       "name": "Yuwell Y330",
+       "ingredient": null,
+       "manufacturer": "JIANGSU YUYUE",
+       "price_vnd": 220000,
+       "unit": "Hộp",
+       "rx": false,
+       "url": "https://nhathuoclongchau.com.vn/trang-thiet-bi-y-te/que-thu-duong-huyet-yuwell-y330-50-que-28840.html",
+       "fetched_at": "2026-12-24T22:16:35",
+       "kind": "strip",
+       "strips_per_box": 50
+      }
+     ],
+     "note": "Chưa đủ căn cứ để tra thuốc kê đơn, chỉ hiện thiết bị theo dõi.",
+     "cost": {
+      "items": [],
+      "strips": null,
+      "range_vnd": null,
+      "missing": [],
+      "note": "Giá thuốc là giá bán buôn dự kiến doanh nghiệp công bố tại Cục Quản lý Dược, không phải giá bán lẻ; que thử theo giá niêm yết của nhà thuốc. Số viên tính theo liều thấp thường dùng hoặc liều đang dùng, liều thật do bác sĩ quyết định."
+     }
+    },
+    "safety": {
+     "passed": true,
+     "alerts": [
+      {
+       "id": "DX-08",
+       "severity": "info",
+       "message": "BMI từ 23 ở người châu Á là một yếu tố nên cân nhắc sàng lọc đái tháo đường.",
+       "source": "ADA Standards of Care in Diabetes 2025, Section 2 (Diagnosis and Classification)",
+       "path": "bmi = 27.8"
+      },
+      {
+       "id": "DX-09",
+       "severity": "info",
+       "message": "Từ 35 tuổi nên sàng lọc đái tháo đường định kỳ.",
+       "source": "ADA Standards of Care in Diabetes 2025, Section 2 (Diagnosis and Classification)",
+       "path": "age = 47"
+      }
+     ],
+     "requires_human_review": true,
+     "reasons": [
+      "Có triệu chứng gợi ý tăng đường huyết nhưng chưa có xét nghiệm."
+     ]
+    },
+    "followup": {
+     "state": "Nguy cơ cao",
+     "action": "Khám lại trong 2 tuần",
+     "action_id": "A3",
+     "window": "2 tuần",
+     "q_action": "A2",
+     "overridden": true,
+     "override_reason": "có triệu chứng nhưng chưa xét nghiệm",
+     "education": [
+      "Làm HbA1c và đường huyết lúc đói trước lần khám tới.",
+      "Ghi lại đường huyết và triệu chứng để đưa cho bác sĩ."
+     ],
+     "q": {
+      "A0": -67.021,
+      "A1": -55.46,
+      "A2": -55.176,
+      "A3": -55.238
+     },
+     "simulation_only": true
+    },
+    "audit": {
+     "messages": [
+      {
+       "request_id": "req_1fdfb1f0",
+       "agent": "Supervisor",
+       "status": "ok",
+       "payload": {
+        "flow": "A",
+        "image": false
+       },
+       "evidence": [],
+       "version": "2.0",
+       "latency_ms": 0.001
+      },
+      {
+       "request_id": "req_1fdfb1f0",
+       "agent": "Intake",
+       "status": "ok",
+       "payload": {
+        "lab_mode": "none",
+        "symptoms": [
+         "khát nước nhiều",
+         "tiểu nhiều hoặc tiểu đêm",
+         "sụt cân ngoài ý muốn"
+        ],
+        "diagnosis": "unknown"
+       },
+       "evidence": [],
+       "version": "2.0",
+       "latency_ms": 0.106
+      },
+      {
+       "request_id": "req_1fdfb1f0",
+       "agent": "Risk",
+       "status": "ok",
+       "payload": {
+        "prob": 0.04884064942598343,
+        "mode": "screening",
+        "agreement": 1.0,
+        "conflict": null
+       },
+       "evidence": [
+        "Tuổi 47: -0,30",
+        "Chỉ số khối cơ thể (BMI) 27,8: -0,21",
+        "Giới tính: nữ: -0,09"
+       ],
+       "version": "2.0",
+       "latency_ms": 122.935
+      },
+      {
+       "request_id": "req_1fdfb1f0",
+       "agent": "Retina",
+       "status": "skipped",
+       "payload": {
+        "why": "không có ảnh"
+       },
+       "evidence": [],
+       "version": "2.0",
+       "latency_ms": 0.0
+      },
+      {
+       "request_id": "req_1fdfb1f0",
+       "agent": "Treatment",
+       "status": "ok",
+       "payload": {
+        "status": "locked",
+        "tier": "Chưa đủ xét nghiệm",
+        "drugs": []
+       },
+       "evidence": [],
+       "version": "2.0",
+       "latency_ms": 0.988
+      },
+      {
+       "request_id": "req_1fdfb1f0",
+       "agent": "RuleGuard",
+       "status": "ok",
+       "payload": {
+        "violations": [],
+        "rules": [
+         "DX-08",
+         "DX-09"
+        ]
+       },
+       "evidence": [],
+       "version": "2.0",
+       "latency_ms": 0.795
+      },
+      {
+       "request_id": "req_1fdfb1f0",
+       "agent": "Nutrition",
+       "status": "ok",
+       "payload": {
+        "kcal": 1300,
+        "swaps": 4,
+        "menus": 9
+       },
+       "evidence": [
+        "Xôi nếp -> Xôi nếp ngỗng lứt",
+        "Khoai tây nghiền -> Khoai sọ luộc",
+        "Cơm tấm (gạo tấm) -> Cơm gạo lứt",
+        "Mì sợi tươi -> Mì sợi khô, luộc"
+       ],
+       "version": "2.0",
+       "latency_ms": 1.088
+      },
+      {
+       "request_id": "req_1fdfb1f0",
+       "agent": "Lifestyle",
+       "status": "ok",
+       "payload": {
+        "items": 3,
+        "self_test_per_week": 0,
+        "hypo_risk": false
+       },
+       "evidence": [
+        "QĐ 5481/QĐ-BYT, trang 28"
+       ],
+       "version": "2.0",
+       "latency_ms": 0.063
+      },
+      {
+       "request_id": "req_1fdfb1f0",
+       "agent": "Pharmacy",
+       "status": "ok",
+       "payload": {
+        "locked": true,
+        "products": 0,
+        "monthly_vnd": null
+       },
+       "evidence": [],
+       "version": "2.0",
+       "latency_ms": 0.038
+      },
+      {
+       "request_id": "req_1fdfb1f0",
+       "agent": "FollowUp",
+       "status": "ok",
+       "payload": {
+        "action": "Khám lại trong 2 tuần",
+        "overridden": true
+       },
+       "evidence": [
+        "có triệu chứng nhưng chưa xét nghiệm"
+       ],
+       "version": "2.0",
+       "latency_ms": 0.033
+      },
+      {
+       "request_id": "req_1fdfb1f0",
+       "agent": "Monitor",
+       "status": "skipped",
+       "payload": {
+        "persist": false
+       },
+       "evidence": [],
+       "version": "2.0",
+       "latency_ms": 0.0
+      }
+     ],
+     "latency_ms": 126.109,
+     "per_agent": {
+      "Supervisor": 0.001,
+      "Intake": 0.106,
+      "Risk": 122.935,
+      "Retina": 0.0,
+      "Treatment": 0.988,
+      "RuleGuard": 0.795,
+      "Nutrition": 1.088,
+      "Lifestyle": 0.063,
+      "Pharmacy": 0.038,
+      "FollowUp": 0.033,
+      "Monitor": 0.0
+     }
+    }
+   }
+  },
+  {
+   "id": "ca2",
+   "title": "Ca 2: đang điều trị, suy giảm chức năng thận",
+   "subtitle": "Nam 62 tuổi, eGFR 38, metformin 2000 mg/ngày, uống rượu",
+   "result": {
+    "request_id": "req_203289db",
+    "case_id": "case_dd42dc6c99",
+    "session_id": null,
+    "status": "ok",
+    "lab_mode": "full",
+    "validation": {
+     "ok": true,
+     "errors": [],
+     "notes": [
+      "eGFR dưới 60 nên xếp vào nhóm có bệnh thận mạn, cần bác sĩ xác nhận."
+     ]
+    },
+    "profile": {
+     "case_name": "Ca 2: đang điều trị, suy giảm chức năng thận",
+     "age": 62,
+     "sex": "male",
+     "height_cm": 165,
+     "weight_kg": 71,
+     "hba1c": 8.4,
+     "glucose": 168,
+     "glucose_kind": "fasting",
+     "egfr": 38,
+     "meds": [
+      "metformin"
+     ],
+     "metformin_mg_day": 2000,
+     "alcohol": "regular",
+     "hypertension": 1,
+     "comorbidities": [
+      "ckd"
+     ],
+     "foods": [],
+     "symptoms_text": "",
+     "bmi": 26.1
+    },
+    "symptoms": [],
+    "risk": {
+     "mode": "full",
+     "variant": "full",
+     "prob": 0.995,
+     "label": 1,
+     "threshold": 0.36,
+     "model": "xgboost",
+     "calibrated": true,
+     "shap": [
+      {
+       "feature": "hba1c",
+       "label_vi": "HbA1c",
+       "value": 8.4,
+       "contribution": 6.933454990386963
+      },
+      {
+       "feature": "hypertension",
+       "label_vi": "Tăng huyết áp",
+       "value": 1,
+       "contribution": 0.4904516339302063
+      },
+      {
+       "feature": "age",
+       "label_vi": "Tuổi",
+       "value": 62,
+       "contribution": 0.3411438465118408
+      },
+      {
+       "feature": "smoking",
+       "label_vi": "Hút thuốc",
+       "value": "unknown",
+       "contribution": -0.32065245462581515
+      },
+      {
+       "feature": "bmi",
+       "label_vi": "Chỉ số khối cơ thể (BMI)",
+       "value": 26.1,
+       "contribution": -0.2988990843296051
+      },
+      {
+       "feature": "glucose",
+       "label_vi": "Đường huyết",
+       "value": 168,
+       "contribution": 0.25689491629600525
+      },
+      {
+       "feature": "sex",
+       "label_vi": "Giới tính",
+       "value": "male",
+       "contribution": 0.1432147305458784
+      },
+      {
+       "feature": "heart_disease",
+       "label_vi": "Bệnh tim",
+       "value": null,
+       "contribution": -0.03661685809493065
+      }
+     ],
+     "raw_prob": 0.9940760135650635,
+     "base_value": -2.386195421218872,
+     "models": [
+      {
+       "name": "XGBoost",
+       "label": 1,
+       "prob": 0.995
+      },
+      {
+       "name": "LightGBM",
+       "label": 1,
+       "prob": 0.995
+      },
+      {
+       "name": "MLP",
+       "label": 1,
+       "prob": 0.995
+      },
+      {
+       "name": "FT-Transformer",
+       "label": 1,
+       "prob": 0.995
+      },
+      {
+       "name": "1D-CNN",
+       "label": 1,
+       "prob": 0.995
+      }
+     ],
+     "ensemble_prob": 0.995,
+     "agreement": 1.0,
+     "imputed": [
+      "heart_disease"
+     ],
+     "score": null
+    },
+    "retina": null,
+    "diagnosis": {
+     "code": "diabetes",
+     "label": "Đạt ngưỡng chẩn đoán đái tháo đường",
+     "basis": [
+      {
+       "test": "HbA1c",
+       "value": 8.4,
+       "unit": "%",
+       "threshold": 6.5,
+       "meaning": "đạt ngưỡng đái tháo đường",
+       "source": "QĐ 5481/QĐ-BYT, trang 9 (mục 1.1)"
+      },
+      {
+       "test": "Đường huyết đói",
+       "value": 168,
+       "unit": "mg/dL",
+       "threshold": 126,
+       "meaning": "đạt ngưỡng đái tháo đường",
+       "source": "QĐ 5481/QĐ-BYT, trang 9 (mục 1.1)"
+      }
+     ],
+     "confirm_note": "Hai xét nghiệm cùng vượt ngưỡng trong một lần lấy máu là đủ tiêu chí theo QĐ 5481; bác sĩ là người kết luận."
+    },
+    "plan": {
+     "status": "draft",
+     "tier": "Bậc 2: thêm thuốc vì bệnh thận mạn chiếm ưu thế",
+     "target": {
+      "group": "Người trưởng thành, không mang thai",
+      "hba1c": "< 7,0 %",
+      "hba1c_max": 7.0,
+      "fpg": "80 đến 130 mg/dL",
+      "fpg_max": 130,
+      "source": "QĐ 5481/QĐ-BYT, trang 19"
+     },
+     "items": [
+      {
+       "drug_id": "metformin",
+       "name": "Metformin",
+       "drug_class": "Biguanid",
+       "role": "đang dùng",
+       "dose_note": "Trần 1.000 mg/ngày ở mức eGFR này.",
+       "reason": "Đang dùng, giữ nếu còn dung nạp và không có chống chỉ định. Metformin cần giảm liều khi eGFR từ 30 đến dưới 45, tối đa 1.000 mg/ngày.",
+       "source": "Đồng thuận ADA/KDIGO 2022 về đái tháo đường và bệnh thận mạn",
+       "cap_mg_day": 1000
+      },
+      {
+       "drug_id": "sglt2",
+       "name": "Ức chế SGLT2",
+       "drug_class": "Ức chế kênh đồng vận chuyển natri-glucose 2",
+       "role": "bảo vệ tim thận",
+       "dose_note": "Dapagliflozin 10 mg/ngày; empagliflozin khởi đầu 10 mg/ngày, tối đa 25 mg/ngày",
+       "reason": "Có bệnh thận mạn chiếm ưu thế: ưu tiên nhóm này, không phụ thuộc mức HbA1c.",
+       "source": "QĐ 5481/QĐ-BYT, trang 23 (mục 4.2)"
+      }
+     ],
+     "avoided": [],
+     "missing_tests": [
+      {
+       "test": "Tỉ số albumin/creatinin niệu",
+       "why": "tầm soát biến chứng thận ngay khi chẩn đoán (QĐ 5481, trang 49)"
+      }
+     ],
+     "revisions": [
+      {
+       "round": 1,
+       "violations": [
+        {
+         "id": "SAF-MET-02",
+         "message": "Metformin cần giảm liều khi eGFR từ 30 đến dưới 45, tối đa 1.000 mg/ngày.",
+         "path": "(Metformin)-[:CAUTION_IN]->(eGFR 30 đến < 45)",
+         "source": "Đồng thuận ADA/KDIGO 2022 về đái tháo đường và bệnh thận mạn"
+        }
+       ],
+       "changes": [
+        "Metformin: hạ trần liều còn 1.000 mg/ngày"
+       ]
+      }
+     ],
+     "pathway": "ckd",
+     "note": "Tham khảo để trao đổi với bác sĩ, không phải đơn thuốc.",
+     "source": "QĐ 5481/QĐ-BYT, trang 9 (mục 1.1); QĐ 5481/QĐ-BYT, trang 21 (Hình 2)"
+    },
+    "nutrition": {
+     "kcal": 1500,
+     "kcal_basis": "Cân nặng lý tưởng 59,9 kg × 25 kcal/kg (QĐ 5481/QĐ-BYT, trang 29)",
+     "macros": {
+      "carb_pct": 57,
+      "protein_pct": 13,
+      "fat_pct": 30
+     },
+     "renal_adjusted": true,
+     "notes": [
+      {
+       "text": "Ưu tiên rau, đậu, ngũ cốc nguyên hạt; bớt bánh kẹo, mứt sấy, nước ngọt.",
+       "source": "QĐ 5481/QĐ-BYT, trang 29"
+      },
+      {
+       "text": "Ăn đủ bữa, không thay đổi khẩu phần quá nhanh.",
+       "source": "QĐ 5481/QĐ-BYT, trang 28"
+      },
+      {
+       "text": "Đang thừa cân theo ngưỡng BMI 23: hướng dẫn đặt mục tiêu giảm 5 đến 10 % cân nặng trong 3 đến 6 tháng, bớt 250 đến 500 kcal mỗi ngày theo từng giai đoạn.",
+       "source": "QĐ 5481/QĐ-BYT, trang 28"
+      },
+      {
+       "text": "Có biến chứng thận: đạm khoảng 0,8 g cho mỗi kg cân nặng, bác sĩ chỉnh theo giai đoạn.",
+       "source": "QĐ 5481/QĐ-BYT, trang 30"
+      },
+      {
+       "text": "Có tăng huyết áp: ăn nhạt, dưới 5 g muối mỗi ngày, hạn chế đồ muối và thực phẩm chế biến sẵn.",
+       "source": "QĐ 5481/QĐ-BYT, trang 31"
+      },
+      {
+       "text": "Rượu bia có thể gây hạ đường huyết; nếu uống thì không quá 1 đến 2 đơn vị mỗi ngày, mỗi đơn vị bằng 300 mL bia.",
+       "source": "QĐ 5481/QĐ-BYT, trang 31"
+      }
+     ],
+     "swaps": [
+      {
+       "food": "Xôi nếp",
+       "gi": 94,
+       "gl": 31,
+       "swap": "Xôi nếp ngỗng lứt",
+       "swap_gi": 63,
+       "swap_gl": null,
+       "note": "GI cao, đổi sang món GI thấp hơn.",
+       "source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+       "url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf"
+      },
+      {
+       "food": "Khoai tây nghiền",
+       "gi": 87,
+       "gl": 17,
+       "swap": "Khoai sọ luộc",
+       "swap_gi": 55,
+       "swap_gl": 4,
+       "note": "GI cao, đổi sang món GI thấp hơn.",
+       "source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+       "url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf"
+      },
+      {
+       "food": "Cơm tấm (gạo tấm)",
+       "gi": 86,
+       "gl": 37,
+       "swap": "Cơm gạo lứt",
+       "swap_gi": 58,
+       "swap_gl": 24,
+       "note": "GI cao, đổi sang món GI thấp hơn.",
+       "source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+       "url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf"
+      },
+      {
+       "food": "Mì sợi tươi",
+       "gi": 82,
+       "gl": 34,
+       "swap": "Mì sợi khô, luộc",
+       "swap_gi": 46,
+       "swap_gl": 19,
+       "note": "GI cao, đổi sang món GI thấp hơn.",
+       "source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+       "url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf"
+      }
+     ],
+     "menus": [
+      {
+       "id": "com_nha",
+       "label": "Cơm nhà",
+       "note": "Hợp với người tự nấu, trưa và tối ăn cơm với món mặn, rau và canh.",
+       "options": [
+        {
+         "meals": [
+          {
+           "slot": "sang",
+           "label": "Bữa sáng",
+           "kcal": 412,
+           "items": [
+            {
+             "name": "Ngô nếp luộc",
+             "kcal": 216,
+             "protein_g": 4.5,
+             "fat_g": 2.5,
+             "carb_g": 43.6,
+             "code": "VPF-000454",
+             "portion": "1 bắp"
+            },
+            {
+             "name": "Trứng gà luộc",
+             "kcal": 67,
+             "protein_g": 5.9,
+             "fat_g": 4.7,
+             "carb_g": 0.4,
+             "code": "VPF-000375",
+             "portion": "1 quả"
+            },
+            {
+             "name": "Sữa tươi không đường",
+             "kcal": 110,
+             "protein_g": 5.4,
+             "fat_g": 5.9,
+             "carb_g": 8.8,
+             "code": "VPF-000394",
+             "portion": "1 hộp"
+            },
+            {
+             "name": "Cà chua",
+             "kcal": 19,
+             "protein_g": 0.6,
+             "fat_g": 0.2,
+             "carb_g": 3.9,
+             "code": "VPF-000198",
+             "portion": "1 quả"
+            }
+           ]
+          },
+          {
+           "slot": "trua",
+           "label": "Bữa trưa",
+           "kcal": 590,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 258,
+             "protein_g": 5.7,
+             "fat_g": 0.8,
+             "carb_g": 57.2,
+             "code": "VPF-000006",
+             "portion": "1 miệng bát"
+            },
+            {
+             "name": "Cá bống kho",
+             "kcal": 110,
+             "protein_g": 5.6,
+             "fat_g": 5.3,
+             "carb_g": 10.0,
+             "code": "VPF-000039",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Bắp cải xào",
+             "kcal": 72,
+             "protein_g": 1.5,
+             "fat_g": 5.0,
+             "carb_g": 5.4,
+             "code": "VPF-000173",
+             "portion": "1 đĩa"
+            },
+            {
+             "name": "Canh rau ngót nấu thịt",
+             "kcal": 114,
+             "protein_g": 6.0,
+             "fat_g": 9.3,
+             "carb_g": 1.7,
+             "code": "VPF-000033",
+             "portion": "1 bát"
+            },
+            {
+             "name": "Cam",
+             "kcal": 36,
+             "protein_g": 0.9,
+             "fat_g": 0.0,
+             "carb_g": 8.2,
+             "code": "VPF-000398",
+             "portion": "1 phần"
+            }
+           ]
+          },
+          {
+           "slot": "toi",
+           "label": "Bữa tối",
+           "kcal": 502,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 258,
+             "protein_g": 5.7,
+             "fat_g": 0.8,
+             "carb_g": 57.2,
+             "code": "VPF-000006",
+             "portion": "1 miệng bát"
+            },
+            {
+             "name": "Thịt lợn nạc vai luộc",
+             "kcal": 92,
+             "protein_g": 7.1,
+             "fat_g": 7.0,
+             "carb_g": 0.2,
+             "code": "VPF-000096",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Rau khoai lang xào tỏi",
+             "kcal": 114,
+             "protein_g": 4.0,
+             "fat_g": 8.0,
+             "carb_g": 6.5,
+             "code": "VPF-000178",
+             "portion": "1 đĩa"
+            },
+            {
+             "name": "Táo tây",
+             "kcal": 38,
+             "protein_g": 0.4,
+             "fat_g": 0.0,
+             "carb_g": 9.0,
+             "code": "VPF-000423",
+             "portion": "1 phần"
+            }
+           ]
+          }
+         ],
+         "total": {
+          "kcal": 1504,
+          "protein_g": 53.3,
+          "fat_g": 49.5,
+          "carb_g": 212.1,
+          "carb_pct": 56,
+          "protein_pct": 14,
+          "fat_pct": 30,
+          "sodium_mg": 1875
+         },
+         "fit": {
+          "kcal_gap_pct": 0.3,
+          "protein_ok": true
+         }
+        },
+        {
+         "meals": [
+          {
+           "slot": "sang",
+           "label": "Bữa sáng",
+           "kcal": 380,
+           "items": [
+            {
+             "name": "Khoai lang luộc",
+             "kcal": 155,
+             "protein_g": 1.0,
+             "fat_g": 0.3,
+             "carb_g": 37.2,
+             "code": "VPF-000449",
+             "portion": "1 củ"
+            },
+            {
+             "name": "Trứng gà ngải cứu",
+             "kcal": 96,
+             "protein_g": 6.3,
+             "fat_g": 7.5,
+             "carb_g": 0.7,
+             "code": "VPF-000376",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Sữa tươi không đường",
+             "kcal": 110,
+             "protein_g": 5.4,
+             "fat_g": 5.9,
+             "carb_g": 8.8,
+             "code": "VPF-000394",
+             "portion": "1 hộp"
+            },
+            {
+             "name": "Cà chua",
+             "kcal": 19,
+             "protein_g": 0.6,
+             "fat_g": 0.2,
+             "carb_g": 3.9,
+             "code": "VPF-000198",
+             "portion": "1 quả"
+            }
+           ]
+          },
+          {
+           "slot": "trua",
+           "label": "Bữa trưa",
+           "kcal": 614,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 378,
+             "protein_g": 8.4,
+             "fat_g": 1.2,
+             "carb_g": 83.8,
+             "code": "VPF-000001",
+             "portion": "2 lưng bát"
+            },
+            {
+             "name": "Thịt lợn sốt cà chua",
+             "kcal": 98,
+             "protein_g": 7.5,
+             "fat_g": 7.1,
+             "carb_g": 1.1,
+             "code": "VPF-000058",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Rau khoai lang xào tỏi",
+             "kcal": 114,
+             "protein_g": 4.0,
+             "fat_g": 8.0,
+             "carb_g": 6.5,
+             "code": "VPF-000178",
+             "portion": "1 đĩa"
+            },
+            {
+             "name": "Bưởi",
+             "kcal": 24,
+             "protein_g": 0.2,
+             "fat_g": 0.0,
+             "carb_g": 5.8,
+             "code": "VPF-000397",
+             "portion": "1 phần"
+            }
+           ]
+          },
+          {
+           "slot": "toi",
+           "label": "Bữa tối",
+           "kcal": 492,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 189,
+             "protein_g": 4.2,
+             "fat_g": 0.6,
+             "carb_g": 41.9,
+             "code": "VPF-000001",
+             "portion": "1 lưng bát"
+            },
+            {
+             "name": "Mực xào dứa",
+             "kcal": 203,
+             "protein_g": 14.5,
+             "fat_g": 11.1,
+             "carb_g": 11.1,
+             "code": "VPF-000167",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Rau cải ngọt xào",
+             "kcal": 62,
+             "protein_g": 1.1,
+             "fat_g": 5.0,
+             "carb_g": 3.1,
+             "code": "VPF-000175",
+             "portion": "1 đĩa"
+            },
+            {
+             "name": "Táo tây",
+             "kcal": 38,
+             "protein_g": 0.4,
+             "fat_g": 0.0,
+             "carb_g": 9.0,
+             "code": "VPF-000423",
+             "portion": "1 phần"
+            }
+           ]
+          }
+         ],
+         "total": {
+          "kcal": 1486,
+          "protein_g": 53.6,
+          "fat_g": 46.9,
+          "carb_g": 212.9,
+          "carb_pct": 57,
+          "protein_pct": 14,
+          "fat_pct": 28,
+          "sodium_mg": 1917
+         },
+         "fit": {
+          "kcal_gap_pct": -0.9,
+          "protein_ok": true
+         }
+        }
+       ]
+      },
+      {
+       "id": "mon_nuoc",
+       "label": "Món nước",
+       "note": "Hợp với người quen ăn phở, bún; nước dùng nhiều muối nên ăn phần cái, chừa lại nước.",
+       "options": [
+        {
+         "meals": [
+          {
+           "slot": "sang",
+           "label": "Bữa sáng",
+           "kcal": 417,
+           "items": [
+            {
+             "name": "Bánh canh thịt gà",
+             "kcal": 337,
+             "protein_g": 12.5,
+             "fat_g": 11.0,
+             "carb_g": 46.8,
+             "code": "VPF-000215",
+             "portion": "1 bát"
+            },
+            {
+             "name": "Cà chua",
+             "kcal": 19,
+             "protein_g": 0.6,
+             "fat_g": 0.2,
+             "carb_g": 3.9,
+             "code": "VPF-000198",
+             "portion": "1 quả"
+            },
+            {
+             "name": "Sữa chua không đường",
+             "kcal": 61,
+             "protein_g": 3.3,
+             "fat_g": 3.7,
+             "carb_g": 3.6,
+             "code": "VPF-000387",
+             "portion": "1 hộp"
+            }
+           ]
+          },
+          {
+           "slot": "trua",
+           "label": "Bữa trưa",
+           "kcal": 580,
+           "items": [
+            {
+             "name": "Bún cá",
+             "kcal": 331,
+             "protein_g": 12.8,
+             "fat_g": 8.1,
+             "carb_g": 51.8,
+             "code": "HAP-221029",
+             "portion": "1 bát"
+            },
+            {
+             "name": "Dưa chuột",
+             "kcal": 21,
+             "protein_g": 1.0,
+             "fat_g": 0.1,
+             "carb_g": 3.7,
+             "code": "VPF-000202",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Lê",
+             "kcal": 167,
+             "protein_g": 2.6,
+             "fat_g": 0.7,
+             "carb_g": 37.7,
+             "code": "VPF-000410",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Sữa chua không đường",
+             "kcal": 61,
+             "protein_g": 3.3,
+             "fat_g": 3.7,
+             "carb_g": 3.6,
+             "code": "VPF-000387",
+             "portion": "1 hộp"
+            }
+           ]
+          },
+          {
+           "slot": "toi",
+           "label": "Bữa tối",
+           "kcal": 502,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 258,
+             "protein_g": 5.7,
+             "fat_g": 0.8,
+             "carb_g": 57.2,
+             "code": "VPF-000006",
+             "portion": "1 miệng bát"
+            },
+            {
+             "name": "Thịt lợn nạc vai luộc",
+             "kcal": 92,
+             "protein_g": 7.1,
+             "fat_g": 7.0,
+             "carb_g": 0.2,
+             "code": "VPF-000096",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Rau khoai lang xào tỏi",
+             "kcal": 114,
+             "protein_g": 4.0,
+             "fat_g": 8.0,
+             "carb_g": 6.5,
+             "code": "VPF-000178",
+             "portion": "1 đĩa"
+            },
+            {
+             "name": "Táo tây",
+             "kcal": 38,
+             "protein_g": 0.4,
+             "fat_g": 0.0,
+             "carb_g": 9.0,
+             "code": "VPF-000423",
+             "portion": "1 phần"
+            }
+           ]
+          }
+         ],
+         "total": {
+          "kcal": 1499,
+          "protein_g": 53.3,
+          "fat_g": 43.3,
+          "carb_g": 224.0,
+          "carb_pct": 60,
+          "protein_pct": 14,
+          "fat_pct": 26,
+          "sodium_mg": 1816
+         },
+         "fit": {
+          "kcal_gap_pct": -0.1,
+          "protein_ok": true
+         }
+        },
+        {
+         "meals": [
+          {
+           "slot": "sang",
+           "label": "Bữa sáng",
+           "kcal": 416,
+           "items": [
+            {
+             "name": "Bún riêu cua",
+             "kcal": 334,
+             "protein_g": 9.7,
+             "fat_g": 8.1,
+             "carb_g": 55.8,
+             "code": "HAN-121048",
+             "portion": "1 bát"
+            },
+            {
+             "name": "Dưa chuột",
+             "kcal": 21,
+             "protein_g": 1.0,
+             "fat_g": 0.1,
+             "carb_g": 3.7,
+             "code": "VPF-000202",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Sữa chua không đường",
+             "kcal": 61,
+             "protein_g": 3.3,
+             "fat_g": 3.7,
+             "carb_g": 3.6,
+             "code": "VPF-000387",
+             "portion": "1 hộp"
+            }
+           ]
+          },
+          {
+           "slot": "trua",
+           "label": "Bữa trưa",
+           "kcal": 590,
+           "items": [
+            {
+             "name": "Bún tôm",
+             "kcal": 423,
+             "protein_g": 16.8,
+             "fat_g": 13.0,
+             "carb_g": 59.6,
+             "code": "HAP-213080",
+             "portion": "1 bát"
+            },
+            {
+             "name": "Cà chua",
+             "kcal": 19,
+             "protein_g": 0.6,
+             "fat_g": 0.2,
+             "carb_g": 3.9,
+             "code": "VPF-000198",
+             "portion": "1 quả"
+            },
+            {
+             "name": "Táo tây",
+             "kcal": 38,
+             "protein_g": 0.4,
+             "fat_g": 0.0,
+             "carb_g": 9.0,
+             "code": "VPF-000423",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Sữa tươi không đường",
+             "kcal": 110,
+             "protein_g": 5.4,
+             "fat_g": 5.9,
+             "carb_g": 8.8,
+             "code": "VPF-000394",
+             "portion": "1 hộp"
+            }
+           ]
+          },
+          {
+           "slot": "toi",
+           "label": "Bữa tối",
+           "kcal": 489,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 378,
+             "protein_g": 8.4,
+             "fat_g": 1.2,
+             "carb_g": 83.8,
+             "code": "VPF-000001",
+             "portion": "2 lưng bát"
+            },
+            {
+             "name": "Thịt lợn thăn luộc",
+             "kcal": 49,
+             "protein_g": 6.7,
+             "fat_g": 2.5,
+             "carb_g": 0.0,
+             "code": "VPF-000097",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Rau cải ngọt xào",
+             "kcal": 62,
+             "protein_g": 1.1,
+             "fat_g": 5.0,
+             "carb_g": 3.1,
+             "code": "VPF-000175",
+             "portion": "1 đĩa"
+            }
+           ]
+          }
+         ],
+         "total": {
+          "kcal": 1495,
+          "protein_g": 53.4,
+          "fat_g": 39.7,
+          "carb_g": 231.3,
+          "carb_pct": 62,
+          "protein_pct": 14,
+          "fat_pct": 24,
+          "sodium_mg": 1682
+         },
+         "fit": {
+          "kcal_gap_pct": -0.3,
+          "protein_ok": true
+         }
+        }
+       ]
+      },
+      {
+       "id": "it_thit",
+       "label": "Ít thịt",
+       "note": "Hợp với người muốn bớt thịt, đạm lấy từ cá, tôm, trứng và đậu phụ.",
+       "options": [
+        {
+         "meals": [
+          {
+           "slot": "sang",
+           "label": "Bữa sáng",
+           "kcal": 402,
+           "items": [
+            {
+             "name": "Ngô nếp luộc",
+             "kcal": 216,
+             "protein_g": 4.5,
+             "fat_g": 2.5,
+             "carb_g": 43.6,
+             "code": "VPF-000454",
+             "portion": "1 bắp"
+            },
+            {
+             "name": "Trứng gà ta luộc",
+             "kcal": 57,
+             "protein_g": 5.1,
+             "fat_g": 4.0,
+             "carb_g": 0.2,
+             "code": "VPF-000377",
+             "portion": "1 quả"
+            },
+            {
+             "name": "Sữa tươi không đường",
+             "kcal": 110,
+             "protein_g": 5.4,
+             "fat_g": 5.9,
+             "carb_g": 8.8,
+             "code": "VPF-000394",
+             "portion": "1 hộp"
+            },
+            {
+             "name": "Cà chua",
+             "kcal": 19,
+             "protein_g": 0.6,
+             "fat_g": 0.2,
+             "carb_g": 3.9,
+             "code": "VPF-000198",
+             "portion": "1 quả"
+            }
+           ]
+          },
+          {
+           "slot": "trua",
+           "label": "Bữa trưa",
+           "kcal": 604,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 378,
+             "protein_g": 8.4,
+             "fat_g": 1.2,
+             "carb_g": 83.8,
+             "code": "VPF-000001",
+             "portion": "2 lưng bát"
+            },
+            {
+             "name": "Mướp đắng xào trứng",
+             "kcal": 140,
+             "protein_g": 7.5,
+             "fat_g": 10.0,
+             "carb_g": 5.4,
+             "code": "VPF-000169",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Rau cải ngọt xào",
+             "kcal": 62,
+             "protein_g": 1.1,
+             "fat_g": 5.0,
+             "carb_g": 3.1,
+             "code": "VPF-000175",
+             "portion": "1 đĩa"
+            },
+            {
+             "name": "Bưởi",
+             "kcal": 24,
+             "protein_g": 0.2,
+             "fat_g": 0.0,
+             "carb_g": 5.8,
+             "code": "VPF-000397",
+             "portion": "1 phần"
+            }
+           ]
+          },
+          {
+           "slot": "toi",
+           "label": "Bữa tối",
+           "kcal": 494,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 258,
+             "protein_g": 5.7,
+             "fat_g": 0.8,
+             "carb_g": 57.2,
+             "code": "VPF-000006",
+             "portion": "1 miệng bát"
+            },
+            {
+             "name": "Trứng gà ngải cứu",
+             "kcal": 96,
+             "protein_g": 6.3,
+             "fat_g": 7.5,
+             "carb_g": 0.7,
+             "code": "VPF-000376",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Rau khoai lang xào tỏi",
+             "kcal": 114,
+             "protein_g": 4.0,
+             "fat_g": 8.0,
+             "carb_g": 6.5,
+             "code": "VPF-000178",
+             "portion": "1 đĩa"
+            },
+            {
+             "name": "Ổi",
+             "kcal": 26,
+             "protein_g": 0.5,
+             "fat_g": 0.0,
+             "carb_g": 6.2,
+             "code": "VPF-000417",
+             "portion": "1 phần"
+            }
+           ]
+          }
+         ],
+         "total": {
+          "kcal": 1500,
+          "protein_g": 49.3,
+          "fat_g": 45.1,
+          "carb_g": 225.2,
+          "carb_pct": 60,
+          "protein_pct": 13,
+          "fat_pct": 27,
+          "sodium_mg": 1930
+         },
+         "fit": {
+          "kcal_gap_pct": 0.0,
+          "protein_ok": true
+         }
+        },
+        {
+         "meals": [
+          {
+           "slot": "sang",
+           "label": "Bữa sáng",
+           "kcal": 405,
+           "items": [
+            {
+             "name": "Củ từ luộc",
+             "kcal": 180,
+             "protein_g": 2.8,
+             "fat_g": 0.0,
+             "carb_g": 41.8,
+             "code": "VPF-000448",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Trứng gà ngải cứu",
+             "kcal": 96,
+             "protein_g": 6.3,
+             "fat_g": 7.5,
+             "carb_g": 0.7,
+             "code": "VPF-000376",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Sữa tươi không đường",
+             "kcal": 110,
+             "protein_g": 5.4,
+             "fat_g": 5.9,
+             "carb_g": 8.8,
+             "code": "VPF-000394",
+             "portion": "1 hộp"
+            },
+            {
+             "name": "Cà chua",
+             "kcal": 19,
+             "protein_g": 0.6,
+             "fat_g": 0.2,
+             "carb_g": 3.9,
+             "code": "VPF-000198",
+             "portion": "1 quả"
+            }
+           ]
+          },
+          {
+           "slot": "trua",
+           "label": "Bữa trưa",
+           "kcal": 602,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 378,
+             "protein_g": 8.4,
+             "fat_g": 1.2,
+             "carb_g": 83.8,
+             "code": "VPF-000001",
+             "portion": "2 lưng bát"
+            },
+            {
+             "name": "Cá bống kho",
+             "kcal": 110,
+             "protein_g": 5.6,
+             "fat_g": 5.3,
+             "carb_g": 10.0,
+             "code": "VPF-000039",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Rau khoai lang xào tỏi",
+             "kcal": 114,
+             "protein_g": 4.0,
+             "fat_g": 8.0,
+             "carb_g": 6.5,
+             "code": "VPF-000178",
+             "portion": "1 đĩa"
+            }
+           ]
+          },
+          {
+           "slot": "toi",
+           "label": "Bữa tối",
+           "kcal": 492,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 189,
+             "protein_g": 4.2,
+             "fat_g": 0.6,
+             "carb_g": 41.9,
+             "code": "VPF-000001",
+             "portion": "1 lưng bát"
+            },
+            {
+             "name": "Mực xào dứa",
+             "kcal": 203,
+             "protein_g": 14.5,
+             "fat_g": 11.1,
+             "carb_g": 11.1,
+             "code": "VPF-000167",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Rau cải ngọt xào",
+             "kcal": 62,
+             "protein_g": 1.1,
+             "fat_g": 5.0,
+             "carb_g": 3.1,
+             "code": "VPF-000175",
+             "portion": "1 đĩa"
+            },
+            {
+             "name": "Táo tây",
+             "kcal": 38,
+             "protein_g": 0.4,
+             "fat_g": 0.0,
+             "carb_g": 9.0,
+             "code": "VPF-000423",
+             "portion": "1 phần"
+            }
+           ]
+          }
+         ],
+         "total": {
+          "kcal": 1499,
+          "protein_g": 53.3,
+          "fat_g": 44.8,
+          "carb_g": 220.6,
+          "carb_pct": 59,
+          "protein_pct": 14,
+          "fat_pct": 27,
+          "sodium_mg": 1993
+         },
+         "fit": {
+          "kcal_gap_pct": -0.1,
+          "protein_ok": true
+         }
+        }
+       ]
+      }
+     ],
+     "menu_why": null,
+     "menu_source": "Viện Dinh dưỡng Quốc gia, Giá trị dinh dưỡng thực phẩm",
+     "menu_url": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an"
+    },
+    "lifestyle": {
+     "fitt": {
+      "frequency": "ít nhất 5 ngày mỗi tuần",
+      "intensity": "vừa, vẫn nói chuyện được khi tập",
+      "time": "30 phút mỗi ngày, tổng 150 phút mỗi tuần",
+      "type": "đi bộ, bơi; thêm kháng lực 2 đến 3 buổi"
+     },
+     "items": [
+      {
+       "title": "Đi bộ",
+       "text": "150 phút mỗi tuần, chẳng hạn 30 phút mỗi ngày, không nghỉ hai ngày liền. Có thể chia thành 10 đến 15 phút sau mỗi bữa ăn.",
+       "source": "QĐ 5481/QĐ-BYT, trang 28"
+      },
+      {
+       "title": "Tập kháng lực",
+       "text": "2 đến 3 buổi mỗi tuần với dây thun hoặc tạ nhẹ.",
+       "source": "QĐ 5481/QĐ-BYT, trang 28"
+      },
+      {
+       "title": "Bớt ngồi",
+       "text": "Đứng dậy đi lại sau mỗi 20 đến 30 phút ngồi.",
+       "source": "QĐ 5481/QĐ-BYT, trang 28"
+      },
+      {
+       "title": "Khi nào không tập",
+       "text": "Hoãn tập nếu đường huyết trên 14,0 hoặc dưới 5,5 mmol/L, hoặc thấy đói, mệt.",
+       "source": "QĐ 5481/QĐ-BYT, trang 27"
+      },
+      {
+       "title": "Bàn chân",
+       "text": "Đi giày vừa chân khi tập và tự xem bàn chân mỗi ngày.",
+       "source": "QĐ 5481/QĐ-BYT, trang 27"
+      },
+      {
+       "title": "Rượu bia",
+       "text": "Đang uống thường xuyên: giảm dần và báo bác sĩ, nhất là khi dùng metformin.",
+       "source": "QĐ 5481/QĐ-BYT, trang 31"
+      }
+     ],
+     "monitoring": {
+      "needed": true,
+      "why": "Không dùng insulin hay sulfonylurea: 2 đến 3 lần mỗi tuần, luân phiên các thời điểm.",
+      "schedule": [
+       "Lúc đói buổi sáng",
+       "Sau bữa ăn chính 1 đến 2 giờ",
+       "Trước khi đi ngủ"
+      ],
+      "times_per_week": 3,
+      "strips_per_month": 13,
+      "targets": [
+       {
+        "when": "Lúc đói",
+        "range": "80 đến 130 mg/dL",
+        "source": "QĐ 5481/QĐ-BYT, trang 19"
+       },
+       {
+        "when": "Sau ăn 1 đến 2 giờ",
+        "range": "dưới 180 mg/dL",
+        "source": "QĐ 5481/QĐ-BYT, trang 19"
+       }
+      ],
+      "extra": "Đo thêm khi có dấu hiệu hạ đường huyết hoặc khi đổi chế độ ăn, luyện tập.",
+      "source": "QĐ 5481/QĐ-BYT, trang 17, 56"
+     },
+     "hypo": {
+      "at_risk": false,
+      "why": "Hồ sơ không có insulin hay sulfonylurea nên ít khi hạ đường huyết.",
+      "signs": [
+       "Đói, bồn chồn, hoa mắt, vã mồ hôi, tay chân lạnh.",
+       "Khoảng 54 mg/dL: tim đập nhanh, hồi hộp, lạnh run, buồn nôn.",
+       "Dưới 50 mg/dL: bứt rứt, lú lẫn, nhìn mờ, nhức đầu, nói khó; nặng hơn có thể co giật, hôn mê."
+      ],
+      "steps": [
+       "Có máy thì đo ngay. Dưới 70 mg/dL (3,9 mmol/L) là hạ đường huyết.",
+       "Còn tỉnh và tự uống được: uống 15 đến 20 g đường glucose pha nước, hoặc ăn uống thứ có đường thay thế.",
+       "Đo lại sau 15 phút; vẫn thấp thì uống thêm một lần như trên.",
+       "Đường huyết về bình thường thì ăn nhẹ ngay để không bị hạ lại.",
+       "Lú lẫn, co giật hoặc không tự uống được: phải cấp cứu, gọi 115."
+      ],
+      "source": "QĐ 5481/QĐ-BYT, trang 40, 72"
+     },
+     "foot_care": [
+      {
+       "text": "Tự xem bàn chân mỗi ngày để phát hiện sớm vết loét, nhất là khi đã giảm cảm giác ở chân.",
+       "source": "QĐ 5481/QĐ-BYT, trang 27"
+      },
+      {
+       "text": "Mang giày vừa chân khi tập.",
+       "source": "QĐ 5481/QĐ-BYT, trang 27"
+      },
+      {
+       "text": "Nhờ bác sĩ xem bàn chân ở mỗi lần khám.",
+       "source": "QĐ 5481/QĐ-BYT, trang 51"
+      },
+      {
+       "text": "Khám bàn chân toàn diện ít nhất mỗi năm một lần.",
+       "source": "QĐ 5481/QĐ-BYT, trang 51"
+      }
+     ]
+    },
+    "pharmacy": {
+     "locked": false,
+     "products": [
+      {
+       "id": "LC:00003430",
+       "drug_id": "metformin",
+       "name": "Thuốc Glucophage 500mg",
+       "ingredient": "Metformin 500mg",
+       "manufacturer": "MERCK",
+       "price_vnd": null,
+       "unit": "Viên",
+       "rx": true,
+       "url": "https://nhathuoclongchau.com.vn/thuoc/glucophage-500mg-3584.html",
+       "fetched_at": "2026-12-24T22:14:31",
+       "declared_price_vnd": 1838,
+       "declared_unit": "viên",
+       "declared_date": "2025-11-25",
+       "reg_no": "300110016124"
+      },
+      {
+       "id": "LC:00003431",
+       "drug_id": "metformin",
+       "name": "Thuốc Glucophage 850mg",
+       "ingredient": "Metformin 850mg",
+       "manufacturer": "MERCK",
+       "price_vnd": null,
+       "unit": "Viên",
+       "rx": true,
+       "url": "https://nhathuoclongchau.com.vn/thuoc/glucophage-850mg-3583.html",
+       "fetched_at": "2026-12-24T22:14:34",
+       "declared_price_vnd": 3959,
+       "declared_unit": "viên",
+       "declared_date": "2025-11-25",
+       "reg_no": "300110016224"
+      },
+      {
+       "id": "LC:00003433",
+       "drug_id": "metformin",
+       "name": "Thuốc Glucophage XR 500mg",
+       "ingredient": "Metformin 500mg",
+       "manufacturer": "MERCK",
+       "price_vnd": null,
+       "unit": "Viên",
+       "rx": true,
+       "url": "https://nhathuoclongchau.com.vn/thuoc/glucophage-xr-500mg-3581.html",
+       "fetched_at": "2026-12-24T22:14:37",
+       "declared_price_vnd": 2689,
+       "declared_unit": "viên",
+       "declared_date": "2025-11-20",
+       "reg_no": "300110789924"
+      },
+      {
+       "id": "LC:00003432",
+       "drug_id": "metformin",
+       "name": "Thuốc Glucophage XR 1000mg",
+       "ingredient": "Metformin 1000mg",
+       "manufacturer": "MERCK",
+       "price_vnd": null,
+       "unit": "Viên",
+       "rx": true,
+       "url": "https://nhathuoclongchau.com.vn/thuoc/glucophage-xr-1g-3582.html",
+       "fetched_at": "2026-12-24T22:14:40",
+       "declared_price_vnd": 5571,
+       "declared_unit": "viên",
+       "declared_date": "2025-11-25",
+       "reg_no": "300110016324"
+      },
+      {
+       "id": "LC:00004875",
+       "drug_id": "metformin",
+       "name": "Viên nén Metformin 850mg",
+       "ingredient": "Metformin 850mg",
+       "manufacturer": "STELLA",
+       "price_vnd": null,
+       "unit": "Viên",
+       "rx": true,
+       "url": "https://nhathuoclongchau.com.vn/thuoc/metformin-850mg-stada-3037.html",
+       "fetched_at": "2026-12-24T22:14:43",
+       "declared_price_vnd": 1400,
+       "declared_unit": "viên",
+       "declared_date": "2017-02-22",
+       "reg_no": "VD-26565-17"
+      },
+      {
+       "id": "LC:00050284",
+       "drug_id": "metformin",
+       "name": "Thuốc Metformin 500mg",
+       "ingredient": "Metformin 500mg",
+       "manufacturer": "STELLA",
+       "price_vnd": null,
+       "unit": "Viên",
+       "rx": true,
+       "url": "https://nhathuoclongchau.com.vn/thuoc/metformin-500-mg-stella-6-x10.html",
+       "fetched_at": "2026-12-24T22:14:46",
+       "declared_price_vnd": 930,
+       "declared_unit": "viên",
+       "declared_date": "2016-01-15",
+       "reg_no": "VD-23976-15"
+      },
+      {
+       "id": "LC:00003159",
+       "drug_id": "sglt2",
+       "name": "Thuốc Forxiga 10mg",
+       "ingredient": "Dapagliflozin 10mg",
+       "manufacturer": "ASTRAZENECA PHARMACEUTICAL",
+       "price_vnd": null,
+       "unit": "Viên",
+       "rx": true,
+       "url": "https://nhathuoclongchau.com.vn/thuoc/forxiga-10mg-3713.html",
+       "fetched_at": "2026-12-24T22:15:04",
+       "declared_price_vnd": 20063,
+       "declared_unit": "viên",
+       "declared_date": "2020-07-23",
+       "reg_no": "VN3-37-18"
+      },
+      {
+       "id": "LC:00003160",
+       "drug_id": "sglt2",
+       "name": "Thuốc Forxiga 5mg",
+       "ingredient": "Dapagliflozin 5mg",
+       "manufacturer": "BRISTOL-MYERS",
+       "price_vnd": null,
+       "unit": "Viên",
+       "rx": true,
+       "url": "https://nhathuoclongchau.com.vn/thuoc/forxiga-5mg-3712.html",
+       "fetched_at": "2026-12-24T22:15:07",
+       "declared_price_vnd": 20063,
+       "declared_unit": "viên",
+       "declared_date": "2019-10-14",
+       "reg_no": "VN3-38-18"
+      },
+      {
+       "id": "LC:00017456",
+       "drug_id": "sglt2",
+       "name": "Viên nén Jardiance 10mg",
+       "ingredient": "Empagliflozin 10mg",
+       "manufacturer": "BOEHRINGER",
+       "price_vnd": null,
+       "unit": "Viên",
+       "rx": true,
+       "url": "https://nhathuoclongchau.com.vn/thuoc/jardiance-10mg-3x10-18819.html",
+       "fetched_at": "2026-12-24T22:15:10",
+       "declared_price_vnd": 23072,
+       "declared_unit": "viên",
+       "declared_date": "2026-06-03",
+       "reg_no": "520110423023"
+      },
+      {
+       "id": "LC:00017346",
+       "drug_id": "sglt2",
+       "name": "Viên nén Jardiance 25mg",
+       "ingredient": "Empagliflozin 25mg",
+       "manufacturer": "BOEHRINGER",
+       "price_vnd": null,
+       "unit": "Viên",
+       "rx": true,
+       "url": "https://nhathuoclongchau.com.vn/thuoc/jardiance-25mg-30v-18702.html",
+       "fetched_at": "2026-12-24T22:15:13",
+       "declared_price_vnd": 28656,
+       "declared_unit": "viên",
+       "declared_date": "2026-12-01",
+       "reg_no": "520110008323"
+      },
+      {
+       "id": "LC:00052041",
+       "drug_id": "sglt2",
+       "name": "Thuốc Dapagliflozin Tablet 10mg",
+       "ingredient": "Dapagliflozin 10mg",
+       "manufacturer": "MACLEODS PHARMACEUTICALS",
+       "price_vnd": null,
+       "unit": "Viên",
+       "rx": true,
+       "url": "https://nhathuoclongchau.com.vn/thuoc/dapagliflozin-tablet-10-mg-macleods-3-x10.html",
+       "fetched_at": "2026-12-24T22:15:16",
+       "declared_price_vnd": 10125,
+       "declared_unit": "viên",
+       "declared_date": "2023-10-23",
+       "reg_no": "890110014223"
+      }
+     ],
+     "devices": [
+      {
+       "id": "LC:00030292",
+       "drug_id": null,
+       "name": "Máy đo đường huyết Accu-Chek",
+       "ingredient": null,
+       "manufacturer": "SANMINA",
+       "price_vnd": 1300000,
+       "unit": "Hộp",
+       "rx": false,
+       "url": "https://nhathuoclongchau.com.vn/trang-thiet-bi-y-te/may-do-duong-huyet-accu-chek-guide-mgdl-30441.html",
+       "fetched_at": "2026-12-24T22:16:10",
+       "kind": "meter",
+       "strips_per_box": null
+      },
+      {
+       "id": "LC:00041192",
+       "drug_id": null,
+       "name": "Máy đo đường huyết Premier Alpha",
+       "ingredient": null,
+       "manufacturer": "I-SENS WONJU FACTORY",
+       "price_vnd": 999000,
+       "unit": "Hộp",
+       "rx": false,
+       "url": "https://nhathuoclongchau.com.vn/trang-thiet-bi-y-te/may-do-duong-huyet-nipro-premier-alpha.html",
+       "fetched_at": "2026-12-24T22:16:13",
+       "kind": "meter",
+       "strips_per_box": null
+      },
+      {
+       "id": "LC:00028635",
+       "drug_id": null,
+       "name": "Máy đo đường huyết tự động GM3300",
+       "ingredient": null,
+       "manufacturer": "MEDIUSA",
+       "price_vnd": 1139000,
+       "unit": "Hộp",
+       "rx": false,
+       "url": "https://nhathuoclongchau.com.vn/trang-thiet-bi-y-te/may-do-duong-huyet-tu-dong-mediusa-gm3300-28936.html",
+       "fetched_at": "2026-12-24T22:16:16",
+       "kind": "meter",
+       "strips_per_box": null
+      },
+      {
+       "id": "LC:00047341",
+       "drug_id": null,
+       "name": "Yuwell 582",
+       "ingredient": null,
+       "manufacturer": "JIANGSU YUYUE",
+       "price_vnd": 690000,
+       "unit": "Hộp",
+       "rx": false,
+       "url": "https://nhathuoclongchau.com.vn/trang-thiet-bi-y-te/may-do-duong-huyet-yuwell-582.html",
+       "fetched_at": "2026-12-24T22:16:19",
+       "kind": "meter",
+       "strips_per_box": null
+      },
+      {
+       "id": "LC:00030295",
+       "drug_id": null,
+       "name": "Que thử đường huyết Accu-Chek",
+       "ingredient": null,
+       "manufacturer": "ROCHE OPREATIONS LTD.,",
+       "price_vnd": 347000,
+       "unit": "Hộp",
+       "rx": false,
+       "url": "https://nhathuoclongchau.com.vn/trang-thiet-bi-y-te/que-thu-duong-huyet-accu-chek-guide-25-que-30454.html",
+       "fetched_at": "2026-12-24T22:16:22",
+       "kind": "strip",
+       "strips_per_box": 25
+      },
+      {
+       "id": "LC:00006218",
+       "drug_id": null,
+       "name": "Que thử đường huyết Accu-Chek Active",
+       "ingredient": null,
+       "manufacturer": "ACCU CHECK",
+       "price_vnd": 232000,
+       "unit": "Hộp",
+       "rx": false,
+       "url": "https://nhathuoclongchau.com.vn/trang-thiet-bi-y-te/accu-chek-active-25s-que-thu-duong-huyet-16922.html",
+       "fetched_at": "2026-12-24T22:16:25",
+       "kind": "strip",
+       "strips_per_box": 25
+      },
+      {
+       "id": "LC:00032851",
+       "drug_id": null,
+       "name": "Que thử đường huyết Onetouch",
+       "ingredient": null,
+       "manufacturer": "NHÃN KHÁC",
+       "price_vnd": 240000,
+       "unit": "Hộp",
+       "rx": false,
+       "url": "https://nhathuoclongchau.com.vn/trang-thiet-bi-y-te/onetouch-select-plus-25-que-que-thu-duong-huyet-32971.html",
+       "fetched_at": "2026-12-24T22:16:28",
+       "kind": "strip",
+       "strips_per_box": 25
+      },
+      {
+       "id": "LC:00041193",
+       "drug_id": null,
+       "name": "Que thử đường huyết Premier",
+       "ingredient": null,
+       "manufacturer": "I-SENS, INC",
+       "price_vnd": 205000,
+       "unit": "Hộp",
+       "rx": false,
+       "url": "https://nhathuoclongchau.com.vn/trang-thiet-bi-y-te/que-do-duong-huyet-nipro-premier-hop-25-que.html",
+       "fetched_at": "2026-12-24T22:16:31",
+       "kind": "strip",
+       "strips_per_box": 25
+      },
+      {
+       "id": "LC:00028539",
+       "drug_id": null,
+       "name": "Yuwell Y330",
+       "ingredient": null,
+       "manufacturer": "JIANGSU YUYUE",
+       "price_vnd": 220000,
+       "unit": "Hộp",
+       "rx": false,
+       "url": "https://nhathuoclongchau.com.vn/trang-thiet-bi-y-te/que-thu-duong-huyet-yuwell-y330-50-que-28840.html",
+       "fetched_at": "2026-12-24T22:16:35",
+       "kind": "strip",
+       "strips_per_box": 50
+      }
+     ],
+     "note": "Danh mục để tham khảo tên và giá niêm yết. Thuốc kê đơn chỉ được mua khi có đơn của bác sĩ.",
+     "cost": {
+      "items": [
+       {
+        "drug_id": "metformin",
+        "product": "Thuốc Glucophage 500mg",
+        "unit_price_vnd": 1838,
+        "units_per_day": 2,
+        "monthly_vnd": 110280,
+        "basis": "1.000 mg mỗi ngày, trần theo chức năng thận (QĐ 5481/QĐ-BYT, trang 66)"
+       },
+       {
+        "drug_id": "sglt2",
+        "product": "Thuốc Forxiga 10mg",
+        "unit_price_vnd": 20063,
+        "units_per_day": 1,
+        "monthly_vnd": 601890,
+        "basis": "10 mg mỗi ngày, mức thấp thường dùng (QĐ 5481/QĐ-BYT, trang 67)"
+       }
+      ],
+      "strips": {
+       "product": "Que thử đường huyết Accu-Chek",
+       "box_price_vnd": 347000,
+       "strips_per_box": 25,
+       "strips_per_month": 13,
+       "monthly_vnd": 180440
+      },
+      "range_vnd": [
+       416750,
+       1551350
+      ],
+      "missing": [],
+      "note": "Giá thuốc là giá bán buôn dự kiến doanh nghiệp công bố tại Cục Quản lý Dược, không phải giá bán lẻ; que thử theo giá niêm yết của nhà thuốc. Số viên tính theo liều thấp thường dùng hoặc liều đang dùng, liều thật do bác sĩ quyết định."
+     }
+    },
+    "safety": {
+     "passed": true,
+     "alerts": [
+      {
+       "id": "SAF-MET-02",
+       "severity": "warning",
+       "message": "Metformin cần giảm liều khi eGFR từ 30 đến dưới 45, tối đa 1.000 mg/ngày.",
+       "source": "Đồng thuận ADA/KDIGO 2022 về đái tháo đường và bệnh thận mạn",
+       "path": "(Metformin)-[:CAUTION_IN]->(eGFR 30 đến < 45)"
+      },
+      {
+       "id": "SAF-MET-03",
+       "severity": "warning",
+       "message": "Uống rượu nhiều làm tăng nguy cơ nhiễm toan lactic khi dùng metformin.",
+       "source": "QĐ 5481/QĐ-BYT, trang 59",
+       "path": "(Metformin)-[:CAUTION_IN]->(Uống rượu thường xuyên)"
+      },
+      {
+       "id": "DX-01",
+       "severity": "warning",
+       "message": "HbA1c ở mức của ngưỡng chẩn đoán đái tháo đường: cần xét nghiệm lặp lại để bác sĩ xác nhận.",
+       "source": "ADA Standards of Care in Diabetes 2025, Section 2 (Diagnosis and Classification)",
+       "path": "hba1c = 8.4"
+      },
+      {
+       "id": "DX-03",
+       "severity": "warning",
+       "message": "Đường huyết lúc đói ở mức của ngưỡng chẩn đoán: cần xét nghiệm lặp lại để bác sĩ xác nhận.",
+       "source": "ADA Standards of Care in Diabetes 2025, Section 2 (Diagnosis and Classification)",
+       "path": "glucose_kind = fasting; glucose = 168"
+      },
+      {
+       "id": "MED-11",
+       "severity": "warning",
+       "message": "eGFR dưới 60 gợi ý giảm chức năng thận: cần theo dõi và bác sĩ xem lại các thuốc đang dùng.",
+       "source": "ADA Standards of Care in Diabetes 2025, Section 11 (Chronic Kidney Disease)",
+       "path": "egfr = 38"
+      },
+      {
+       "id": "RSK-05",
+       "severity": "warning",
+       "message": "Nguy cơ cao kèm tăng huyết áp: nên khám sớm thay vì chỉ sàng lọc định kỳ.",
+       "source": "ADA Standards of Care in Diabetes 2025, Section 10 (Cardiovascular Disease and Risk Management)",
+       "path": "high_risk = True; has_hypertension = True"
+      },
+      {
+       "id": "SAF-SGL-02",
+       "severity": "info",
+       "message": "Ở eGFR dưới 45, ức chế SGLT2 hạ đường huyết yếu, dùng vì lợi ích trên thận và tim; kiểm tra tờ kê toa từng hoạt chất.",
+       "source": "Nhãn thuốc FDA, Farxiga (dapagliflozin)",
+       "path": "(Ức chế SGLT2)-[:CAUTION_IN]->(eGFR 25 đến < 45)"
+      },
+      {
+       "id": "RSK-08",
+       "severity": "info",
+       "message": "Mô hình ước lượng nguy cơ ở mức cao; đã có xét nghiệm nên kết luận theo kết quả xét nghiệm.",
+       "source": "ADA Standards of Care in Diabetes 2025, Section 2 (Diagnosis and Classification)",
+       "path": "risk_prob = 0.995; lab_known = True"
+      },
+      {
+       "id": "DX-08",
+       "severity": "info",
+       "message": "BMI từ 23 ở người châu Á là một yếu tố nên cân nhắc sàng lọc đái tháo đường.",
+       "source": "ADA Standards of Care in Diabetes 2025, Section 2 (Diagnosis and Classification)",
+       "path": "bmi = 26.1"
+      },
+      {
+       "id": "DX-09",
+       "severity": "info",
+       "message": "Từ 35 tuổi nên sàng lọc đái tháo đường định kỳ.",
+       "source": "ADA Standards of Care in Diabetes 2025, Section 2 (Diagnosis and Classification)",
+       "path": "age = 62"
+      },
+      {
+       "id": "RSK-03",
+       "severity": "info",
+       "message": "Có tăng huyết áp: cần theo dõi huyết áp vì đây là yếu tố nguy cơ tim mạch quan trọng.",
+       "source": "ADA Standards of Care in Diabetes 2025, Section 10 (Cardiovascular Disease and Risk Management)",
+       "path": "hypertension = 1"
+      }
+     ],
+     "requires_human_review": true,
+     "reasons": [
+      "Liều đang dùng vượt trần theo chức năng thận."
+     ]
+    },
+    "followup": {
+     "state": "Nguy cơ cao",
+     "action": "Khám lại sau 1 tháng",
+     "action_id": "A2",
+     "window": "1 tháng",
+     "q_action": "A2",
+     "overridden": false,
+     "override_reason": null,
+     "education": [
+      "Ghi lại đường huyết và triệu chứng để đưa cho bác sĩ.",
+      "Xét nghiệm HbA1c mỗi 3 tháng khi đang điều chỉnh điều trị (QĐ 5481, trang 20).",
+      "Khám đáy mắt và làm albumin niệu theo hẹn."
+     ],
+     "q": {
+      "A0": -67.021,
+      "A1": -55.46,
+      "A2": -55.176,
+      "A3": -55.238
+     },
+     "simulation_only": true
+    },
+    "audit": {
+     "messages": [
+      {
+       "request_id": "req_203289db",
+       "agent": "Supervisor",
+       "status": "ok",
+       "payload": {
+        "flow": "A",
+        "image": false
+       },
+       "evidence": [],
+       "version": "2.0",
+       "latency_ms": 0.001
+      },
+      {
+       "request_id": "req_203289db",
+       "agent": "Intake",
+       "status": "ok",
+       "payload": {
+        "lab_mode": "full",
+        "symptoms": [],
+        "diagnosis": "diabetes"
+       },
+       "evidence": [
+        "HbA1c 8,4 %: đạt ngưỡng đái tháo đường",
+        "Đường huyết đói 168 mg/dL: đạt ngưỡng đái tháo đường"
+       ],
+       "version": "2.0",
+       "latency_ms": 0.076
+      },
+      {
+       "request_id": "req_203289db",
+       "agent": "Risk",
+       "status": "ok",
+       "payload": {
+        "prob": 0.995,
+        "mode": "full",
+        "agreement": 1.0,
+        "conflict": null
+       },
+       "evidence": [
+        "HbA1c 8,4: +6,93",
+        "Tăng huyết áp: có: +0,49",
+        "Tuổi 62: +0,34"
+       ],
+       "version": "2.0",
+       "latency_ms": 12.76
+      },
+      {
+       "request_id": "req_203289db",
+       "agent": "Retina",
+       "status": "skipped",
+       "payload": {
+        "why": "không có ảnh"
+       },
+       "evidence": [],
+       "version": "2.0",
+       "latency_ms": 0.0
+      },
+      {
+       "request_id": "req_203289db",
+       "agent": "Treatment",
+       "status": "ok",
+       "payload": {
+        "status": "draft",
+        "tier": "Bậc 2: thêm thuốc vì bệnh thận mạn chiếm ưu thế",
+        "drugs": [
+         "metformin",
+         "sglt2"
+        ]
+       },
+       "evidence": [
+        "Đang dùng, giữ nếu còn dung nạp và không có chống chỉ định.",
+        "Có bệnh thận mạn chiếm ưu thế: ưu tiên nhóm này, không phụ thuộc mức HbA1c."
+       ],
+       "version": "2.0",
+       "latency_ms": 0.835
+      },
+      {
+       "request_id": "req_203289db",
+       "agent": "RuleGuard",
+       "status": "veto",
+       "payload": {
+        "violations": [
+         "SAF-MET-02"
+        ],
+        "rules": [
+         "MED-02",
+         "DX-01",
+         "DX-03",
+         "MED-11",
+         "RSK-05",
+         "RSK-08",
+         "DX-08",
+         "DX-09",
+         "RSK-03"
+        ]
+       },
+       "evidence": [
+        "(Metformin)-[:CAUTION_IN]->(eGFR 30 đến < 45)"
+       ],
+       "version": "2.0",
+       "latency_ms": 0.979
+      },
+      {
+       "request_id": "req_203289db",
+       "agent": "Treatment",
+       "status": "ok",
+       "payload": {
+        "round": 1,
+        "changes": [
+         "Metformin: hạ trần liều còn 1.000 mg/ngày"
+        ],
+        "drugs": [
+         "metformin",
+         "sglt2"
+        ]
+       },
+       "evidence": [
+        "Metformin: hạ trần liều còn 1.000 mg/ngày"
+       ],
+       "version": "2.0",
+       "latency_ms": 0.022
+      },
+      {
+       "request_id": "req_203289db",
+       "agent": "RuleGuard",
+       "status": "warning",
+       "payload": {
+        "violations": [],
+        "rules": [
+         "MED-02",
+         "DX-01",
+         "DX-03",
+         "MED-11",
+         "RSK-05",
+         "RSK-08",
+         "DX-08",
+         "DX-09",
+         "RSK-03"
+        ]
+       },
+       "evidence": [],
+       "version": "2.0",
+       "latency_ms": 0.988
+      },
+      {
+       "request_id": "req_203289db",
+       "agent": "Nutrition",
+       "status": "ok",
+       "payload": {
+        "kcal": 1500,
+        "swaps": 4,
+        "menus": 6
+       },
+       "evidence": [
+        "Xôi nếp -> Xôi nếp ngỗng lứt",
+        "Khoai tây nghiền -> Khoai sọ luộc",
+        "Cơm tấm (gạo tấm) -> Cơm gạo lứt",
+        "Mì sợi tươi -> Mì sợi khô, luộc"
+       ],
+       "version": "2.0",
+       "latency_ms": 0.589
+      },
+      {
+       "request_id": "req_203289db",
+       "agent": "Lifestyle",
+       "status": "ok",
+       "payload": {
+        "items": 6,
+        "self_test_per_week": 3,
+        "hypo_risk": false
+       },
+       "evidence": [
+        "QĐ 5481/QĐ-BYT, trang 27",
+        "QĐ 5481/QĐ-BYT, trang 28",
+        "QĐ 5481/QĐ-BYT, trang 31"
+       ],
+       "version": "2.0",
+       "latency_ms": 0.067
+      },
+      {
+       "request_id": "req_203289db",
+       "agent": "Pharmacy",
+       "status": "ok",
+       "payload": {
+        "locked": false,
+        "products": 11,
+        "monthly_vnd": [
+         416750,
+         1551350
+        ]
+       },
+       "evidence": [
+        "Thuốc Glucophage 500mg",
+        "Thuốc Glucophage 850mg",
+        "Thuốc Glucophage XR 500mg"
+       ],
+       "version": "2.0",
+       "latency_ms": 0.176
+      },
+      {
+       "request_id": "req_203289db",
+       "agent": "FollowUp",
+       "status": "ok",
+       "payload": {
+        "action": "Khám lại sau 1 tháng",
+        "overridden": false
+       },
+       "evidence": [],
+       "version": "2.0",
+       "latency_ms": 0.032
+      },
+      {
+       "request_id": "req_203289db",
+       "agent": "Monitor",
+       "status": "skipped",
+       "payload": {
+        "persist": false
+       },
+       "evidence": [],
+       "version": "2.0",
+       "latency_ms": 0.0
+      }
+     ],
+     "latency_ms": 16.608,
+     "per_agent": {
+      "Supervisor": 0.001,
+      "Intake": 0.076,
+      "Risk": 12.76,
+      "Retina": 0.0,
+      "Treatment": 0.857,
+      "RuleGuard": 1.967,
+      "Nutrition": 0.589,
+      "Lifestyle": 0.067,
+      "Pharmacy": 0.176,
+      "FollowUp": 0.032,
+      "Monitor": 0.0
+     }
+    }
+   }
+  },
+  {
+   "id": "ca3",
+   "title": "Ca 3: tiền đái tháo đường",
+   "subtitle": "Nữ 55 tuổi, HbA1c 6,1 %, hay ăn phở và cơm trắng",
+   "result": {
+    "request_id": "req_2a9e8d74",
+    "case_id": "case_45adc93384",
+    "session_id": null,
+    "status": "ok",
+    "lab_mode": "full",
+    "validation": {
+     "ok": true,
+     "errors": [],
+     "notes": []
+    },
+    "profile": {
+     "case_name": "Ca 3: tiền đái tháo đường",
+     "age": 55,
+     "sex": "female",
+     "height_cm": 158,
+     "weight_kg": 58,
+     "hba1c": 6.1,
+     "glucose": 112,
+     "glucose_kind": "fasting",
+     "foods": [
+      "phở",
+      "cơm trắng"
+     ],
+     "meds": [],
+     "comorbidities": [],
+     "symptoms_text": "",
+     "bmi": 23.2
+    },
+    "symptoms": [],
+    "risk": {
+     "mode": "full",
+     "variant": "full",
+     "prob": 0.005,
+     "label": 0,
+     "threshold": 0.36,
+     "model": "xgboost",
+     "calibrated": true,
+     "shap": [
+      {
+       "feature": "glucose",
+       "label_vi": "Đường huyết",
+       "value": 112,
+       "contribution": -3.9093949794769287
+      },
+      {
+       "feature": "bmi",
+       "label_vi": "Chỉ số khối cơ thể (BMI)",
+       "value": 23.2,
+       "contribution": -0.6571069955825806
+      },
+      {
+       "feature": "smoking",
+       "label_vi": "Hút thuốc",
+       "value": "unknown",
+       "contribution": -0.34677275945432484
+      },
+      {
+       "feature": "hba1c",
+       "label_vi": "HbA1c",
+       "value": 6.1,
+       "contribution": -0.2942730784416199
+      },
+      {
+       "feature": "age",
+       "label_vi": "Tuổi",
+       "value": 55,
+       "contribution": 0.2574671506881714
+      },
+      {
+       "feature": "sex",
+       "label_vi": "Giới tính",
+       "value": "female",
+       "contribution": -0.17044392228126526
+      },
+      {
+       "feature": "hypertension",
+       "label_vi": "Tăng huyết áp",
+       "value": null,
+       "contribution": -0.08589638024568558
+      },
+      {
+       "feature": "heart_disease",
+       "label_vi": "Bệnh tim",
+       "value": null,
+       "contribution": -0.06337764114141464
+      }
+     ],
+     "raw_prob": 0.00047297478886321187,
+     "base_value": -2.386195421218872,
+     "models": [
+      {
+       "name": "XGBoost",
+       "label": 0,
+       "prob": 0.005
+      },
+      {
+       "name": "LightGBM",
+       "label": 0,
+       "prob": 0.005
+      },
+      {
+       "name": "MLP",
+       "label": 0,
+       "prob": 0.005
+      },
+      {
+       "name": "FT-Transformer",
+       "label": 0,
+       "prob": 0.005
+      },
+      {
+       "name": "1D-CNN",
+       "label": 0,
+       "prob": 0.005
+      }
+     ],
+     "ensemble_prob": 0.005,
+     "agreement": 1.0,
+     "imputed": [
+      "hypertension",
+      "heart_disease"
+     ],
+     "score": null
+    },
+    "retina": null,
+    "diagnosis": {
+     "code": "prediabetes",
+     "label": "Trong khoảng tiền đái tháo đường",
+     "basis": [
+      {
+       "test": "HbA1c",
+       "value": 6.1,
+       "unit": "%",
+       "threshold": 5.7,
+       "meaning": "trong khoảng tiền đái tháo đường",
+       "source": "QĐ 5481/QĐ-BYT, trang 11 (Hình 1)"
+      },
+      {
+       "test": "Đường huyết đói",
+       "value": 112,
+       "unit": "mg/dL",
+       "threshold": 100,
+       "meaning": "trong khoảng tiền đái tháo đường",
+       "source": "QĐ 5481/QĐ-BYT, trang 11 (Hình 1)"
+      }
+     ],
+     "confirm_note": ""
+    },
+    "plan": {
+     "status": "lifestyle",
+     "tier": "Thay đổi lối sống, kiểm tra lại hằng năm",
+     "target": null,
+     "items": [],
+     "avoided": [],
+     "missing_tests": [
+      {
+       "test": "Creatinin và eGFR",
+       "why": "quyết định được dùng metformin, SGLT2i hay không và trần liều"
+      }
+     ],
+     "revisions": []
+    },
+    "nutrition": {
+     "kcal": 1350,
+     "kcal_basis": "Cân nặng lý tưởng 54,9 kg × 25 kcal/kg (QĐ 5481/QĐ-BYT, trang 29)",
+     "macros": {
+      "carb_pct": 55,
+      "protein_pct": 18,
+      "fat_pct": 27
+     },
+     "renal_adjusted": false,
+     "notes": [
+      {
+       "text": "Ưu tiên rau, đậu, ngũ cốc nguyên hạt; bớt bánh kẹo, mứt sấy, nước ngọt.",
+       "source": "QĐ 5481/QĐ-BYT, trang 29"
+      },
+      {
+       "text": "Ăn đủ bữa, không thay đổi khẩu phần quá nhanh.",
+       "source": "QĐ 5481/QĐ-BYT, trang 28"
+      },
+      {
+       "text": "Đang thừa cân theo ngưỡng BMI 23: hướng dẫn đặt mục tiêu giảm 5 đến 10 % cân nặng trong 3 đến 6 tháng, bớt 250 đến 500 kcal mỗi ngày theo từng giai đoạn.",
+       "source": "QĐ 5481/QĐ-BYT, trang 28"
+      }
+     ],
+     "swaps": [
+      {
+       "food": "Bánh phở tươi",
+       "gi": 40,
+       "gl": 15,
+       "swap": null,
+       "swap_gi": null,
+       "swap_gl": null,
+       "note": "GI thấp, giữ món và kiểm soát khẩu phần.",
+       "source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+       "url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf"
+      },
+      {
+       "food": "Cơm gạo trắng",
+       "gi": 73,
+       "gl": 29,
+       "swap": "Cơm gạo lứt",
+       "swap_gi": 58,
+       "swap_gl": 24,
+       "note": "GI cao, đổi sang món GI thấp hơn.",
+       "source": "Viện Dinh dưỡng TP.HCM, Chỉ số đường huyết và tải lượng đường huyết của thực phẩm",
+       "url": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf"
+      }
+     ],
+     "menus": [
+      {
+       "id": "com_nha",
+       "label": "Cơm nhà",
+       "note": "Hợp với người tự nấu, trưa và tối ăn cơm với món mặn, rau và canh.",
+       "options": [
+        {
+         "meals": [
+          {
+           "slot": "sang",
+           "label": "Bữa sáng",
+           "kcal": 365,
+           "items": [
+            {
+             "name": "Ngô nếp luộc",
+             "kcal": 216,
+             "protein_g": 4.5,
+             "fat_g": 2.5,
+             "carb_g": 43.6,
+             "code": "VPF-000454",
+             "portion": "1 bắp"
+            },
+            {
+             "name": "Trứng gà luộc",
+             "kcal": 67,
+             "protein_g": 5.9,
+             "fat_g": 4.7,
+             "carb_g": 0.4,
+             "code": "VPF-000375",
+             "portion": "1 quả"
+            },
+            {
+             "name": "Sữa chua không đường",
+             "kcal": 61,
+             "protein_g": 3.3,
+             "fat_g": 3.7,
+             "carb_g": 3.6,
+             "code": "VPF-000387",
+             "portion": "1 hộp"
+            },
+            {
+             "name": "Dưa chuột",
+             "kcal": 21,
+             "protein_g": 1.0,
+             "fat_g": 0.1,
+             "carb_g": 3.7,
+             "code": "VPF-000202",
+             "portion": "1 phần"
+            }
+           ]
+          },
+          {
+           "slot": "trua",
+           "label": "Bữa trưa",
+           "kcal": 537,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 258,
+             "protein_g": 5.7,
+             "fat_g": 0.8,
+             "carb_g": 57.2,
+             "code": "VPF-000006",
+             "portion": "1 miệng bát"
+            },
+            {
+             "name": "Đậu phụ luộc",
+             "kcal": 190,
+             "protein_g": 21.8,
+             "fat_g": 10.8,
+             "carb_g": 1.4,
+             "code": "VPF-000072",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Củ cải luộc",
+             "kcal": 63,
+             "protein_g": 4.4,
+             "fat_g": 0.3,
+             "carb_g": 10.7,
+             "code": "VPF-000066",
+             "portion": "1 đĩa"
+            },
+            {
+             "name": "Ổi",
+             "kcal": 26,
+             "protein_g": 0.5,
+             "fat_g": 0.0,
+             "carb_g": 6.2,
+             "code": "VPF-000417",
+             "portion": "1 phần"
+            }
+           ]
+          },
+          {
+           "slot": "toi",
+           "label": "Bữa tối",
+           "kcal": 448,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 189,
+             "protein_g": 4.2,
+             "fat_g": 0.6,
+             "carb_g": 41.9,
+             "code": "VPF-000001",
+             "portion": "1 lưng bát"
+            },
+            {
+             "name": "Đậu phụ nhồi thịt sốt cà chua",
+             "kcal": 248,
+             "protein_g": 20.0,
+             "fat_g": 17.6,
+             "carb_g": 0.9,
+             "code": "VPF-000123",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Rau mùng tơi luộc",
+             "kcal": 11,
+             "protein_g": 1.6,
+             "fat_g": 0.0,
+             "carb_g": 1.1,
+             "code": "VPF-000087",
+             "portion": "1 đĩa"
+            }
+           ]
+          }
+         ],
+         "total": {
+          "kcal": 1350,
+          "protein_g": 72.9,
+          "fat_g": 41.1,
+          "carb_g": 170.7,
+          "carb_pct": 51,
+          "protein_pct": 22,
+          "fat_pct": 27,
+          "sodium_mg": 710
+         },
+         "fit": {
+          "kcal_gap_pct": 0.0,
+          "protein_ok": true
+         }
+        },
+        {
+         "meals": [
+          {
+           "slot": "sang",
+           "label": "Bữa sáng",
+           "kcal": 355,
+           "items": [
+            {
+             "name": "Ngô nếp luộc",
+             "kcal": 216,
+             "protein_g": 4.5,
+             "fat_g": 2.5,
+             "carb_g": 43.6,
+             "code": "VPF-000454",
+             "portion": "1 bắp"
+            },
+            {
+             "name": "Trứng gà ta luộc",
+             "kcal": 57,
+             "protein_g": 5.1,
+             "fat_g": 4.0,
+             "carb_g": 0.2,
+             "code": "VPF-000377",
+             "portion": "1 quả"
+            },
+            {
+             "name": "Sữa chua không đường",
+             "kcal": 61,
+             "protein_g": 3.3,
+             "fat_g": 3.7,
+             "carb_g": 3.6,
+             "code": "VPF-000387",
+             "portion": "1 hộp"
+            },
+            {
+             "name": "Dưa chuột",
+             "kcal": 21,
+             "protein_g": 1.0,
+             "fat_g": 0.1,
+             "carb_g": 3.7,
+             "code": "VPF-000202",
+             "portion": "1 phần"
+            }
+           ]
+          },
+          {
+           "slot": "trua",
+           "label": "Bữa trưa",
+           "kcal": 551,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 258,
+             "protein_g": 5.7,
+             "fat_g": 0.8,
+             "carb_g": 57.2,
+             "code": "VPF-000006",
+             "portion": "1 miệng bát"
+            },
+            {
+             "name": "Thịt lợn nạc vai luộc",
+             "kcal": 92,
+             "protein_g": 7.1,
+             "fat_g": 7.0,
+             "carb_g": 0.2,
+             "code": "VPF-000096",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Củ cải luộc",
+             "kcal": 63,
+             "protein_g": 4.4,
+             "fat_g": 0.3,
+             "carb_g": 10.7,
+             "code": "VPF-000066",
+             "portion": "1 đĩa"
+            },
+            {
+             "name": "Canh rau ngót nấu thịt",
+             "kcal": 114,
+             "protein_g": 6.0,
+             "fat_g": 9.3,
+             "carb_g": 1.7,
+             "code": "VPF-000033",
+             "portion": "1 bát"
+            },
+            {
+             "name": "Bưởi",
+             "kcal": 24,
+             "protein_g": 0.2,
+             "fat_g": 0.0,
+             "carb_g": 5.8,
+             "code": "VPF-000397",
+             "portion": "1 phần"
+            }
+           ]
+          },
+          {
+           "slot": "toi",
+           "label": "Bữa tối",
+           "kcal": 444,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 189,
+             "protein_g": 4.2,
+             "fat_g": 0.6,
+             "carb_g": 41.9,
+             "code": "VPF-000001",
+             "portion": "1 lưng bát"
+            },
+            {
+             "name": "Mực xào dứa",
+             "kcal": 203,
+             "protein_g": 14.5,
+             "fat_g": 11.1,
+             "carb_g": 11.1,
+             "code": "VPF-000167",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Ngọn su su luộc",
+             "kcal": 14,
+             "protein_g": 2.2,
+             "fat_g": 0.0,
+             "carb_g": 1.4,
+             "code": "VPF-000081",
+             "portion": "1 đĩa"
+            },
+            {
+             "name": "Táo tây",
+             "kcal": 38,
+             "protein_g": 0.4,
+             "fat_g": 0.0,
+             "carb_g": 9.0,
+             "code": "VPF-000423",
+             "portion": "1 phần"
+            }
+           ]
+          }
+         ],
+         "total": {
+          "kcal": 1350,
+          "protein_g": 58.6,
+          "fat_g": 39.4,
+          "carb_g": 190.1,
+          "carb_pct": 56,
+          "protein_pct": 17,
+          "fat_pct": 26,
+          "sodium_mg": 962
+         },
+         "fit": {
+          "kcal_gap_pct": 0.0,
+          "protein_ok": true
+         }
+        },
+        {
+         "meals": [
+          {
+           "slot": "sang",
+           "label": "Bữa sáng",
+           "kcal": 353,
+           "items": [
+            {
+             "name": "Khoai lang luộc",
+             "kcal": 155,
+             "protein_g": 1.0,
+             "fat_g": 0.3,
+             "carb_g": 37.2,
+             "code": "VPF-000449",
+             "portion": "1 củ"
+            },
+            {
+             "name": "Trứng gà luộc",
+             "kcal": 67,
+             "protein_g": 5.9,
+             "fat_g": 4.7,
+             "carb_g": 0.4,
+             "code": "VPF-000375",
+             "portion": "1 quả"
+            },
+            {
+             "name": "Sữa tươi không đường",
+             "kcal": 110,
+             "protein_g": 5.4,
+             "fat_g": 5.9,
+             "carb_g": 8.8,
+             "code": "VPF-000394",
+             "portion": "1 hộp"
+            },
+            {
+             "name": "Dưa chuột",
+             "kcal": 21,
+             "protein_g": 1.0,
+             "fat_g": 0.1,
+             "carb_g": 3.7,
+             "code": "VPF-000202",
+             "portion": "1 phần"
+            }
+           ]
+          },
+          {
+           "slot": "trua",
+           "label": "Bữa trưa",
+           "kcal": 539,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 258,
+             "protein_g": 5.7,
+             "fat_g": 0.8,
+             "carb_g": 57.2,
+             "code": "VPF-000006",
+             "portion": "1 miệng bát"
+            },
+            {
+             "name": "Thịt bò bắp luộc",
+             "kcal": 59,
+             "protein_g": 10.5,
+             "fat_g": 1.9,
+             "carb_g": 0.0,
+             "code": "VPF-000092",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Bắp cải xào",
+             "kcal": 72,
+             "protein_g": 1.5,
+             "fat_g": 5.0,
+             "carb_g": 5.4,
+             "code": "VPF-000173",
+             "portion": "1 đĩa"
+            },
+            {
+             "name": "Canh rau ngót nấu thịt",
+             "kcal": 114,
+             "protein_g": 6.0,
+             "fat_g": 9.3,
+             "carb_g": 1.7,
+             "code": "VPF-000033",
+             "portion": "1 bát"
+            },
+            {
+             "name": "Cam",
+             "kcal": 36,
+             "protein_g": 0.9,
+             "fat_g": 0.0,
+             "carb_g": 8.2,
+             "code": "VPF-000398",
+             "portion": "1 phần"
+            }
+           ]
+          },
+          {
+           "slot": "toi",
+           "label": "Bữa tối",
+           "kcal": 458,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 258,
+             "protein_g": 5.7,
+             "fat_g": 0.8,
+             "carb_g": 57.2,
+             "code": "VPF-000006",
+             "portion": "1 miệng bát"
+            },
+            {
+             "name": "Tôm nướng",
+             "kcal": 86,
+             "protein_g": 16.8,
+             "fat_g": 0.9,
+             "carb_g": 2.8,
+             "code": "VPF-000110",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Rau khoai lang xào tỏi",
+             "kcal": 114,
+             "protein_g": 4.0,
+             "fat_g": 8.0,
+             "carb_g": 6.5,
+             "code": "VPF-000178",
+             "portion": "1 đĩa"
+            }
+           ]
+          }
+         ],
+         "total": {
+          "kcal": 1350,
+          "protein_g": 64.4,
+          "fat_g": 37.7,
+          "carb_g": 189.1,
+          "carb_pct": 56,
+          "protein_pct": 19,
+          "fat_pct": 25,
+          "sodium_mg": 1529
+         },
+         "fit": {
+          "kcal_gap_pct": 0.0,
+          "protein_ok": true
+         }
+        }
+       ]
+      },
+      {
+       "id": "mon_nuoc",
+       "label": "Món nước",
+       "note": "Hợp với người quen ăn phở, bún; nước dùng nhiều muối nên ăn phần cái, chừa lại nước.",
+       "options": [
+        {
+         "meals": [
+          {
+           "slot": "sang",
+           "label": "Bữa sáng",
+           "kcal": 358,
+           "items": [
+            {
+             "name": "Bánh canh thịt gà",
+             "kcal": 337,
+             "protein_g": 12.5,
+             "fat_g": 11.0,
+             "carb_g": 46.8,
+             "code": "VPF-000215",
+             "portion": "1 bát"
+            },
+            {
+             "name": "Dưa chuột",
+             "kcal": 21,
+             "protein_g": 1.0,
+             "fat_g": 0.1,
+             "carb_g": 3.7,
+             "code": "VPF-000202",
+             "portion": "1 phần"
+            }
+           ]
+          },
+          {
+           "slot": "trua",
+           "label": "Bữa trưa",
+           "kcal": 541,
+           "items": [
+            {
+             "name": "Bún bò Nam Bộ",
+             "kcal": 429,
+             "protein_g": 23.3,
+             "fat_g": 13.3,
+             "carb_g": 53.9,
+             "code": "VPF-000220",
+             "portion": "1 bát"
+            },
+            {
+             "name": "Cà chua",
+             "kcal": 19,
+             "protein_g": 0.6,
+             "fat_g": 0.2,
+             "carb_g": 3.9,
+             "code": "VPF-000198",
+             "portion": "1 quả"
+            },
+            {
+             "name": "Thanh long",
+             "kcal": 32,
+             "protein_g": 1.0,
+             "fat_g": 0.1,
+             "carb_g": 7.0,
+             "code": "VPF-000424",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Sữa chua không đường",
+             "kcal": 61,
+             "protein_g": 3.3,
+             "fat_g": 3.7,
+             "carb_g": 3.6,
+             "code": "VPF-000387",
+             "portion": "1 hộp"
+            }
+           ]
+          },
+          {
+           "slot": "toi",
+           "label": "Bữa tối",
+           "kcal": 451,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 189,
+             "protein_g": 4.2,
+             "fat_g": 0.6,
+             "carb_g": 41.9,
+             "code": "VPF-000001",
+             "portion": "1 lưng bát"
+            },
+            {
+             "name": "Cá bống kho",
+             "kcal": 110,
+             "protein_g": 5.6,
+             "fat_g": 5.3,
+             "carb_g": 10.0,
+             "code": "VPF-000039",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Rau mùng tơi luộc",
+             "kcal": 11,
+             "protein_g": 1.6,
+             "fat_g": 0.0,
+             "carb_g": 1.1,
+             "code": "VPF-000087",
+             "portion": "1 đĩa"
+            },
+            {
+             "name": "Canh cá rô đồng nấu rau cải",
+             "kcal": 117,
+             "protein_g": 9.9,
+             "fat_g": 7.4,
+             "carb_g": 2.7,
+             "code": "VPF-000023",
+             "portion": "1 bát"
+            },
+            {
+             "name": "Bưởi",
+             "kcal": 24,
+             "protein_g": 0.2,
+             "fat_g": 0.0,
+             "carb_g": 5.8,
+             "code": "VPF-000397",
+             "portion": "1 phần"
+            }
+           ]
+          }
+         ],
+         "total": {
+          "kcal": 1350,
+          "protein_g": 63.2,
+          "fat_g": 41.7,
+          "carb_g": 180.4,
+          "carb_pct": 53,
+          "protein_pct": 19,
+          "fat_pct": 28,
+          "sodium_mg": 1769
+         },
+         "fit": {
+          "kcal_gap_pct": 0.0,
+          "protein_ok": true
+         }
+        },
+        {
+         "meals": [
+          {
+           "slot": "sang",
+           "label": "Bữa sáng",
+           "kcal": 352,
+           "items": [
+            {
+             "name": "Bún cá",
+             "kcal": 331,
+             "protein_g": 12.8,
+             "fat_g": 8.1,
+             "carb_g": 51.8,
+             "code": "HAP-221029",
+             "portion": "1 bát"
+            },
+            {
+             "name": "Dưa chuột",
+             "kcal": 21,
+             "protein_g": 1.0,
+             "fat_g": 0.1,
+             "carb_g": 3.7,
+             "code": "VPF-000202",
+             "portion": "1 phần"
+            }
+           ]
+          },
+          {
+           "slot": "trua",
+           "label": "Bữa trưa",
+           "kcal": 547,
+           "items": [
+            {
+             "name": "Bún gà",
+             "kcal": 443,
+             "protein_g": 23.4,
+             "fat_g": 15.3,
+             "carb_g": 53.0,
+             "code": "SFF-211046",
+             "portion": "1 bát"
+            },
+            {
+             "name": "Cà chua",
+             "kcal": 19,
+             "protein_g": 0.6,
+             "fat_g": 0.2,
+             "carb_g": 3.9,
+             "code": "VPF-000198",
+             "portion": "1 quả"
+            },
+            {
+             "name": "Bưởi",
+             "kcal": 24,
+             "protein_g": 0.2,
+             "fat_g": 0.0,
+             "carb_g": 5.8,
+             "code": "VPF-000397",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Sữa chua không đường",
+             "kcal": 61,
+             "protein_g": 3.3,
+             "fat_g": 3.7,
+             "carb_g": 3.6,
+             "code": "VPF-000387",
+             "portion": "1 hộp"
+            }
+           ]
+          },
+          {
+           "slot": "toi",
+           "label": "Bữa tối",
+           "kcal": 451,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 258,
+             "protein_g": 5.7,
+             "fat_g": 0.8,
+             "carb_g": 57.2,
+             "code": "VPF-000006",
+             "portion": "1 miệng bát"
+            },
+            {
+             "name": "Thịt bò xào nấm",
+             "kcal": 182,
+             "protein_g": 22.5,
+             "fat_g": 8.5,
+             "carb_g": 3.9,
+             "code": "VPF-000189",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Rau mùng tơi luộc",
+             "kcal": 11,
+             "protein_g": 1.6,
+             "fat_g": 0.0,
+             "carb_g": 1.1,
+             "code": "VPF-000087",
+             "portion": "1 đĩa"
+            }
+           ]
+          }
+         ],
+         "total": {
+          "kcal": 1350,
+          "protein_g": 71.1,
+          "fat_g": 36.7,
+          "carb_g": 184.0,
+          "carb_pct": 55,
+          "protein_pct": 21,
+          "fat_pct": 24,
+          "sodium_mg": 1957
+         },
+         "fit": {
+          "kcal_gap_pct": 0.0,
+          "protein_ok": true
+         }
+        },
+        {
+         "meals": [
+          {
+           "slot": "sang",
+           "label": "Bữa sáng",
+           "kcal": 355,
+           "items": [
+            {
+             "name": "Bún riêu cua",
+             "kcal": 334,
+             "protein_g": 9.7,
+             "fat_g": 8.1,
+             "carb_g": 55.8,
+             "code": "HAN-121048",
+             "portion": "1 bát"
+            },
+            {
+             "name": "Dưa chuột",
+             "kcal": 21,
+             "protein_g": 1.0,
+             "fat_g": 0.1,
+             "carb_g": 3.7,
+             "code": "VPF-000202",
+             "portion": "1 phần"
+            }
+           ]
+          },
+          {
+           "slot": "trua",
+           "label": "Bữa trưa",
+           "kcal": 551,
+           "items": [
+            {
+             "name": "Bún riêu cua, ốc đậu",
+             "kcal": 422,
+             "protein_g": 20.8,
+             "fat_g": 2.8,
+             "carb_g": 78.3,
+             "code": "VPF-000234",
+             "portion": "1 bát"
+            },
+            {
+             "name": "Cà chua",
+             "kcal": 19,
+             "protein_g": 0.6,
+             "fat_g": 0.2,
+             "carb_g": 3.9,
+             "code": "VPF-000198",
+             "portion": "1 quả"
+            },
+            {
+             "name": "Sữa tươi không đường",
+             "kcal": 110,
+             "protein_g": 5.4,
+             "fat_g": 5.9,
+             "carb_g": 8.8,
+             "code": "VPF-000394",
+             "portion": "1 hộp"
+            }
+           ]
+          },
+          {
+           "slot": "toi",
+           "label": "Bữa tối",
+           "kcal": 444,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 189,
+             "protein_g": 4.2,
+             "fat_g": 0.6,
+             "carb_g": 41.9,
+             "code": "VPF-000001",
+             "portion": "1 lưng bát"
+            },
+            {
+             "name": "Thịt gà xào sả",
+             "kcal": 241,
+             "protein_g": 23.2,
+             "fat_g": 16.4,
+             "carb_g": 0.1,
+             "code": "VPF-000193",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Ngọn su su luộc",
+             "kcal": 14,
+             "protein_g": 2.2,
+             "fat_g": 0.0,
+             "carb_g": 1.4,
+             "code": "VPF-000081",
+             "portion": "1 đĩa"
+            }
+           ]
+          }
+         ],
+         "total": {
+          "kcal": 1350,
+          "protein_g": 67.1,
+          "fat_g": 34.1,
+          "carb_g": 193.9,
+          "carb_pct": 57,
+          "protein_pct": 20,
+          "fat_pct": 23,
+          "sodium_mg": 1676
+         },
+         "fit": {
+          "kcal_gap_pct": 0.0,
+          "protein_ok": true
+         }
+        }
+       ]
+      },
+      {
+       "id": "it_thit",
+       "label": "Ít thịt",
+       "note": "Hợp với người muốn bớt thịt, đạm lấy từ cá, tôm, trứng và đậu phụ.",
+       "options": [
+        {
+         "meals": [
+          {
+           "slot": "sang",
+           "label": "Bữa sáng",
+           "kcal": 365,
+           "items": [
+            {
+             "name": "Ngô nếp luộc",
+             "kcal": 216,
+             "protein_g": 4.5,
+             "fat_g": 2.5,
+             "carb_g": 43.6,
+             "code": "VPF-000454",
+             "portion": "1 bắp"
+            },
+            {
+             "name": "Trứng gà luộc",
+             "kcal": 67,
+             "protein_g": 5.9,
+             "fat_g": 4.7,
+             "carb_g": 0.4,
+             "code": "VPF-000375",
+             "portion": "1 quả"
+            },
+            {
+             "name": "Sữa chua không đường",
+             "kcal": 61,
+             "protein_g": 3.3,
+             "fat_g": 3.7,
+             "carb_g": 3.6,
+             "code": "VPF-000387",
+             "portion": "1 hộp"
+            },
+            {
+             "name": "Dưa chuột",
+             "kcal": 21,
+             "protein_g": 1.0,
+             "fat_g": 0.1,
+             "carb_g": 3.7,
+             "code": "VPF-000202",
+             "portion": "1 phần"
+            }
+           ]
+          },
+          {
+           "slot": "trua",
+           "label": "Bữa trưa",
+           "kcal": 535,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 258,
+             "protein_g": 5.7,
+             "fat_g": 0.8,
+             "carb_g": 57.2,
+             "code": "VPF-000006",
+             "portion": "1 miệng bát"
+            },
+            {
+             "name": "Đậu phụ luộc",
+             "kcal": 190,
+             "protein_g": 21.8,
+             "fat_g": 10.8,
+             "carb_g": 1.4,
+             "code": "VPF-000072",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Củ cải luộc",
+             "kcal": 63,
+             "protein_g": 4.4,
+             "fat_g": 0.3,
+             "carb_g": 10.7,
+             "code": "VPF-000066",
+             "portion": "1 đĩa"
+            },
+            {
+             "name": "Bưởi",
+             "kcal": 24,
+             "protein_g": 0.2,
+             "fat_g": 0.0,
+             "carb_g": 5.8,
+             "code": "VPF-000397",
+             "portion": "1 phần"
+            }
+           ]
+          },
+          {
+           "slot": "toi",
+           "label": "Bữa tối",
+           "kcal": 450,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 189,
+             "protein_g": 4.2,
+             "fat_g": 0.6,
+             "carb_g": 41.9,
+             "code": "VPF-000001",
+             "portion": "1 lưng bát"
+            },
+            {
+             "name": "Cá diếc kho",
+             "kcal": 247,
+             "protein_g": 26.2,
+             "fat_g": 13.6,
+             "carb_g": 5.0,
+             "code": "VPF-000041",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Ngọn su su luộc",
+             "kcal": 14,
+             "protein_g": 2.2,
+             "fat_g": 0.0,
+             "carb_g": 1.4,
+             "code": "VPF-000081",
+             "portion": "1 đĩa"
+            }
+           ]
+          }
+         ],
+         "total": {
+          "kcal": 1350,
+          "protein_g": 79.4,
+          "fat_g": 37.1,
+          "carb_g": 174.7,
+          "carb_pct": 52,
+          "protein_pct": 24,
+          "fat_pct": 25,
+          "sodium_mg": 996
+         },
+         "fit": {
+          "kcal_gap_pct": 0.0,
+          "protein_ok": true
+         }
+        },
+        {
+         "meals": [
+          {
+           "slot": "sang",
+           "label": "Bữa sáng",
+           "kcal": 368,
+           "items": [
+            {
+             "name": "Củ từ luộc",
+             "kcal": 180,
+             "protein_g": 2.8,
+             "fat_g": 0.0,
+             "carb_g": 41.8,
+             "code": "VPF-000448",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Trứng gà ta luộc",
+             "kcal": 57,
+             "protein_g": 5.1,
+             "fat_g": 4.0,
+             "carb_g": 0.2,
+             "code": "VPF-000377",
+             "portion": "1 quả"
+            },
+            {
+             "name": "Sữa tươi không đường",
+             "kcal": 110,
+             "protein_g": 5.4,
+             "fat_g": 5.9,
+             "carb_g": 8.8,
+             "code": "VPF-000394",
+             "portion": "1 hộp"
+            },
+            {
+             "name": "Dưa chuột",
+             "kcal": 21,
+             "protein_g": 1.0,
+             "fat_g": 0.1,
+             "carb_g": 3.7,
+             "code": "VPF-000202",
+             "portion": "1 phần"
+            }
+           ]
+          },
+          {
+           "slot": "trua",
+           "label": "Bữa trưa",
+           "kcal": 543,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 258,
+             "protein_g": 5.7,
+             "fat_g": 0.8,
+             "carb_g": 57.2,
+             "code": "VPF-000006",
+             "portion": "1 miệng bát"
+            },
+            {
+             "name": "Mực xào dứa",
+             "kcal": 203,
+             "protein_g": 14.5,
+             "fat_g": 11.1,
+             "carb_g": 11.1,
+             "code": "VPF-000167",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Đậu cove luộc",
+             "kcal": 58,
+             "protein_g": 4.0,
+             "fat_g": 0.0,
+             "carb_g": 10.6,
+             "code": "VPF-000071",
+             "portion": "1 đĩa"
+            },
+            {
+             "name": "Bưởi",
+             "kcal": 24,
+             "protein_g": 0.2,
+             "fat_g": 0.0,
+             "carb_g": 5.8,
+             "code": "VPF-000397",
+             "portion": "1 phần"
+            }
+           ]
+          },
+          {
+           "slot": "toi",
+           "label": "Bữa tối",
+           "kcal": 439,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 189,
+             "protein_g": 4.2,
+             "fat_g": 0.6,
+             "carb_g": 41.9,
+             "code": "VPF-000001",
+             "portion": "1 lưng bát"
+            },
+            {
+             "name": "Trứng gà ngải cứu",
+             "kcal": 96,
+             "protein_g": 6.3,
+             "fat_g": 7.5,
+             "carb_g": 0.7,
+             "code": "VPF-000376",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Rau ngót luộc",
+             "kcal": 28,
+             "protein_g": 4.2,
+             "fat_g": 0.0,
+             "carb_g": 2.7,
+             "code": "VPF-000088",
+             "portion": "1 đĩa"
+            },
+            {
+             "name": "Canh bầu nấu tôm",
+             "kcal": 88,
+             "protein_g": 5.4,
+             "fat_g": 5.4,
+             "carb_g": 4.6,
+             "code": "VPF-000018",
+             "portion": "1 bát"
+            },
+            {
+             "name": "Táo tây",
+             "kcal": 38,
+             "protein_g": 0.4,
+             "fat_g": 0.0,
+             "carb_g": 9.0,
+             "code": "VPF-000423",
+             "portion": "1 phần"
+            }
+           ]
+          }
+         ],
+         "total": {
+          "kcal": 1350,
+          "protein_g": 59.2,
+          "fat_g": 35.4,
+          "carb_g": 198.1,
+          "carb_pct": 59,
+          "protein_pct": 18,
+          "fat_pct": 24,
+          "sodium_mg": 1289
+         },
+         "fit": {
+          "kcal_gap_pct": 0.0,
+          "protein_ok": true
+         }
+        },
+        {
+         "meals": [
+          {
+           "slot": "sang",
+           "label": "Bữa sáng",
+           "kcal": 378,
+           "items": [
+            {
+             "name": "Củ từ luộc",
+             "kcal": 180,
+             "protein_g": 2.8,
+             "fat_g": 0.0,
+             "carb_g": 41.8,
+             "code": "VPF-000448",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Trứng gà luộc",
+             "kcal": 67,
+             "protein_g": 5.9,
+             "fat_g": 4.7,
+             "carb_g": 0.4,
+             "code": "VPF-000375",
+             "portion": "1 quả"
+            },
+            {
+             "name": "Sữa tươi không đường",
+             "kcal": 110,
+             "protein_g": 5.4,
+             "fat_g": 5.9,
+             "carb_g": 8.8,
+             "code": "VPF-000394",
+             "portion": "1 hộp"
+            },
+            {
+             "name": "Dưa chuột",
+             "kcal": 21,
+             "protein_g": 1.0,
+             "fat_g": 0.1,
+             "carb_g": 3.7,
+             "code": "VPF-000202",
+             "portion": "1 phần"
+            }
+           ]
+          },
+          {
+           "slot": "trua",
+           "label": "Bữa trưa",
+           "kcal": 538,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 258,
+             "protein_g": 5.7,
+             "fat_g": 0.8,
+             "carb_g": 57.2,
+             "code": "VPF-000006",
+             "portion": "1 miệng bát"
+            },
+            {
+             "name": "Đậu phụ kho nấm",
+             "kcal": 194,
+             "protein_g": 22.1,
+             "fat_g": 9.0,
+             "carb_g": 6.4,
+             "code": "VPF-000048",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Rau cải ngọt xào",
+             "kcal": 62,
+             "protein_g": 1.1,
+             "fat_g": 5.0,
+             "carb_g": 3.1,
+             "code": "VPF-000175",
+             "portion": "1 đĩa"
+            },
+            {
+             "name": "Bưởi",
+             "kcal": 24,
+             "protein_g": 0.2,
+             "fat_g": 0.0,
+             "carb_g": 5.8,
+             "code": "VPF-000397",
+             "portion": "1 phần"
+            }
+           ]
+          },
+          {
+           "slot": "toi",
+           "label": "Bữa tối",
+           "kcal": 434,
+           "items": [
+            {
+             "name": "Cơm tẻ",
+             "kcal": 189,
+             "protein_g": 4.2,
+             "fat_g": 0.6,
+             "carb_g": 41.9,
+             "code": "VPF-000001",
+             "portion": "1 lưng bát"
+            },
+            {
+             "name": "Mực hấp",
+             "kcal": 95,
+             "protein_g": 17.0,
+             "fat_g": 0.8,
+             "carb_g": 4.9,
+             "code": "VPF-000080",
+             "portion": "1 phần"
+            },
+            {
+             "name": "Rau khoai lang xào tỏi",
+             "kcal": 114,
+             "protein_g": 4.0,
+             "fat_g": 8.0,
+             "carb_g": 6.5,
+             "code": "VPF-000178",
+             "portion": "1 đĩa"
+            },
+            {
+             "name": "Cam",
+             "kcal": 36,
+             "protein_g": 0.9,
+             "fat_g": 0.0,
+             "carb_g": 8.2,
+             "code": "VPF-000398",
+             "portion": "1 phần"
+            }
+           ]
+          }
+         ],
+         "total": {
+          "kcal": 1350,
+          "protein_g": 70.3,
+          "fat_g": 34.9,
+          "carb_g": 188.7,
+          "carb_pct": 56,
+          "protein_pct": 21,
+          "fat_pct": 23,
+          "sodium_mg": 1672
+         },
+         "fit": {
+          "kcal_gap_pct": 0.0,
+          "protein_ok": true
+         }
+        }
+       ]
+      }
+     ],
+     "menu_why": null,
+     "menu_source": "Viện Dinh dưỡng Quốc gia, Giá trị dinh dưỡng thực phẩm",
+     "menu_url": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an"
+    },
+    "lifestyle": {
+     "fitt": {
+      "frequency": "ít nhất 5 ngày mỗi tuần",
+      "intensity": "vừa, vẫn nói chuyện được khi tập",
+      "time": "30 phút mỗi ngày, tổng 150 phút mỗi tuần",
+      "type": "đi bộ, bơi; thêm kháng lực 2 đến 3 buổi"
+     },
+     "items": [
+      {
+       "title": "Đi bộ",
+       "text": "150 phút mỗi tuần, chẳng hạn 30 phút mỗi ngày, không nghỉ hai ngày liền. Có thể chia thành 10 đến 15 phút sau mỗi bữa ăn.",
+       "source": "QĐ 5481/QĐ-BYT, trang 28"
+      },
+      {
+       "title": "Tập kháng lực",
+       "text": "2 đến 3 buổi mỗi tuần với dây thun hoặc tạ nhẹ.",
+       "source": "QĐ 5481/QĐ-BYT, trang 28"
+      },
+      {
+       "title": "Bớt ngồi",
+       "text": "Đứng dậy đi lại sau mỗi 20 đến 30 phút ngồi.",
+       "source": "QĐ 5481/QĐ-BYT, trang 28"
+      }
+     ],
+     "monitoring": {
+      "needed": false,
+      "why": "Tiền đái tháo đường chưa cần tự đo hằng tuần; theo dõi bằng xét nghiệm định kỳ.",
+      "schedule": [],
+      "times_per_week": 0,
+      "strips_per_month": 0,
+      "targets": [],
+      "source": "QĐ 5481/QĐ-BYT, trang 56"
+     },
+     "hypo": {
+      "at_risk": false,
+      "why": "Hồ sơ không có insulin hay sulfonylurea nên ít khi hạ đường huyết.",
+      "signs": [
+       "Đói, bồn chồn, hoa mắt, vã mồ hôi, tay chân lạnh.",
+       "Khoảng 54 mg/dL: tim đập nhanh, hồi hộp, lạnh run, buồn nôn.",
+       "Dưới 50 mg/dL: bứt rứt, lú lẫn, nhìn mờ, nhức đầu, nói khó; nặng hơn có thể co giật, hôn mê."
+      ],
+      "steps": [
+       "Có máy thì đo ngay. Dưới 70 mg/dL (3,9 mmol/L) là hạ đường huyết.",
+       "Còn tỉnh và tự uống được: uống 15 đến 20 g đường glucose pha nước, hoặc ăn uống thứ có đường thay thế.",
+       "Đo lại sau 15 phút; vẫn thấp thì uống thêm một lần như trên.",
+       "Đường huyết về bình thường thì ăn nhẹ ngay để không bị hạ lại.",
+       "Lú lẫn, co giật hoặc không tự uống được: phải cấp cứu, gọi 115."
+      ],
+      "source": "QĐ 5481/QĐ-BYT, trang 40, 72"
+     },
+     "foot_care": []
+    },
+    "pharmacy": {
+     "locked": true,
+     "products": [],
+     "devices": [
+      {
+       "id": "LC:00030292",
+       "drug_id": null,
+       "name": "Máy đo đường huyết Accu-Chek",
+       "ingredient": null,
+       "manufacturer": "SANMINA",
+       "price_vnd": 1300000,
+       "unit": "Hộp",
+       "rx": false,
+       "url": "https://nhathuoclongchau.com.vn/trang-thiet-bi-y-te/may-do-duong-huyet-accu-chek-guide-mgdl-30441.html",
+       "fetched_at": "2026-12-24T22:16:10",
+       "kind": "meter",
+       "strips_per_box": null
+      },
+      {
+       "id": "LC:00041192",
+       "drug_id": null,
+       "name": "Máy đo đường huyết Premier Alpha",
+       "ingredient": null,
+       "manufacturer": "I-SENS WONJU FACTORY",
+       "price_vnd": 999000,
+       "unit": "Hộp",
+       "rx": false,
+       "url": "https://nhathuoclongchau.com.vn/trang-thiet-bi-y-te/may-do-duong-huyet-nipro-premier-alpha.html",
+       "fetched_at": "2026-12-24T22:16:13",
+       "kind": "meter",
+       "strips_per_box": null
+      },
+      {
+       "id": "LC:00028635",
+       "drug_id": null,
+       "name": "Máy đo đường huyết tự động GM3300",
+       "ingredient": null,
+       "manufacturer": "MEDIUSA",
+       "price_vnd": 1139000,
+       "unit": "Hộp",
+       "rx": false,
+       "url": "https://nhathuoclongchau.com.vn/trang-thiet-bi-y-te/may-do-duong-huyet-tu-dong-mediusa-gm3300-28936.html",
+       "fetched_at": "2026-12-24T22:16:16",
+       "kind": "meter",
+       "strips_per_box": null
+      },
+      {
+       "id": "LC:00047341",
+       "drug_id": null,
+       "name": "Yuwell 582",
+       "ingredient": null,
+       "manufacturer": "JIANGSU YUYUE",
+       "price_vnd": 690000,
+       "unit": "Hộp",
+       "rx": false,
+       "url": "https://nhathuoclongchau.com.vn/trang-thiet-bi-y-te/may-do-duong-huyet-yuwell-582.html",
+       "fetched_at": "2026-12-24T22:16:19",
+       "kind": "meter",
+       "strips_per_box": null
+      },
+      {
+       "id": "LC:00030295",
+       "drug_id": null,
+       "name": "Que thử đường huyết Accu-Chek",
+       "ingredient": null,
+       "manufacturer": "ROCHE OPREATIONS LTD.,",
+       "price_vnd": 347000,
+       "unit": "Hộp",
+       "rx": false,
+       "url": "https://nhathuoclongchau.com.vn/trang-thiet-bi-y-te/que-thu-duong-huyet-accu-chek-guide-25-que-30454.html",
+       "fetched_at": "2026-12-24T22:16:22",
+       "kind": "strip",
+       "strips_per_box": 25
+      },
+      {
+       "id": "LC:00006218",
+       "drug_id": null,
+       "name": "Que thử đường huyết Accu-Chek Active",
+       "ingredient": null,
+       "manufacturer": "ACCU CHECK",
+       "price_vnd": 232000,
+       "unit": "Hộp",
+       "rx": false,
+       "url": "https://nhathuoclongchau.com.vn/trang-thiet-bi-y-te/accu-chek-active-25s-que-thu-duong-huyet-16922.html",
+       "fetched_at": "2026-12-24T22:16:25",
+       "kind": "strip",
+       "strips_per_box": 25
+      },
+      {
+       "id": "LC:00032851",
+       "drug_id": null,
+       "name": "Que thử đường huyết Onetouch",
+       "ingredient": null,
+       "manufacturer": "NHÃN KHÁC",
+       "price_vnd": 240000,
+       "unit": "Hộp",
+       "rx": false,
+       "url": "https://nhathuoclongchau.com.vn/trang-thiet-bi-y-te/onetouch-select-plus-25-que-que-thu-duong-huyet-32971.html",
+       "fetched_at": "2026-12-24T22:16:28",
+       "kind": "strip",
+       "strips_per_box": 25
+      },
+      {
+       "id": "LC:00041193",
+       "drug_id": null,
+       "name": "Que thử đường huyết Premier",
+       "ingredient": null,
+       "manufacturer": "I-SENS, INC",
+       "price_vnd": 205000,
+       "unit": "Hộp",
+       "rx": false,
+       "url": "https://nhathuoclongchau.com.vn/trang-thiet-bi-y-te/que-do-duong-huyet-nipro-premier-hop-25-que.html",
+       "fetched_at": "2026-12-24T22:16:31",
+       "kind": "strip",
+       "strips_per_box": 25
+      },
+      {
+       "id": "LC:00028539",
+       "drug_id": null,
+       "name": "Yuwell Y330",
+       "ingredient": null,
+       "manufacturer": "JIANGSU YUYUE",
+       "price_vnd": 220000,
+       "unit": "Hộp",
+       "rx": false,
+       "url": "https://nhathuoclongchau.com.vn/trang-thiet-bi-y-te/que-thu-duong-huyet-yuwell-y330-50-que-28840.html",
+       "fetched_at": "2026-12-24T22:16:35",
+       "kind": "strip",
+       "strips_per_box": 50
+      }
+     ],
+     "note": "Chưa đủ căn cứ để tra thuốc kê đơn, chỉ hiện thiết bị theo dõi.",
+     "cost": {
+      "items": [],
+      "strips": null,
+      "range_vnd": null,
+      "missing": [],
+      "note": "Giá thuốc là giá bán buôn dự kiến doanh nghiệp công bố tại Cục Quản lý Dược, không phải giá bán lẻ; que thử theo giá niêm yết của nhà thuốc. Số viên tính theo liều thấp thường dùng hoặc liều đang dùng, liều thật do bác sĩ quyết định."
+     }
+    },
+    "safety": {
+     "passed": true,
+     "alerts": [
+      {
+       "id": "DX-02",
+       "severity": "info",
+       "message": "HbA1c nằm trong khoảng tiền đái tháo đường theo tiêu chuẩn tham chiếu.",
+       "source": "ADA Standards of Care in Diabetes 2025, Section 2 (Diagnosis and Classification)",
+       "path": "hba1c = 6.1"
+      },
+      {
+       "id": "DX-04",
+       "severity": "info",
+       "message": "Đường huyết lúc đói nằm trong khoảng rối loạn đường huyết đói.",
+       "source": "ADA Standards of Care in Diabetes 2025, Section 2 (Diagnosis and Classification)",
+       "path": "glucose_kind = fasting; glucose = 112"
+      },
+      {
+       "id": "DX-08",
+       "severity": "info",
+       "message": "BMI từ 23 ở người châu Á là một yếu tố nên cân nhắc sàng lọc đái tháo đường.",
+       "source": "ADA Standards of Care in Diabetes 2025, Section 2 (Diagnosis and Classification)",
+       "path": "bmi = 23.2"
+      },
+      {
+       "id": "DX-09",
+       "severity": "info",
+       "message": "Từ 35 tuổi nên sàng lọc đái tháo đường định kỳ.",
+       "source": "ADA Standards of Care in Diabetes 2025, Section 2 (Diagnosis and Classification)",
+       "path": "age = 55"
+      }
+     ],
+     "requires_human_review": false,
+     "reasons": []
+    },
+    "followup": {
+     "state": "Cần theo dõi",
+     "action": "Khám lại sau 3 tháng",
+     "action_id": "A1",
+     "window": "3 tháng",
+     "q_action": "A1",
+     "overridden": false,
+     "override_reason": null,
+     "education": [
+      "Ghi lại đường huyết và triệu chứng để đưa cho bác sĩ.",
+      "Kiểm tra lại đường huyết hằng năm (QĐ 5481, trang 11)."
+     ],
+     "q": {
+      "A0": -36.198,
+      "A1": -35.662,
+      "A2": -35.932,
+      "A3": -35.971
+     },
+     "simulation_only": true
+    },
+    "audit": {
+     "messages": [
+      {
+       "request_id": "req_2a9e8d74",
+       "agent": "Supervisor",
+       "status": "ok",
+       "payload": {
+        "flow": "A",
+        "image": false
+       },
+       "evidence": [],
+       "version": "2.0",
+       "latency_ms": 0.001
+      },
+      {
+       "request_id": "req_2a9e8d74",
+       "agent": "Intake",
+       "status": "ok",
+       "payload": {
+        "lab_mode": "full",
+        "symptoms": [],
+        "diagnosis": "prediabetes"
+       },
+       "evidence": [
+        "HbA1c 6,1 %: trong khoảng tiền đái tháo đường",
+        "Đường huyết đói 112 mg/dL: trong khoảng tiền đái tháo đường"
+       ],
+       "version": "2.0",
+       "latency_ms": 0.077
+      },
+      {
+       "request_id": "req_2a9e8d74",
+       "agent": "Risk",
+       "status": "ok",
+       "payload": {
+        "prob": 0.005,
+        "mode": "full",
+        "agreement": 1.0,
+        "conflict": null
+       },
+       "evidence": [
+        "Đường huyết 112: -3,91",
+        "Chỉ số khối cơ thể (BMI) 23,2: -0,66",
+        "HbA1c 6,1: -0,29"
+       ],
+       "version": "2.0",
+       "latency_ms": 11.756
+      },
+      {
+       "request_id": "req_2a9e8d74",
+       "agent": "Retina",
+       "status": "skipped",
+       "payload": {
+        "why": "không có ảnh"
+       },
+       "evidence": [],
+       "version": "2.0",
+       "latency_ms": 0.0
+      },
+      {
+       "request_id": "req_2a9e8d74",
+       "agent": "Treatment",
+       "status": "ok",
+       "payload": {
+        "status": "lifestyle",
+        "tier": "Thay đổi lối sống, kiểm tra lại hằng năm",
+        "drugs": []
+       },
+       "evidence": [],
+       "version": "2.0",
+       "latency_ms": 0.722
+      },
+      {
+       "request_id": "req_2a9e8d74",
+       "agent": "RuleGuard",
+       "status": "ok",
+       "payload": {
+        "violations": [],
+        "rules": [
+         "DX-02",
+         "DX-04",
+         "DX-08",
+         "DX-09"
+        ]
+       },
+       "evidence": [],
+       "version": "2.0",
+       "latency_ms": 0.604
+      },
+      {
+       "request_id": "req_2a9e8d74",
+       "agent": "Nutrition",
+       "status": "ok",
+       "payload": {
+        "kcal": 1350,
+        "swaps": 2,
+        "menus": 9
+       },
+       "evidence": [
+        "Bánh phở tươi -> giữ món, chỉnh khẩu phần",
+        "Cơm gạo trắng -> Cơm gạo lứt"
+       ],
+       "version": "2.0",
+       "latency_ms": 3.067
+      },
+      {
+       "request_id": "req_2a9e8d74",
+       "agent": "Lifestyle",
+       "status": "ok",
+       "payload": {
+        "items": 3,
+        "self_test_per_week": 0,
+        "hypo_risk": false
+       },
+       "evidence": [
+        "QĐ 5481/QĐ-BYT, trang 28"
+       ],
+       "version": "2.0",
+       "latency_ms": 0.066
+      },
+      {
+       "request_id": "req_2a9e8d74",
+       "agent": "Pharmacy",
+       "status": "ok",
+       "payload": {
+        "locked": true,
+        "products": 0,
+        "monthly_vnd": null
+       },
+       "evidence": [],
+       "version": "2.0",
+       "latency_ms": 0.037
+      },
+      {
+       "request_id": "req_2a9e8d74",
+       "agent": "FollowUp",
+       "status": "ok",
+       "payload": {
+        "action": "Khám lại sau 3 tháng",
+        "overridden": false
+       },
+       "evidence": [],
+       "version": "2.0",
+       "latency_ms": 0.03
+      },
+      {
+       "request_id": "req_2a9e8d74",
+       "agent": "Monitor",
+       "status": "skipped",
+       "payload": {
+        "persist": false
+       },
+       "evidence": [],
+       "version": "2.0",
+       "latency_ms": 0.0
+      }
+     ],
+     "latency_ms": 16.414,
+     "per_agent": {
+      "Supervisor": 0.001,
+      "Intake": 0.077,
+      "Risk": 11.756,
+      "Retina": 0.0,
+      "Treatment": 0.722,
+      "RuleGuard": 0.604,
+      "Nutrition": 3.067,
+      "Lifestyle": 0.066,
+      "Pharmacy": 0.037,
+      "FollowUp": 0.03,
+      "Monitor": 0.0
+     }
+    }
+   }
+  }
+ ]
+}

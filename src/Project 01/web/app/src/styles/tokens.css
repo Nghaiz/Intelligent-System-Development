@@ -1,0 +1,48 @@
+/* Bảy màu, mỗi màu bốn bậc: soft nền khối, strong mảng đặc, deep chữ và nút, solid mảng đậm chữ trắng. */
+:root {
+  --paper: #ffffff; --raised: #ffffff; --ink: #17202e; --ink-2: #55607a; --line: #e4e8f0; --field: #8a94ab;
+  --on-strong: #17202e; --on-deep: #ffffff; --danger: #c43d2b; --danger-soft: #fbe3df;
+
+  --sky-soft: #d9ecfb;    --sky: #5baae0;    --sky-deep: #0d4a78;    --sky-solid: #0d4a78;
+  --violet-soft: #e7dff8; --violet: #9c86db; --violet-deep: #47318a; --violet-solid: #47318a;
+  --honey-soft: #fdebb4;  --honey: #f0b93a;  --honey-deep: #6b4700;  --honey-solid: #6b4700;
+  --coral-soft: #fddcd1;  --coral: #f08d72;  --coral-deep: #8b2f1a;  --coral-solid: #8b2f1a;
+  --mint-soft: #cfeee6;   --mint: #4db5a1;   --mint-deep: #0a5749;   --mint-solid: #0a5749;
+  --rose-soft: #fbdce7;   --rose: #e5839f;   --rose-deep: #8a2650;   --rose-solid: #8a2650;
+  --leaf-soft: #e3efc4;   --leaf: #98bc50;   --leaf-deep: #3f5a10;   --leaf-solid: #3f5a10;
+
+  /* Biểu đồ nhiều chuỗi, đã kiểm mù màu, dùng đúng thứ tự */
+  --s1: #1f7fea; --s2: #e8553f; --s3: #0c93a0; --s4: #c98200; --s5: #7560f0; --s6: #159a62;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --hang: clamp(56px, 9vw, 128px); /* phần hình lớn thò qua ranh giới hai khối */
+  --bar: 68px;
+}
+
+[data-theme="dark"] {
+  --paper: #161c28; --raised: #212a3a; --ink: #eef2f8; --ink-2: #aeb8cb; --line: #303a4d; --field: #73809b;
+  --on-deep: #161c28; --danger: #f08a7a; --danger-soft: #472a2b;
+  --sky-soft: #1c3854;    --sky-deep: #a9d6f7;
+  --violet-soft: #342d57; --violet-deep: #d0c4f6;
+  --honey-soft: #4a3913;  --honey-deep: #f7d57f;
+  --coral-soft: #522d27;  --coral-deep: #fabdab;
+  --mint-soft: #15433f;   --mint-deep: #9be0d0;
+  --rose-soft: #4c2739;   --rose-deep: #f7b7ca;
+  --leaf-soft: #2f401b;   --leaf-deep: #cbe293;
+}
+
+/* Màu đang dùng tại một vùng. Đặt data-tone ở đâu thì từ đó xuống soft/strong/deep đổi theo. */
+:root, [data-tone="sky"] { --soft: var(--sky-soft); --strong: var(--sky); --deep: var(--sky-deep); --solid: var(--sky-solid); }
+[data-tone="violet"] { --soft: var(--violet-soft); --strong: var(--violet); --deep: var(--violet-deep); --solid: var(--violet-solid); }
+[data-tone="honey"] { --soft: var(--honey-soft); --strong: var(--honey); --deep: var(--honey-deep); --solid: var(--honey-solid); }
+[data-tone="coral"] { --soft: var(--coral-soft); --strong: var(--coral); --deep: var(--coral-deep); --solid: var(--coral-solid); }
+[data-tone="mint"] { --soft: var(--mint-soft); --strong: var(--mint); --deep: var(--mint-deep); --solid: var(--mint-solid); }
+[data-tone="rose"] { --soft: var(--rose-soft); --strong: var(--rose); --deep: var(--rose-deep); --solid: var(--rose-solid); }
+[data-tone="leaf"] { --soft: var(--leaf-soft); --strong: var(--leaf); --deep: var(--leaf-deep); --solid: var(--leaf-solid); }
+
+/* Mức của một chỉ số */
+[data-level="low"] { --level: var(--sky); --level-soft: var(--sky-soft); --level-deep: var(--sky-deep); }
+[data-level="good"] { --level: var(--mint); --level-soft: var(--mint-soft); --level-deep: var(--mint-deep); }
+[data-level="watch"] { --level: var(--honey); --level-soft: var(--honey-soft); --level-deep: var(--honey-deep); }
+[data-level="high"] { --level: var(--coral); --level-soft: var(--coral-soft); --level-deep: var(--coral-deep); }

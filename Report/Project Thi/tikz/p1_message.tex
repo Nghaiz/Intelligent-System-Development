@@ -1,0 +1,14 @@
+\begin{tikzpicture}[x=1cm,y=1cm, ten/.style={font=\small\ttfamily\bfseries, anchor=west}, gt/.style={font=\small, anchor=west, text=black!80}]
+  \node[vung=cBlue, minimum width=7.7cm, minimum height=7.0cm] at (3.75,3.1) {};
+  \node[tieude] at (3.75,6.15) {(a) Thông điệp FIPA-ACL};
+  \foreach \i/\k/\v/\c in {0/performative/inform/cRed,1/sender/RuleGuard/cBlue,2/receiver/Treatment/cBlue,3/ontology/diabetes-clinical/cPurple,4/language/JSON/cPurple,5/in-reply-to/đề xuất vòng 1/cOrange,6/content/vi phạm và nguồn/cGreen}{
+    \node[ten, text=\c!75!black] at (0.2,5.4-0.8*\i) {\k};
+    \node[hop=\c, minimum width=38mm, minimum height=6.4mm, anchor=west, font=\small] at (3.3,5.4-0.8*\i) {\v};
+  }
+  \node[vung=cTeal, minimum width=7.7cm, minimum height=7.0cm] at (12.0,3.1) {};
+  \node[tieude] at (12.0,6.15) {(b) AgentMessage của DiaNexus};
+  \foreach \i/\k/\v/\c in {0/request\_id/mã lượt phân tích/cBlue,1/agent/tác tử gửi/cBlue,2/status/{ok, warning, veto, error}/cRed,3/payload/kết quả có kiểu/cGreen,4/evidence/nguồn làm căn cứ/cOrange,5/version/phiên bản tác tử/cPurple,6/latency\_ms/thời gian xử lý/cSlate}{
+    \node[ten, text=\c!75!black] at (8.4,5.4-0.8*\i) {\k};
+    \node[hop=\c, minimum width=38mm, minimum height=6.4mm, anchor=west, font=\small] at (11.6,5.4-0.8*\i) {\v};
+  }
+\end{tikzpicture}

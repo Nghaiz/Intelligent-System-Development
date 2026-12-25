@@ -2,6 +2,11 @@
  "edges": [
   {
    "source": "supervisor",
+   "target": "end",
+   "label": "chào hỏi"
+  },
+  {
+   "source": "supervisor",
    "target": "advisor",
    "label": "ngoài phạm vi"
   },
@@ -92,11 +97,71 @@
   },
   {
    "source": "knowledge",
+   "target": "nutrition",
+   "label": "hỏi món ăn"
+  },
+  {
+   "source": "knowledge",
+   "target": "pharmacy",
+   "label": "hỏi nhà thuốc"
+  },
+  {
+   "source": "knowledge",
+   "target": "lifestyle",
+   "label": "hỏi vận động"
+  },
+  {
+   "source": "knowledge",
    "target": "rule_guard",
    "label": "soát luật"
   },
   {
    "source": "knowledge",
+   "target": "advisor",
+   "label": "viết câu trả lời"
+  },
+  {
+   "source": "nutrition",
+   "target": "pharmacy",
+   "label": "hỏi nhà thuốc"
+  },
+  {
+   "source": "nutrition",
+   "target": "lifestyle",
+   "label": "hỏi vận động"
+  },
+  {
+   "source": "nutrition",
+   "target": "rule_guard",
+   "label": "soát luật"
+  },
+  {
+   "source": "nutrition",
+   "target": "advisor",
+   "label": "viết câu trả lời"
+  },
+  {
+   "source": "pharmacy",
+   "target": "lifestyle",
+   "label": "hỏi vận động"
+  },
+  {
+   "source": "pharmacy",
+   "target": "rule_guard",
+   "label": "soát luật"
+  },
+  {
+   "source": "pharmacy",
+   "target": "advisor",
+   "label": "viết câu trả lời"
+  },
+  {
+   "source": "lifestyle",
+   "target": "rule_guard",
+   "label": "soát luật"
+  },
+  {
+   "source": "lifestyle",
    "target": "advisor",
    "label": "viết câu trả lời"
   },
@@ -123,7 +188,7 @@
   {
    "source": "critic",
    "target": "advisor",
-   "label": "viết lại"
+   "label": "chọn câu khác"
   }
  ]
 }

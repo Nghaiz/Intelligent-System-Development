@@ -1,0 +1,14 @@
+{
+ "pages_pdf": 77,
+ "chunks_before": 51164,
+ "chunks_new": 199,
+ "chunks_total": 51363,
+ "words_median": 166.0,
+ "words_max": 210,
+ "words_min": 16,
+ "sections": 15,
+ "mentions_new": 1089,
+ "embed_seconds": 33.74897861480713,
+ "seconds": 58.44215154647827,
+ "embed_reused": 51164
+}

@@ -1,0 +1,27 @@
+\subsection{Lớp tri thức lâm sàng: thuốc, nhà thuốc và thực phẩm}
+
+Lớp lâm sàng có \SL{clin_graph/nodes} nút và \SL{clin_graph/rels} cạnh, dựng từ ba nguồn:
+
+\begin{enumerate}
+  \item \textbf{Thuốc và điều kiện an toàn:} \SL{clin_graph/labels/DrugClass} nhóm thuốc, \SL{clin_graph/labels/Drug} hoạt chất và \SL{clin_graph/labels/Condition} điều kiện như khoảng eGFR, suy tim, thai kỳ, uống rượu thường xuyên. Trong \SL{clin_build/safety_edges} cạnh an toàn, \SL{clin_build/safety_from_qd5481} cạnh lấy từ Quyết định 5481, phần còn lại từ ADA/KDIGO và nhãn thuốc.
+  \item \textbf{Danh mục nhà thuốc:} \SL{clin_pharmacy/products} thuốc kê đơn và \SL{clin_pharmacy/devices} máy đo, que thử thu thập từ trang của Nhà thuốc Long Châu \cite{longchau}, kèm hoạt chất, nhà sản xuất, quy cách, địa chỉ trang và thời điểm lấy. Trang chỉ niêm yết giá cho nhóm thiết bị. Giá thuốc kê đơn lấy từ danh mục giá bán buôn dự kiến công bố tại Cục Quản lý Dược \cite{dav_gia}: \SL{clin_prices/with_declared_price} trên \SL{clin_prices/products} thuốc khớp được, trong đó \SL{clin_prices/by_match/so_dang_ky} thuốc khớp theo số đăng ký và \SL{clin_prices/by_match/ten_ham_luong} thuốc khớp theo tên và hàm lượng. Ngày công bố trải từ năm 2015 đến 2026, \SL{clin_prices/before_2020} giá có trước năm 2020, nên giao diện ghi ngày cạnh mỗi giá.
+  \item \textbf{Thực phẩm Việt Nam:} \SL{clin_build/foods} món, trong đó \SL{clin_build/foods_with_gi} món có GI và \SL{clin_build/foods_with_gl} món có GL công bố, lấy từ Viện Dinh dưỡng Thành phố Hồ Chí Minh \cite{vdd_gi} và bảng quốc tế \cite{atkinson2008gi}. \SL{clin_build/swap_pairs} cạnh \texttt{CAN\_BE\_REPLACED\_BY} nối món GI cao với món thay thế.
+\end{enumerate}
+
+Thực đơn cần thêm bảng món ăn theo khẩu phần. Từ \SL{clin_menu/source_rows} dòng của Viện Dinh dưỡng Quốc gia \cite{vdd_mon}, \SL{clin_menu/source_rejected} dòng bị loại vì năng lượng không khớp với ba chất, sau đó \SL{clin_menu/codes} món quen thuộc và hợp với người bệnh được chọn vào danh mục. Bảng này nằm ngoài đồ thị vì việc ghép món là tính toán trên ma trận số, không đi theo quan hệ.
+
+\hinhpdf{kg_clinical_map}{0.93}{Một phần lớp lâm sàng: sản phẩm, hoạt chất, nhóm thuốc, điều kiện an toàn và món ăn thay thế}{kgclin}
+
+\hinhpdf{kg_clinical_counts}{0.98}{Số nút và số cạnh của lớp lâm sàng theo loại (thang log)}{kgclincount}
+
+Lớp này nối với phần đồ thị có sẵn qua cạnh \texttt{SAME\_AS} và \texttt{MAPS\_TO} (Hình~\ref{fig:kgclin}), nên một truy vấn có thể đi từ sản phẩm trên kệ tới gen đích của hoạt chất. Ba truy vấn kiểm chứng tiêu biểu:
+
+\begin{itemize}
+  \item \textbf{Trần liều theo thận:} metformin 2.000 mg/ngày với eGFR 38 khớp cạnh \texttt{(Metformin)-[:CAUTION\_IN]->(eGFR 30 đến < 45)} và trả trần 1.000 mg/ngày. Cùng eGFR nhưng liều 1.000 mg/ngày thì không có cảnh báo.
+  \item \textbf{Thuốc có lợi cho thận:} cạnh \texttt{RECOMMENDED\_FOR} tới bệnh thận mạn trả về ức chế SGLT2 và đồng vận GLP-1.
+  \item \textbf{Đổi món:} cơm gạo trắng (GI 73) đổi sang cơm gạo lứt (GI 58), xôi nếp (GI 94) đổi sang xôi nếp ngỗng lứt (GI 63).
+\end{itemize}
+
+Bộ kiểm chứng gồm \SL{clin_safety_eval/n} tình huống thuốc có đáp án lấy từ văn bản, trong đó \SL{clin_safety_eval/negative_cases} tình huống không được phép báo động. Đồ thị trả đúng \SL{clin_safety_eval/passed}/\SL{clin_safety_eval/n}, trung vị \SL{clin_safety_eval/ms_p50} ms mỗi truy vấn. Kết quả này cho biết đồ thị khớp với văn bản, chưa phải thước đo độ chính xác lâm sàng.
+
+Lớp lâm sàng được xuất thành một tệp Cypher gồm \SL{clin_graph_check/nodes} nút và \SL{clin_graph_check/rels} cạnh, không tính các đoạn văn bản, để dựng lại trên một máy Neo4j khác. Tệp được thử bằng cách xóa lớp này rồi nạp lại hai lần liên tiếp: số nút và số cạnh giữ nguyên, lần nạp thứ hai không sinh bản trùng, cạnh nào cũng có nguồn, và truy vấn điều kiện an toàn của metformin trả đúng kết quả cũ.

@@ -1,0 +1,24 @@
+\begin{tikzpicture}[x=1cm,y=1cm, nut/.style={cau=#1, minimum size=20mm, font=\scriptsize\bfseries, inner sep=0pt, align=center}]
+  \node[nut=cRed] (sup) at (0.9,4.9) {Supervisor};
+  \node[nut=cBlue] (int) at (4.6,6.8) {Intake};
+  \node[nut=cYellow] (rg) at (8.2,6.8) {RuleGuard\\{\normalfont khẩn cấp}};
+  \node[nut=cOrange] (ris) at (11.8,6.8) {Risk};
+  \node[nut=cPink] (ret) at (15.4,6.8) {Retina};
+  \node[nut=cTeal] (kn) at (4.6,2.6) {Knowledge};
+  \node[nut=cYellow] (rg2) at (8.2,2.6) {RuleGuard\\{\normalfont soát luật}};
+  \node[nut=cPurple] (adv) at (11.8,2.6) {Advisor};
+  \node[nut=cIndigo] (cr) at (15.4,2.6) {Critic};
+  \node[hop=cGreen, minimum width=30mm, font=\scriptsize\bfseries] (sp) at (4.6,-0.4) {Nutrition, Lifestyle,\\Pharmacy};
+  \node[hop=cSlate, minimum width=26mm] (ca) at (0.9,-0.4) {Kết quả ca\\đã phân tích};
+  \node[hop=cSlate, minimum width=22mm, minimum height=11mm] (end) at (15.4,-0.4) {Câu trả lời\\có trích dẫn};
+  \draw[mui] (sup) -- (int); \draw[mui] (int) -- (rg); \draw[mui] (rg) -- (ris); \draw[mui] (ris) -- (ret);
+  \draw[mui] (sup) -- node[below left=-1mm, font=\small, align=center] {hỏi\\kiến thức} (kn);
+  \draw[mui] (rg.south) -- (8.2,5.15) -| (kn.north);
+  \draw[very thick, cNavy] (ris.south) -- (11.8,5.15) -- (8.2,5.15);
+  \draw[very thick, cNavy] (ret.south) -- (15.4,5.15) -- (11.8,5.15);
+  \draw[mui] (kn) -- (rg2); \draw[mui] (rg2) -- (adv); \draw[mui] (adv) -- (cr); \draw[mui] (cr) -- (end);
+  \draw[mui] (kn) -- (sp); \draw[mui] (sp) -- (rg2); \draw[muiM=cSlate] (ca) -- (kn);
+  \draw[muiM=cRed, dashed] (ris.north west) to[bend right=24] node[above, font=\small, text=cRed!70!black] {thiếu dữ liệu} (int.north east);
+  \draw[muiM=cRed, dashed] (cr.south west) to[bend left=24] node[below, font=\small, text=cRed!70!black] {chọn câu khác} (adv.south east);
+  \draw[muiM=cRed, dashed] (cr.north) -- (15.4,4.35) -- node[above, font=\small, text=cRed!70!black] {thiếu bằng chứng} (5.6,4.35) -- (kn.north east);
+\end{tikzpicture}

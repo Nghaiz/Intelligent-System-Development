@@ -17,14 +17,17 @@ AUTH = ("neo4j", os.environ.get("DNX_NEO4J_PASSWORD", "dianexus2026"))  # mật 
 ADDR = ("127.0.0.1", 7687)
 MAX_NODES = 400
 SKIP_LABELS = ("Chunk", "Article")
-SAMPLE = """MATCH (n) WHERE ($label IS NULL AND NOT any(l IN labels(n) WHERE l IN $skip)) OR $label IN labels(n)
-WITH n ORDER BY coalesce(n.degree, 0) DESC LIMIT $limit
+SAMPLE = """MATCH (n) WHERE (($label IS NULL AND NOT any(l IN labels(n) WHERE l IN $skip)) OR $label IN labels(n))
+  AND ($origin IS NULL OR n.origin = $origin)
+WITH n, CASE WHEN $origin IS NULL THEN coalesce(n.degree, 0) ELSE COUNT { (n)--() } END AS deg ORDER BY deg DESC LIMIT $limit
 WITH collect(n) AS ns
 UNWIND ns AS a
 OPTIONAL MATCH (a)-[r]->(b) WHERE b IN ns
 RETURN ns, collect(DISTINCT r) AS rels"""
 FIND = """MATCH (n) WHERE toLower(coalesce(n.name, n.title, '')) CONTAINS toLower($q)
 RETURN n ORDER BY size(coalesce(n.name, n.title)) LIMIT 8"""
+FIND_CLINICAL = """MATCH (n) WHERE n.origin = 'clinical' AND toLower(coalesce(n.name, n.title, '')) CONTAINS toLower($q)
+RETURN n ORDER BY size(coalesce(n.name, n.title)) LIMIT 4"""
 EXPAND = """MATCH (s) WHERE coalesce(s.id, elementId(s)) IN $ids
 MATCH p = (s)-[*1..{hops}]-(m)
 RETURN p LIMIT $limit"""
@@ -116,6 +119,13 @@ def _as_graph(nodes, rels):
     return {"nodes": [_node(n) for n in kept.values()], "links": links}
 
 
+def _catalog_of(origin):
+    lab = _read("MATCH (n) WHERE n.origin = $o UNWIND labels(n) AS l WITH l WHERE NOT l IN $skip RETURN l, count(*) AS c ORDER BY c DESC", o=origin,
+                skip=[*SKIP_LABELS, "Document"])
+    rel = _read("MATCH (n)-[r]->() WHERE n.origin = $o AND r.origin = $o RETURN type(r) AS t, count(*) AS c ORDER BY c DESC", o=origin)
+    return [{"label": r["l"], "count": r["c"]} for r in lab], [{"type": r["t"], "count": r["c"]} for r in rel]
+
+
 def _catalog():
     labels = [r["label"] for r in _read(LABELS)]
     types = [r["relationshipType"] for r in _read(TYPES)]
@@ -125,17 +135,17 @@ def _catalog():
     return sorted(lab, key=lambda d: -d["count"]), sorted(rel, key=lambda d: -d["count"])
 
 
-def overview(label=None, limit=160):
+def overview(label=None, limit=160, origin=None):
     limit = max(10, min(int(limit), 300))
-    key = (label, limit)
+    key = (label, limit, origin)
     hit = _sample_cache.get(key)
     if hit and time.time() - hit[0] < SAMPLE_TTL:
         return hit[1]
-    labels, rels = _catalog()
+    labels, rels = _catalog_of(origin) if origin else _catalog()
     if label and label not in {x["label"] for x in labels}:
         raise ValueError(f"Nhãn không có trong đồ thị: {label[:40]}")
     nodes, found = {}, {}
-    for r in _read(SAMPLE, label=label, skip=list(SKIP_LABELS), limit=limit):
+    for r in _read(SAMPLE, label=label, skip=list(SKIP_LABELS), limit=limit, origin=origin):
         _collect([r["ns"], r["rels"]], nodes, found)
     value = {"labels": labels, "relations": rels, **_as_graph(nodes, found), "cypher": [SAMPLE]}
     _sample_cache[key] = (time.time(), value)
@@ -143,15 +153,19 @@ def overview(label=None, limit=160):
 
 
 def _seeds(q):
-    """Thực thể khớp câu hỏi: ưu tiên bộ nhận thực thể của kho tri thức, chưa có thì khớp tên trực tiếp."""
+    """Thực thể khớp câu hỏi: nút lâm sàng theo tên, cộng bộ nhận thực thể của kho tri thức; chưa có thì khớp tên trực tiếp."""
+    clinical = [_node_id(r["n"]) for r in _read(FIND_CLINICAL, q=q)]
+    found = []
     if present("dnx.kb.search"):
         try:
             with heavy_turn("gazetteer", GAZETTEER_GB, "từ điển thực thể"):
-                found = need("dnx.kb.search").entities(q)
+                found = [x["id"] for x in need("dnx.kb.search").entities(q)[:8]]
         except FileNotFoundError:  # chỉ mục KB chưa dựng xong: khớp tên, Cypher hiện trên trang nói rõ đã dùng cách này
             found = []
-        if found:
-            return [x["id"] for x in found[:8]], "// thực thể từ dnx.kb.search.entities"
+    if found:
+        return clinical + found, "// thực thể từ dnx.kb.search.entities" + ("\n" + FIND_CLINICAL if clinical else "")
+    if clinical:
+        return clinical, FIND_CLINICAL
     return [_node_id(r["n"]) for r in _read(FIND, q=q)], FIND
 
 

@@ -1,0 +1,243 @@
+{
+ "nodes": 440,
+ "rels": 1749,
+ "labels": {
+  "Chunk": 199,
+  "GuidelineRule": 77,
+  "Food": 63,
+  "Product": 33,
+  "Drug": 21,
+  "Condition": 17,
+  "Guideline": 10,
+  "DrugClass": 10,
+  "Device": 9,
+  "Document": 1
+ },
+ "relations": {
+  "MENTIONS": 1089,
+  "PART_OF": 199,
+  "CITED_FROM": 176,
+  "EVIDENCED_BY": 74,
+  "CAN_BE_REPLACED_BY": 44,
+  "DISPENSED_AS": 33,
+  "CAUTION_IN": 31,
+  "MAPS_TO": 29,
+  "IN_CLASS": 21,
+  "SAME_AS": 20,
+  "RECOMMENDED_FOR": 12,
+  "HAS_TARGET": 12,
+  "CONTRAINDICATED_IN": 5,
+  "RISK_OF": 3,
+  "FROM_SOURCE": 1
+ },
+ "bridges_to_existing": {
+  "MENTIONS": 1089,
+  "MAPS_TO": 29,
+  "SAME_AS": 19,
+  "HAS_TARGET": 12,
+  "RISK_OF": 3,
+  "FROM_SOURCE": 1
+ },
+ "unmatched": [
+  [
+   "SAME_AS",
+   "DR:Empagliflozin",
+   "Empagliflozin"
+  ],
+  [
+   "SAME_AS",
+   "DR:Insulin degludec",
+   "insulin degludec"
+  ]
+ ],
+ "samples": {
+  "chong_chi_dinh_metformin": {
+   "cypher": "MATCH (d:DrugClass {name:'Metformin'})-[r:CONTRAINDICATED_IN|CAUTION_IN]->(c:Condition) RETURN type(r) AS quan_he, c.name AS dieu_kien, r.max_mg_day AS tran_mg, r.source AS nguon ORDER BY quan_he DESC, dieu_kien",
+   "rows": [
+    {
+     "quan_he": "CONTRAINDICATED_IN",
+     "dieu_kien": "eGFR < 30",
+     "tran_mg": null,
+     "nguon": "QĐ 5481/QĐ-BYT, trang 59"
+    },
+    {
+     "quan_he": "CAUTION_IN",
+     "dieu_kien": "Mang thai",
+     "tran_mg": null,
+     "nguon": "QĐ 5481/QĐ-BYT, trang 53"
+    },
+    {
+     "quan_he": "CAUTION_IN",
+     "dieu_kien": "Suy gan hoặc bệnh gan tiến triển",
+     "tran_mg": null,
+     "nguon": "Nhãn thuốc FDA, metformin hydrochloride"
+    },
+    {
+     "quan_he": "CAUTION_IN",
+     "dieu_kien": "Suy tim",
+     "tran_mg": null,
+     "nguon": "QĐ 5481/QĐ-BYT, trang 59"
+    },
+    {
+     "quan_he": "CAUTION_IN",
+     "dieu_kien": "Uống rượu thường xuyên",
+     "tran_mg": null,
+     "nguon": "QĐ 5481/QĐ-BYT, trang 59"
+    },
+    {
+     "quan_he": "CAUTION_IN",
+     "dieu_kien": "eGFR 30 đến < 45",
+     "tran_mg": 1000,
+     "nguon": "Đồng thuận ADA/KDIGO 2022 về đái tháo đường và bệnh thận mạn"
+    }
+   ]
+  },
+  "thuoc_loi_than": {
+   "cypher": "MATCH (d:DrugClass)-[r:RECOMMENDED_FOR]->(c:Condition {name:'Bệnh thận mạn'}) RETURN d.name AS nhom_thuoc, r.text AS ly_do, r.page AS trang",
+   "rows": [
+    {
+     "nhom_thuoc": "Đồng vận thụ thể GLP-1",
+     "ly_do": "Giảm tiến triển albumin niệu, dùng khi không dùng được SGLT2.",
+     "trang": 49
+    },
+    {
+     "nhom_thuoc": "Ức chế SGLT2",
+     "ly_do": "Giảm tiến triển bệnh thận mạn khi eGFR từ 30 trở lên.",
+     "trang": 49
+    }
+   ]
+  },
+  "duong_san_pham_toi_gen": {
+   "cypher": "MATCH (p:Product)<-[:DISPENSED_AS]-(d:Drug)-[:SAME_AS]->(:Compound)-[:BINDS]->(g:Gene) RETURN p.name AS san_pham, d.name AS hoat_chat, collect(DISTINCT g.name)[..4] AS gen_dich LIMIT 5",
+   "rows": [
+    {
+     "san_pham": "Thuốc Glucophage XR 1000mg",
+     "hoat_chat": "Metformin",
+     "gen_dich": [
+      "NDUFAF4",
+      "NDUFAF3",
+      "NDUFB5",
+      "NDUFA7"
+     ]
+    },
+    {
+     "san_pham": "Thuốc Glucophage 500mg",
+     "hoat_chat": "Metformin",
+     "gen_dich": [
+      "NDUFAF4",
+      "NDUFAF3",
+      "NDUFB5",
+      "NDUFA7"
+     ]
+    },
+    {
+     "san_pham": "Viên nén Metformin 850mg",
+     "hoat_chat": "Metformin",
+     "gen_dich": [
+      "NDUFAF4",
+      "NDUFAF3",
+      "NDUFB5",
+      "NDUFA7"
+     ]
+    },
+    {
+     "san_pham": "Thuốc Glucophage 850mg",
+     "hoat_chat": "Metformin",
+     "gen_dich": [
+      "NDUFAF4",
+      "NDUFAF3",
+      "NDUFB5",
+      "NDUFA7"
+     ]
+    },
+    {
+     "san_pham": "Thuốc Glucophage XR 500mg",
+     "hoat_chat": "Metformin",
+     "gen_dich": [
+      "NDUFAF4",
+      "NDUFAF3",
+      "NDUFB5",
+      "NDUFA7"
+     ]
+    }
+   ]
+  },
+  "doi_mon": {
+   "cypher": "MATCH (a:Food)-[:CAN_BE_REPLACED_BY]->(b:Food) WHERE a.gi >= 70 RETURN a.name AS mon, a.gi AS gi, b.name AS doi_sang, b.gi AS gi_moi ORDER BY gi DESC LIMIT 6",
+   "rows": [
+    {
+     "mon": "Xôi nếp",
+     "gi": 94,
+     "doi_sang": "Bún tươi",
+     "gi_moi": 51.2
+    },
+    {
+     "mon": "Xôi nếp",
+     "gi": 94,
+     "doi_sang": "Xôi nếp ngỗng lứt",
+     "gi_moi": 63
+    },
+    {
+     "mon": "Khoai tây nghiền",
+     "gi": 87,
+     "doi_sang": "Khoai sọ luộc",
+     "gi_moi": 55
+    },
+    {
+     "mon": "Cơm tấm (gạo tấm)",
+     "gi": 86,
+     "doi_sang": "Bún tươi",
+     "gi_moi": 51.2
+    },
+    {
+     "mon": "Cơm tấm (gạo tấm)",
+     "gi": 86,
+     "doi_sang": "Cơm gạo lứt",
+     "gi_moi": 58
+    },
+    {
+     "mon": "Mì sợi tươi",
+     "gi": 82,
+     "doi_sang": "Mì sợi khô, luộc",
+     "gi_moi": 46
+    }
+   ]
+  },
+  "muc_tieu": {
+   "cypher": "MATCH (t:GuidelineRule {kind:'target'})-[r:HAS_TARGET]->(x:Test {id:'T:hba1c'}) RETURN t.name AS nhom, r.text AS hba1c, t.page AS trang ORDER BY r.max",
+   "rows": [
+    {
+     "nhom": "Đái tháo đường trong thai kỳ",
+     "hba1c": "< 6,0 %",
+     "trang": 52
+    },
+    {
+     "nhom": "Trẻ, mới chẩn đoán, không có bệnh tim mạch, ít nguy cơ hạ đường huyết",
+     "hba1c": "< 6,5 %",
+     "trang": 19
+    },
+    {
+     "nhom": "Người trưởng thành, không mang thai",
+     "hba1c": "< 7,0 %",
+     "trang": 19
+    },
+    {
+     "nhom": "Người cao tuổi khỏe mạnh",
+     "hba1c": "< 7,5 %",
+     "trang": 19
+    },
+    {
+     "nhom": "Người cao tuổi nhiều bệnh, sức khỏe trung bình",
+     "hba1c": "< 8,0 %",
+     "trang": 19
+    },
+    {
+     "nhom": "Người cao tuổi nhiều bệnh phức tạp, sức khỏe kém",
+     "hba1c": "< 8,5 %",
+     "trang": 19
+    }
+   ]
+  }
+ },
+ "seconds": 2.1591949462890625
+}

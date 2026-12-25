@@ -15,7 +15,7 @@ def test_rule_table_shape():
     rows = R.load_rules()
     assert len(rows) >= 25
     assert len({r["id"] for r in rows}) == len(rows)
-    assert {r["group"] for r in rows} == {"urgent", "diagnostic", "medication", "policy", "risk"}
+    assert {r["group"] for r in rows} == {"urgent", "diagnostic", "medication", "policy", "risk", "plan"}
     for r in rows:
         assert r["severity"] in R.SEVERITY_RANK and r["source"] and r["message"]
 
@@ -87,3 +87,14 @@ def test_sorted_by_severity():
     rows = R.evaluate({"glucose": 320, "bmi": 31})
     ranks = [R.SEVERITY_RANK[r["severity"]] for r in rows]
     assert ranks == sorted(ranks, reverse=True)
+
+
+def test_prediabetes_result_does_not_erase_diabetes_range():
+    rows = R.evaluate({"hba1c": 6.8, "glucose": 110, "glucose_kind": "fasting"})
+    assert R.flags(rows)["dx_range"] == "diabetes"
+
+
+def test_high_risk_asks_for_labs_only_when_missing():
+    assert "RSK-04" in ids(risk_prob=0.9) and "RSK-08" not in ids(risk_prob=0.9)
+    done = ids(risk_prob=0.9, hba1c=8.4, hypertension=1)
+    assert "RSK-04" not in done and {"RSK-08", "RSK-05"} <= done

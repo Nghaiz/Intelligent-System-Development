@@ -1,0 +1,20 @@
+{
+ "products": 33,
+ "with_declared_price": 32,
+ "by_match": {
+  "so_dang_ky": 25,
+  "ten_ham_luong": 7
+ },
+ "missing": [
+  {
+   "id": "LC:00029793",
+   "name": "Thuốc tiêm Toujeo Solostar 300U/ml",
+   "why": "không có bản công bố đúng tên và hàm lượng"
+  }
+ ],
+ "oldest": "2015-02-12",
+ "newest": "2026-12-01",
+ "before_2020": 8,
+ "rows_fetched": 211,
+ "delay_s": 1.2
+}

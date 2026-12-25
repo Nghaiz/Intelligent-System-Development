@@ -1,0 +1,19 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[tieude] at (0.9,5.9) {Chuỗi đặc trưng};
+  \foreach \i/\t/\c in {0/tuổi/cBlue,1/BMI/cTeal,2/HbA1c/cRed,3/đường huyết/cOrange,4/huyết áp/cPurple,5/hút thuốc/cPink}
+    \node[hop=\c, minimum width=24mm, minimum height=6.6mm] (f\i) at (0.9,5.1-0.86*\i) {\t};
+  \draw[line width=1.6pt, cNavy, rounded corners=3pt] (-0.45,5.55) rectangle (2.25,2.95);
+  \draw[mui] (2.35,4.25) -- (3.7,4.25) node[midway, above, font=\small] {trượt};
+  \foreach \k in {0,1,2}{\pgfmathsetmacro{\xx}{3.9+0.38*\k}\pgfmathsetmacro{\yy}{1.0+0.18*\k}\khoibaD{\xx}{\yy}{0.55}{4.2}{0.5}{cBlue}}
+  \node[font=\small, align=center] at (4.6,0.45) {Conv1d\\bộ lọc cục bộ};
+  \draw[mui] (5.9,3.2) -- (6.7,3.2);
+  \foreach \k in {0,1,2,3}{\pgfmathsetmacro{\xx}{6.9+0.34*\k}\pgfmathsetmacro{\yy}{1.4+0.16*\k}\khoibaD{\xx}{\yy}{0.5}{3.2}{0.5}{cIndigo}}
+  \node[font=\small, align=center] at (7.7,0.45) {Conv1d\\kết hợp cụm};
+  \draw[mui] (9.2,3.2) -- (10.0,3.2);
+  \khoibaD{10.2}{1.6}{0.5}{3.0}{0.6}{cTeal}
+  \node[font=\small, align=center] at (10.6,0.45) {gộp\\toàn cục};
+  \draw[mui] (11.3,3.2) -- (12.0,3.2);
+  \node[hop=cGreen, minimum width=17mm, minimum height=15mm] (h) at (13.0,3.2) {Kết nối\\đầy đủ};
+  \node[cau=cRed, minimum size=12mm] (p) at (15.2,3.2) {$\hat p$};
+  \draw[mui] (h) -- (p);
+\end{tikzpicture}

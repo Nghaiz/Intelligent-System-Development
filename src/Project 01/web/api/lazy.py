@@ -15,7 +15,7 @@ _loaded = set()
 
 LANES = {"dnx.ml.serve": "mô hình nguy cơ", "dnx.ml.serve_retina": "mô hình võng mạc", "dnx.kb.search": "kho tri thức",
          "dnx.rules": "bộ luật", "dnx.rl.policy": "chính sách sàng lọc", "dnx.agents.graph": "hệ đa tác tử",
-         "dnx.db": "cơ sở dữ liệu"}
+         "dnx.db": "cơ sở dữ liệu", "dnx.agents.analyze": "luồng phân tích hồ sơ", "dnx.kb.clinical": "tri thức lâm sàng"}
 
 
 class Unavailable(RuntimeError):
@@ -49,18 +49,19 @@ def serving(fn):
 
 @contextmanager
 def heavy_turn(key, gb, what):
-    """Mỗi lúc một yêu cầu nặng. Lần nạp mô hình đầu đặt chỗ commit qua dnx.mem.slot; thiếu commit thì trả 503 ngay
-    chứ không treo yêu cầu, vì slot() chờ vô hạn còn nạp liều sẽ làm cả máy sập."""
+    """Chỉ lần nạp mô hình đầu phải xếp hàng và đặt chỗ commit qua dnx.mem.slot; thiếu commit thì trả 503 ngay chứ không treo
+    yêu cầu, vì slot() chờ vô hạn còn nạp liều sẽ làm cả máy sập. Đã nạp rồi thì chạy song song, để lượt hỏi đáp chờ LLM
+    không chặn trang khám."""
+    if key in _loaded:
+        yield
+        return
     if not _heavy.acquire(timeout=TURN_WAIT_S):
         raise Unavailable(f"Đang bận tác vụ nặng khác, chưa chạy được {what}.")
     try:
-        if key in _loaded:
-            yield
-            return
         free = free_commit_gb() - _reserved_gb()  # tính cả phần các làn đã đặt chỗ, nếu không slot() sẽ chờ vô hạn
-        if free < gb + COMMIT_MARGIN_GB:
+        if key not in _loaded and free < gb + COMMIT_MARGIN_GB:
             raise Unavailable(f"Chờ bộ nhớ để nạp {what}: cần {gb} GB commit, đang trống {free:.1f} GB.")
-        with slot(gb, f"web {what}"):
+        with slot(0 if key in _loaded else gb, f"web {what}"):
             yield
         _loaded.add(key)
     finally:

@@ -1,0 +1,17 @@
+\subsection{Lịch tái khám bằng Q-learning trong môi trường mô phỏng}\label{sec:rlfollow}
+
+Không có dữ liệu theo dõi bệnh nhân qua nhiều lần khám, nên tác tử \texttt{FollowUp} học trên một MDP mô phỏng. Ma trận chuyển, gánh nặng bệnh và chi phí khám là giả định thiết kế, không ước lượng từ người bệnh thật. Chúng được chọn để bốn trạng thái có bốn hành động tối ưu khác nhau, nhờ đó phép thử phân biệt được chính sách học đúng với chính sách cố định.
+
+\begin{itemize}
+  \item \textbf{Trạng thái:} ổn định, cần theo dõi, nguy cơ cao, mất kiểm soát.
+  \item \textbf{Hành động:} hẹn lại sau 12 tháng, 3 tháng, 1 tháng hoặc 2 tuần.
+  \item \textbf{Phần thưởng:} âm của gánh nặng bệnh cộng dồn giữa hai lần khám trừ chi phí một lần khám. Hẹn thưa thì bệnh có thời gian xấu đi, hẹn dày thì tốn chi phí.
+\end{itemize}
+
+MDP chỉ có bốn trạng thái và bốn hành động nên lời giải tối ưu tính được bằng lặp giá trị. Nhờ đó có một mốc đúng để kiểm tra Q-learning. Hệ số chiết khấu $\gamma$ là 0,985 cho mỗi nửa tháng, khoảng 0,70 mỗi năm. Tốc độ học giảm theo số lần thăm $n$ của ô, $\alpha=(1+n)^{-0{,}8}$; $\varepsilon$ giảm từ 1 xuống 0,2 trong 60\% số tập đầu.
+
+\hinhpdf{rl_followup}{0.95}{Q-learning tiến về lời giải tối ưu (trái) và bảng Q trung bình của mười lần học (phải), dấu * là hành động tốt nhất}{rlfollow}
+
+Sau \SL{rl_followup/episodes} tập, bảng Q trung bình của \SL{rl_followup/n_seeds} lần học cho đúng chính sách tối ưu: ổn định thì 12 tháng, cần theo dõi thì 3 tháng, nguy cơ cao thì 1 tháng, mất kiểm soát thì 2 tuần. Xét từng lần học riêng, 92,5\% số trạng thái chọn đúng hành động tối ưu; phần lệch rơi vào các hành động có giá trị gần bằng nhau, vì giá trị trung bình chỉ kém tối ưu khoảng 0,2 ($-44{,}19$ so với $-44{,}00$). Chính sách cố định tốt nhất là luôn hẹn 12 tháng, chỉ đạt $-64{,}97$.
+
+Kết quả này chứng tỏ thuật toán học đúng trên mô hình đã giả định. Nó không nói gì về hiệu quả của lịch hẹn trên người bệnh thật, vì vậy giao diện luôn gắn nhãn mô phỏng và luật an toàn có quyền rút ngắn lịch.

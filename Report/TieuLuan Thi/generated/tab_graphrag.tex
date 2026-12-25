@@ -1,0 +1,11 @@
+% Sinh bởi build.py
+\begin{tabular}{lrrrr}
+\toprule
+\makecell[l]{Phương\\pháp} & \makecell[r]{Độ phủ\\ngữ cảnh} & \makecell[r]{Độ phủ câu\\trả lời} & \makecell[r]{Ký tự\\ngữ cảnh} & Sinh (s) \\
+\midrule
+Naive RAG (cố định, dense) & 0{,}8819 & 0{,}6250 & 1{.}932 & 9{,}98 \\
+Advanced RAG (hybrid + rerank) & \textbf{1{,}0000} & 0{,}7083 & 2{.}189 & 12{,}18 \\
+GraphRAG cục bộ & 0{,}9444 & \textbf{0{,}8194} & 2{.}302 & 12{,}74 \\
+GraphRAG cục bộ + toàn cục & 0{,}9722 & 0{,}7292 & 3{.}563 & 18{,}12 \\
+\bottomrule
+\end{tabular}

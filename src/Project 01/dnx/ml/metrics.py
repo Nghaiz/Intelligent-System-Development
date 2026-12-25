@@ -39,6 +39,7 @@ def evaluate(y, p, threshold):
     return {"roc_auc": float(roc_auc_score(y, p)), "pr_auc": float(average_precision_score(y, p)),
             "f1": f1_at(y, p, threshold), "precision": tp / (tp + fp) if tp + fp else 0.0,
             "recall": tp / (tp + fn) if tp + fn else 0.0, "accuracy": (tp + tn) / len(y),
+            "balanced_accuracy": (tp / max(1, tp + fn) + tn / max(1, tn + fp)) / 2,
             "brier": float(brier_score_loss(y, p)), "ece": ece(y, p), "threshold": threshold,
             "confusion": {"tn": tn, "fp": fp, "fn": fn, "tp": tp}, "n": len(y), "positive_rate": float(y.mean())}
 
@@ -68,3 +69,25 @@ def bootstrap_auc(y, p, n=500, seed=SEED):
         pr.append(average_precision_score(y[i], p[i]))
     return {"roc_auc": [float(v) for v in np.percentile(roc, [2.5, 97.5])],
             "pr_auc": [float(v) for v in np.percentile(pr, [2.5, 97.5])], "n_boot": n}
+
+
+def _ap_counts(y, p):
+    """Hàm tính average precision từ số lần lặp của mỗi mẫu; sắp xếp một lần nên bootstrap nhanh hơn gọi sklearn."""
+    order = np.argsort(-p, kind="stable")
+    ys, last = y[order].astype(float), np.r_[np.diff(p[order]) != 0, True]
+
+    def ap(w):
+        w = w[order]
+        tp, n = np.cumsum(w * ys)[last], np.cumsum(w)[last]
+        return float(np.sum(np.diff(np.r_[0.0, tp]) * tp / np.maximum(n, 1)) / tp[-1])
+    return ap
+
+
+def paired_pr_gain(y, p_new, p_old, n=2000, seed=SEED):
+    """Mức tăng PR-AUC của p_new so với p_old và khoảng tin cậy 95 % theo bootstrap ghép cặp trên cùng mẫu."""
+    rng, new, old = np.random.default_rng(seed), _ap_counts(y, p_new), _ap_counts(y, p_old)
+    one, diff = np.ones(len(y)), []
+    for _ in range(n):
+        w = np.bincount(rng.integers(0, len(y), len(y)), minlength=len(y))
+        diff.append(new(w) - old(w))
+    return {"gain": new(one) - old(one), "ci95": [float(v) for v in np.percentile(diff, [2.5, 97.5])], "n_boot": n}

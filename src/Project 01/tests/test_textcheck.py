@@ -81,3 +81,41 @@ def test_parse_reads_fasting_without_luc():
     assert parse("đường huyết đói 140 mg/dL")["glucose_kind"] == "fasting"
     assert parse("đường máu đói 7 mmol/L")["glucose_kind"] == "fasting"
     assert parse("đường huyết 140 mg/dL")["glucose_kind"] == "random"
+
+
+def test_unit_constant_and_list_markers_are_not_figures():
+    assert C.bad_numbers("6. eGFR 38 mL/phút/1,73m² [1]", ["eGFR 38"]) == []
+    assert C.bad_numbers("eGFR 45 mL/phút/1,73 m² [1]", ["eGFR 38"]) == ["45"]
+
+
+def test_sanitize_drops_sentence_with_unsupported_number():
+    out = C.sanitize("BMI là 23 [1]. Khoảng bình thường tới 27 [1].", 1, (), ["BMI 23"])
+    assert "23" in out and "27" not in out
+
+
+def test_foreign_script_and_orphan_citations():
+    assert "language" in {p["kind"] for p in C.check("Nên khám mắt sớm 建议尽快检查 [1].", 1, [])}
+    assert C.sentences("Que thử bán tại nhà thuốc. [1][2] Hỏi dược sĩ khi mua [3].") == ["Que thử bán tại nhà thuốc [1][2].", "Hỏi dược sĩ khi mua [3]."]
+    assert C.sanitize("Uống 500 mg mỗi ngày [1]. Tuy nhiên, thuốc cần có đơn [1].", 1) == "Thuốc cần có đơn [1]."
+
+
+def test_excerpt_shows_the_sentence_the_answer_relies_on():
+    src = "Kết quả theo xét nghiệm: đạt ngưỡng. " + "HbA1c 8,4 % đạt ngưỡng đái tháo đường. " * 8 + "Metformin khi eGFR từ 30 đến dưới 45 cần bác sĩ đánh giá lại lợi ích và nguy cơ."
+    out = C.excerpt(src, "eGFR của bạn từ 30 đến dưới 45 nên metformin cần đánh giá lại [1]. Nên khám sớm [2].", 1)
+    assert out.startswith("... Metformin khi eGFR") and len(out) <= 304
+    assert C.excerpt("Nguồn ngắn.", "Câu [1].", 1) == "Nguồn ngắn."
+
+
+def test_removing_a_dose_leaves_a_whole_sentence():
+    from dnx.agents.topics import _no_dose
+    assert _no_dose("Metformin cần giảm liều khi eGFR từ 30 đến dưới 45, tối đa 1.000 mg/ngày.") == "Metformin cần giảm liều khi eGFR từ 30 đến dưới 45."
+    assert _no_dose("Sitagliptin giảm còn 50 mg/ngày khi eGFR 30 đến 50.") == "Sitagliptin giảm liều khi eGFR 30 đến 50."
+    beer = "Rượu bia có thể gây hạ đường huyết; nếu uống thì không quá 1 đến 2 đơn vị mỗi ngày, mỗi đơn vị bằng 300 mL bia."
+    assert _no_dose(beer) == beer                                              # lượng rượu bia không phải liều thuốc
+    assert _no_dose("Tiêm 10 đơn vị mỗi tối. Hạn chế rượu bia.") == "Tiêm mỗi tối. Hạn chế rượu bia."
+
+
+def test_keep_bounds_restores_the_upper_limit():
+    ev = [{"n": 1, "text": "Thuốc làm giảm HbA1c đến 2% ở liều cao nhất."}, {"n": 2, "text": "Giảm khoảng 1% đến 2% cân nặng."}]
+    assert C.keep_bounds("Nó giúp giảm HbA1c khoảng 2% [1].", ev) == "Nó giúp giảm HbA1c tối đa 2% [1]."
+    assert C.keep_bounds("Cân nặng giảm khoảng 2% [2].", ev) == "Cân nặng giảm khoảng 2% [2]."      # "1% đến 2%" là một khoảng, không phải mức trần

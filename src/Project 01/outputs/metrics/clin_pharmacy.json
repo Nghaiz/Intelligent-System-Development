@@ -1,0 +1,21 @@
+{
+ "products": 33,
+ "devices": 9,
+ "with_price": 9,
+ "rx": 33,
+ "missing": 0,
+ "by_drug": {
+  "metformin": 6,
+  "sulfonylurea": 5,
+  "sglt2": 5,
+  "dpp4": 6,
+  "glp1": 2,
+  "acarbose": 3,
+  "insulin": 6
+ },
+ "delay_s": 2.5,
+ "user_agent": "DiaNexus-KB/1.0 (academic research project)",
+ "fetched": [
+  "2026-12-24"
+ ]
+}

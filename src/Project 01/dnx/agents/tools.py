@@ -2,7 +2,7 @@
 import base64
 
 from .. import rules as rule_engine
-from . import intake_parse, llmio
+from . import findrisc, intake_parse, llmio, profile
 
 
 def _predict(profile):
@@ -18,6 +18,11 @@ def _grade(image):
 def _search(query, k=6, mode="hybrid"):
     from ..kb.search import search
     return search(query, k=k, mode=mode)
+
+
+def _rank(query, texts):
+    from ..kb.search import rank
+    return rank(query, texts)
 
 
 def _entities(text):
@@ -40,16 +45,46 @@ def _next_question(answers):
     return next_question(answers)
 
 
+def _clinical(name):
+    """Hàm của dnx.kb.clinical, nhập lười để máy chủ web khởi động nhanh và kiểm thử thay được."""
+    def fn(*a, **k):
+        from ..kb import clinical
+        return getattr(clinical, name)(*a, **k)
+    return fn
+
+
+def _recommend(state):
+    from ..rl.followup import recommend
+    return recommend(state)
+
+
+def _audit(rec, result=None):
+    from .monitor import write
+    write(rec, result)
+    return {"request_id": rec["request_id"]}
+
+
 REGISTRY = {"parse_profile": intake_parse.parse, "rl_next_question": _next_question, "llm": llmio.ask,
-            "predict": _predict, "retina_grade": _grade, "kb_search": _search, "kg_entities": _entities,
-            "kg_subgraph": _subgraph, "kb_thresholds": _thresholds, "rules_evaluate": rule_engine.evaluate}
+            "predict": _predict, "retina_grade": _grade, "kb_search": _search, "kb_rank": _rank, "kg_entities": _entities,
+            "kg_subgraph": _subgraph, "kb_thresholds": _thresholds, "rules_evaluate": rule_engine.evaluate,
+            "normalize_profile": profile.normalize, "findrisc": findrisc.score, "clin_drugs": _clinical("drugs"),
+            "clin_targets": _clinical("targets"), "clin_safety": _clinical("drug_safety"), "clin_find_food": _clinical("find_food"),
+            "clin_foods": _clinical("foods_in_group"),
+            "clin_swaps": _clinical("food_swaps"), "clin_guideline": _clinical("guideline"), "clin_products": _clinical("products"),
+            "clin_devices": _clinical("devices"), "followup_q": _recommend, "audit_write": _audit}
 TOOLS = {"Supervisor": ["llm", "rules_evaluate"],
-         "Intake": ["parse_profile", "rl_next_question", "llm"],
-         "Risk": ["predict"],
+         "Intake": ["parse_profile", "normalize_profile", "rl_next_question", "llm"],
+         "Risk": ["predict", "findrisc"],
          "Retina": ["retina_grade"],
          "Knowledge": ["kb_search", "kg_entities", "kg_subgraph", "kb_thresholds"],
-         "RuleGuard": ["rules_evaluate"],
-         "Advisor": ["llm"],
+         "RuleGuard": ["rules_evaluate", "clin_safety", "llm"],
+         "Treatment": ["clin_drugs", "clin_targets"],
+         "Nutrition": ["clin_find_food", "clin_foods", "clin_swaps", "clin_guideline"],
+         "Lifestyle": ["clin_guideline"],
+         "Pharmacy": ["clin_products", "clin_devices"],
+         "FollowUp": ["followup_q"],
+         "Monitor": ["audit_write"],
+         "Advisor": ["kb_rank", "llm", "clin_drugs", "clin_guideline"],
          "Critic": [],
          "SingleAgent": ["kb_search", "predict", "retina_grade", "llm"]}
 

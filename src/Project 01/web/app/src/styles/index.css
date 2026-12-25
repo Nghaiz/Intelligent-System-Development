@@ -1,0 +1,128 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/bricolage-grotesque/wght.css";
+@import "@fontsource/be-vietnam-pro/400.css";
+@import "@fontsource/be-vietnam-pro/600.css";
+@import "./tokens.css" layer(base);
+
+@custom-variant dark (&:is([data-theme="dark"] *));
+
+@theme {
+  --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Be Vietnam Pro", system-ui, sans-serif;
+
+  /* Bảy cỡ chữ, không thêm cỡ khác: 15 17 20 28 40 60 88 */
+  --text-*: initial;
+  --text-xs: 0.9375rem;  --text-xs--line-height: 1.5;
+  --text-sm: 0.9375rem;  --text-sm--line-height: 1.5;
+  --text-base: 1.0625rem; --text-base--line-height: 1.6;
+  --text-lg: 1.25rem;    --text-lg--line-height: 1.5;
+  --text-xl: clamp(1.4375rem, 1.3rem + 0.6vw, 1.75rem); --text-xl--line-height: 1.25;
+  --text-2xl: clamp(1.875rem, 1.5rem + 1.6vw, 2.5rem);  --text-2xl--line-height: 1.12;
+  --text-3xl: clamp(2.375rem, 1.6rem + 3vw, 3.75rem);   --text-3xl--line-height: 1.05;
+  --text-4xl: clamp(2.875rem, 1rem + 5vw, 5.5rem);  --text-4xl--line-height: 1;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@theme inline {
+  --radius-xs: 4px; --radius-sm: 6px; --radius-md: 8px; --radius-lg: 8px; --radius-xl: 8px;
+
+  --color-paper: var(--paper); --color-raised: var(--raised); --color-ink: var(--ink); --color-ink-2: var(--ink-2); --color-line: var(--line); --color-field: var(--field);
+  --color-soft: var(--soft); --color-strong: var(--strong); --color-deep: var(--deep); --color-solid: var(--solid);
+  --color-on-strong: var(--on-strong); --color-on-deep: var(--on-deep);
+  --color-danger: var(--danger); --color-danger-soft: var(--danger-soft);
+  --color-level: var(--level); --color-level-soft: var(--level-soft); --color-level-deep: var(--level-deep);
+
+  /* Tên biến của shadcn trỏ về bộ trên */
+  --color-background: var(--paper); --color-foreground: var(--ink);
+  --color-card: var(--paper); --color-card-foreground: var(--ink);
+  --color-popover: var(--raised); --color-popover-foreground: var(--ink);
+  --color-primary: var(--deep); --color-primary-foreground: var(--on-deep);
+  --color-secondary: var(--soft); --color-secondary-foreground: var(--deep);
+  --color-muted: var(--soft); --color-muted-foreground: var(--ink-2);
+  --color-accent: var(--soft); --color-accent-foreground: var(--ink);
+  --color-destructive: var(--danger); --color-border: var(--line); --color-input: var(--field); --color-ring: var(--deep);
+}
+
+@layer base {
+  * { @apply border-line; }
+  html { overflow-x: clip; scroll-padding-top: calc(var(--bar) + 72px); -webkit-text-size-adjust: 100%; }
+  html[data-text="large"] { font-size: 118.75%; }
+  body { @apply overflow-x-clip bg-paper font-sans text-base text-ink antialiased; font-synthesis: none; text-wrap: pretty; }
+  h1, h2, h3, h4, .font-display { @apply font-display font-bold; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: break-word; }
+  a, button, [role="button"], summary, label[for] { -webkit-tap-highlight-color: transparent; }
+  button:not(:disabled), [role="button"]:not([aria-disabled="true"]), summary { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--deep); outline-offset: 3px; }
+  ::selection { background: var(--strong); color: var(--on-strong); }
+  /* Lưới chưa khai cột: một cột co được, chữ dài không đẩy khối ra ngoài màn hình */
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  mark { background: var(--honey); color: var(--on-strong); padding-inline: 0.15em; }
+  img, canvas { display: block; max-width: 100%; }
+}
+
+/* Từ mép cột nội dung kéo ra tới mép màn hình */
+@utility bleed-r { margin-right: calc((min(100vw - 5rem, 80rem) - 100vw) / 2); }
+@utility bleed-l { margin-left: calc((min(100vw - 5rem, 80rem) - 100vw) / 2); }
+
+/* ---------- Khối tràn ngang ---------- */
+@layer components {
+  .band { position: relative; background-color: var(--paint); }
+  .band[data-fill="paper"] { --paint: var(--paper); }
+  .band[data-fill="soft"] { --paint: var(--soft); }
+  .band[data-fill="strong"] { --paint: var(--strong); --soft: color-mix(in oklab, #fff 42%, var(--strong)); --ink: var(--on-strong); --ink-2: color-mix(in oklab, var(--on-strong) 92%, var(--strong)); --deep: var(--on-strong); --on-deep: #fff; --line: color-mix(in oklab, var(--on-strong) 24%, var(--strong)); color: var(--ink); }
+  .band[data-fill="solid"] { --paint: var(--solid); --soft: color-mix(in oklab, #fff 20%, var(--solid)); --ink: #fff; --ink-2: color-mix(in oklab, #fff 82%, var(--solid)); --deep: #fff; --on-deep: var(--solid); --line: color-mix(in oklab, #fff 26%, var(--solid)); color: var(--ink); }
+
+  .wrap { width: min(100% - 2.5rem, 80rem); margin-inline: auto; }
+  @media (min-width: 48rem) { .wrap { width: min(100% - 5rem, 80rem); } }
+}
+
+/* Nền khối mới đi từ màu khối trước sang màu của nó khi cuộn tới */
+@keyframes band-in { from { background-color: var(--from); } to { background-color: var(--paint); } }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .band[data-blend] { animation: band-in linear both; animation-timeline: view(); animation-range: entry 0% entry 5rem; }
+  }
+}
+
+/* ---------- Chuyển động ---------- */
+@keyframes cell-drift { from { transform: translateY(-7px); } to { transform: translateY(7px); } }
+@keyframes bar-run { from { transform: scaleX(0); } 70% { transform: scaleX(0.9); opacity: 1; } to { transform: scaleX(1); opacity: 0; } }
+@keyframes figure-in { from { opacity: 0; transform: scale(0.94); } }
+@keyframes text-in { from { opacity: 0; transform: translateY(14px); } }
+.enter-figure { animation: figure-in 620ms var(--ease-out) backwards; }
+.enter-text { animation: text-in 420ms var(--ease-out) backwards; animation-delay: calc(140ms + var(--i, 0) * 60ms); }
+
+/* Chuyển trang: trang mới loang ra từ chỗ vừa bấm */
+@keyframes page-spread { from { clip-path: circle(0 at var(--px, 50vw) var(--py, 0px)); } to { clip-path: circle(var(--pr, 160vmax) at var(--px, 50vw) var(--py, 0px)); } }
+@keyframes page-fade { from { transform: translateY(var(--sy, 0px)); } to { opacity: 0; transform: translateY(var(--sy, 0px)); } }
+::view-transition-group(.page) { animation: none; }
+::view-transition-new(.page) { animation: page-spread 520ms var(--ease-in-out) both; mix-blend-mode: normal; }
+::view-transition-old(.page) { animation: page-fade 260ms linear both; mix-blend-mode: normal; z-index: -1; }
+::view-transition-group(shell-top), ::view-transition-group(shell-bottom) { z-index: 10; animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+  ::view-transition-new(.page), ::view-transition-old(.page) { animation: none; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  @page { size: A4; margin: 14mm 12mm; }
+  html { font-size: 10.5pt; }
+  :root, [data-theme="dark"], [data-tone], .band[data-fill] { --paper: #fff; --ink: #17202e; --ink-2: #3c465c; --line: #c9cfdb; --paint: #fff; --soft: #eef1f6; --deep: #17202e; --on-deep: #fff; }
+  .band { background: none !important; color: var(--ink) !important; animation: none !important; padding-block: 5mm !important; min-height: 0 !important; }
+  .band .grid { row-gap: 5mm; }
+  .band :is(.mt-10, .mt-12, .mt-14, .mt-16, .mt-20) { margin-top: 5mm; }
+  .wrap { width: 100%; }
+  .text-4xl { font-size: 24pt; } .text-3xl { font-size: 20pt; } .text-2xl { font-size: 16pt; } .text-xl { font-size: 13pt; } .text-lg { font-size: 11.5pt; }
+  h1, h2, h3 { break-after: avoid; }
+  li, tr, figure, svg { break-inside: avoid; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .band { overflow: visible !important; }
+  .lg\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [role="radiogroup"]:has(> button[role="radio"]) { background: none; padding: 0; }
+  /* Giấy chỉ giữ nút mang nội dung: hàng mở được, lựa chọn đang bật */
+  [data-slot="button"], figcaption button, button[aria-haspopup="dialog"], button[role="radio"]:not([data-state="checked"]), button[aria-pressed="false"]:not(li *, td *, .print-keep) { display: none !important; }
+}

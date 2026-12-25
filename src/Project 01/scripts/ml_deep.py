@@ -18,12 +18,15 @@ from dnx.ml.tasks import MODEL_DIR, PRED_DIR, TASKS, frame  # noqa: E402
 from dnx.runlog import log_run  # noqa: E402
 
 
+NAMES = ("mlp", "resnet", "ft_transformer")
+
+
 def run(task, dev):
     d = frame(task)
     masks = {s: (d["split"] == s).values for s in ("train", "val", "test")}
     data, n_num, cards = deep.prepare(d, masks, task)
     out = {}
-    for name in deep.BUILD:
+    for name in NAMES:
         seed_all()
         times = {}
         with timer(times, "fit"):

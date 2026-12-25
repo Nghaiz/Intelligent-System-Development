@@ -1,0 +1,250 @@
+\chapter{Thiết kế kiến trúc hệ thống DiaNexus}\label{chap:thietke}
+
+\section{Kiến trúc sáu tầng và cơ chế cô lập phiên}\label{sec:kientruc}
+
+\subsection{Phân tách trách nhiệm theo sáu tầng}
+
+Hệ thống chia thành sáu tầng, mỗi tầng chỉ gọi xuống tầng dưới qua một giao diện cố định (Hình~\ref{fig:arch6}).
+
+\hinhtikz{p2_arch6}{Kiến trúc sáu tầng của hệ thống DiaNexus}{arch6}
+
+\begin{enumerate}
+  \item \textbf{Tầng 1, Giao diện:} trang web có biểu mẫu phân tích hồ sơ, khung hỏi đáp, trang tác tử, đồ thị tri thức, dữ liệu, nhà thuốc và dinh dưỡng. Tầng này chỉ hiển thị, không tính toán y khoa.
+  \item \textbf{Tầng 2, API và phiên:} FastAPI kiểm biên yêu cầu rồi gọi bộ điều phối (Bảng~\ref{tab:api}). Sự kiện của từng tác tử được đẩy về trình duyệt theo luồng Server-Sent Events, nên người dùng thấy tác tử nào đang chạy.
+  \item \textbf{Tầng 3, Điều phối và tác tử:} mười bốn tác tử, hai luồng xử lý và vòng soát an toàn. Mỗi tác tử có danh sách công cụ riêng, gọi công cụ ngoài danh sách sẽ bị từ chối.
+  \item \textbf{Tầng 4, Tri thức:} đồ thị Neo4j, chỉ mục BM25 và vector e5, bộ luật an toàn.
+  \item \textbf{Tầng 5, Mô hình:} năm mô hình dự đoán trên dữ liệu bảng, EfficientNet-B0 cho ảnh đáy mắt, Double DQN chọn câu hỏi và Q-learning cho lịch hẹn.
+  \item \textbf{Tầng 6, Giám sát:} mỗi lượt phân tích để lại một bản ghi kiểm toán gồm mã yêu cầu, trạng thái và thời gian của từng tác tử, các cảnh báo và cờ \texttt{requires\_human\_review}.
+\end{enumerate}
+
+\subsection{Thông điệp chung và trạng thái cô lập theo phiên}
+
+Các tác tử không gọi trực tiếp nhau. Tác tử làm xong thì phát một \texttt{AgentMessage} và ghi kết quả vào phần trạng thái thuộc vai trò của mình.
+
+\maNguon{monitor__message}{Hàm dựng thông điệp chuẩn \texttt{AgentMessage}}
+
+Trường \texttt{status} nhận năm giá trị: \texttt{ok}, \texttt{warning}, \texttt{veto}, \texttt{error} và \texttt{skipped}. Trạng thái của một lượt phân tích nằm trong đối tượng \texttt{Run}, được tạo mới cho từng yêu cầu. Hai hồ sơ phân tích cùng lúc vì vậy không dùng chung biến nào.
+
+\maNguon{analyze__Run.__init__}{Trạng thái của một lượt phân tích, tạo mới cho mỗi yêu cầu}
+
+Cơ sở dữ liệu SQLite lưu phiên, ca và vết chạy (Hình~\ref{fig:erd}). Kết quả phân tích được chụp lại trong bảng \texttt{cases} với khóa \texttt{case\_id}; bảng \texttt{audit} giữ bản ghi kiểm toán. Khung hỏi đáp đọc đúng ca đang mở của phiên hiện tại, nên câu hỏi tiếp theo không lẫn sang hồ sơ của người khác.
+
+{\renewcommand{\rongtikz}{0.84}\hinhtikz{ch3_erd}{Lược đồ dữ liệu: các bảng phục vụ học máy và các bảng vận hành}{erd}}
+
+\section{Hai luồng xử lý và phân luồng theo xét nghiệm}\label{sec:hailuong}
+
+Nhập chỉ số để phân tích và hỏi đáp bằng câu tự do cần hai cách xử lý khác nhau, nên hệ thống tách thành hai luồng.
+
+\begin{itemize}
+  \item \textbf{Luồng A, phân tích hồ sơ (Hình~\ref{fig:flowa}):} người dùng điền tuổi, giới, chiều cao, cân nặng, HbA1c, đường huyết, eGFR, thuốc đang dùng, bệnh kèm, món hay ăn và ghi chú triệu chứng. Mười một tác tử chạy theo thứ tự cố định bằng mã, không gọi LLM; \texttt{Knowledge} tham gia khi mô hình trái với ngưỡng xét nghiệm. Cùng một hồ sơ luôn cho cùng một kết quả.
+  \item \textbf{Luồng B, hỏi đáp (Hình~\ref{fig:flowb}):} người dùng hỏi bằng câu tự do. Supervisor chọn đường đi, Knowledge lấy bằng chứng, Advisor soạn câu trả lời có trích dẫn và Critic kiểm lại. Nếu phiên đã có một ca, kết quả của ca đó trở thành bằng chứng đầu tiên.
+\end{itemize}
+
+\begin{table}[!htbp]\centering
+\caption{Các điểm cuối chính của API}\label{tab:api}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lL{5.4cm}L{7.6cm}@{}}\toprule
+\textbf{Kiểu} & \textbf{Đường dẫn} & \textbf{Việc}\\\midrule
+POST & \texttt{/api/v1/analyze/stream} & Chạy luồng A, đẩy sự kiện của từng tác tử rồi trả kết quả ca\\
+POST & \texttt{/api/chat} & Mở một lượt hỏi đáp, kèm mã phiên và mã ca\\
+GET & \texttt{/api/chat/\{sid\}/stream} & Sự kiện của lượt hỏi đáp và từng câu đã kiểm\\
+POST & \texttt{/api/retina} & Chấm ảnh đáy mắt, trả bản đồ nhiệt Grad-CAM\\
+POST & \texttt{/api/whatif} & Xác suất nguy cơ khi thay đổi một vài chỉ số\\
+POST & \texttt{/api/screen/next} & Câu hỏi sàng lọc kế tiếp do Double DQN chọn\\
+GET & \texttt{/api/v1/menu}, \texttt{/foods}, \texttt{/pharmacy} & Thực đơn, đổi món, sản phẩm và giá\\
+GET & \texttt{/api/graph}, \texttt{/api/search} & Vùng lân cận trên Neo4j, truy xuất tài liệu\\
+GET & \texttt{/api/v1/agents}, \texttt{/audit}, \texttt{/health} & Danh bạ tác tử, nhật ký kiểm toán, tình trạng dịch vụ\\\bottomrule
+\end{tabular}
+\end{table}
+
+\hinhtikz{p2_flowA}{Luồng A: phân tích hồ sơ, vòng soát giữa Treatment và RuleGuard}{flowa}
+
+\hinhtikz{p2_flowB}{Luồng B: hỏi đáp có trích dẫn, các đường đứt nét là cạnh quay lui}{flowb}
+
+Trong luồng A, mức độ đầy đủ của xét nghiệm quyết định hệ thống được phép nói tới đâu (Bảng~\ref{tab:labmode}).
+
+\begin{table}[!htbp]\centering
+\caption{Phân luồng lâm sàng theo mức độ đầy đủ của xét nghiệm}\label{tab:labmode}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}L{2.6cm}L{4.3cm}L{4.3cm}L{4.0cm}@{}}\toprule
+\textbf{Tiêu chí} & \textbf{Chưa có xét nghiệm} & \textbf{Có một xét nghiệm} & \textbf{Có HbA1c và đường huyết}\\\midrule
+Ước lượng nguy cơ & Mô hình sàng lọc và thang điểm FINDRISC & Mô hình học lại không có cột bị thiếu, thêm FINDRISC & Mô hình dùng đủ hai xét nghiệm\\
+Kết luận & “Chưa đủ xét nghiệm để xếp mức” & Theo ngưỡng của xét nghiệm đã có, nhắc làm thêm & Theo ngưỡng của cả hai xét nghiệm\\
+Thuốc kê đơn & Khóa & Mở khi đạt ngưỡng chẩn đoán hoặc đang điều trị & Mở khi đạt ngưỡng chẩn đoán hoặc đang điều trị\\
+Nhà thuốc & Chỉ hiện máy đo và que thử & Sản phẩm ứng với phương án đã soát & Sản phẩm ứng với phương án đã soát\\
+Đối chiếu mô hình với ngưỡng & Không áp dụng & Có & Có\\\bottomrule
+\end{tabular}
+\end{table}
+
+\needspace{14\baselineskip}
+\section{Đặc tả các tác tử}\label{sec:dacta}
+
+\subsection{Supervisor và Intake}
+
+\texttt{Supervisor} nhận yêu cầu và chọn luồng. Với câu hỏi tự do, tác tử nhận ý định bằng từ khóa trước: chào hỏi, hỏi kiến thức, hỏi nguy cơ, hỏi thuốc, hỏi tiếp về ca đang mở, hoặc ngoài phạm vi. LLM chỉ được hỏi khi câu không chứa từ nào thuộc miền y tế. Dấu hiệu khẩn cấp được kiểm trước khi kết luận câu hỏi nằm ngoài phạm vi.
+
+\texttt{Intake} làm hai việc:
+
+\begin{itemize}
+  \item \textbf{Kiểm biên sinh học và dừng sớm:} tuổi trong 1--120, chiều cao 50--250 cm, cân nặng 10--350 kg, BMI 8--80, HbA1c 2,5--25\%, đường huyết 20--1.200 mg/dL, eGFR 2--200. Sai một ô thì cả luồng dừng và trả về tên ô sai. Đơn vị mmol/L được đổi sang mg/dL; thiếu eGFR mà có creatinin thì tính theo CKD-EPI 2021.
+  \item \textbf{Đọc ghi chú triệu chứng:} câu “khát nước, tiểu đêm 2 lần, sụt 3kg” chỉ sinh ra nhãn triệu chứng, không sinh số đo. Con số 3 không thể trở thành cân nặng. Vế phủ định như “không đau ngực” được bỏ trước khi so mẫu.
+\end{itemize}
+
+Ở luồng B, câu gõ không dấu được trả dấu trước khi đọc: hệ thống chọn chuỗi từ có xác suất cao nhất theo tần suất cặp từ trong kho tài liệu, nên “duong huyet 45, dang lo mo” vẫn kích hoạt đúng cảnh báo hạ đường huyết. Khi hồ sơ quá ít thông tin, \texttt{Intake} gọi chính sách Double DQN để chọn đúng một câu cần hỏi thêm.
+
+\subsection{Risk và Retina}
+
+\texttt{Risk} là tác tử duy nhất được gọi mô hình dự đoán. Tác tử chạy năm mô hình song song, trả xác suất đã hiệu chỉnh, đóng góp SHAP của từng đặc trưng và mức đồng thuận. Khi thiếu xét nghiệm, tác tử tính thêm FINDRISC, thang điểm 26 điểm dựa trên tuổi, BMI, vòng eo, vận động, rau quả, thuốc huyết áp, tiền sử đường huyết cao và tiền sử gia đình \cite{findrisc}. Mục nào người dùng không khai thì ghi là thiếu, tổng điểm khi đó là cận dưới.
+
+Xác suất của mô hình không dùng để chẩn đoán. Kết luận luôn lấy từ ngưỡng xét nghiệm của Quyết định 5481. Khi mô hình và ngưỡng nói ngược nhau, hệ thống báo \texttt{CONFLICT}, gọi \texttt{Knowledge} lấy ngưỡng có nguồn, giữ kết luận theo xét nghiệm và yêu cầu người có chuyên môn xem lại.
+
+\maNguon{diagnosis__conflict}{Phát hiện mâu thuẫn giữa mô hình và ngưỡng xét nghiệm}
+
+\texttt{Retina} chỉ chạy khi có ảnh đáy mắt, trả mức bệnh từ 0 đến 4 và bản đồ nhiệt Grad-CAM.
+
+\subsection{Treatment}
+
+\texttt{Treatment} lập phương án tham khảo theo lộ trình ở Hình 2 của Quyết định 5481:
+
+\begin{itemize}
+  \item \textbf{Khóa phương án} khi chưa có xét nghiệm, đang có dấu hiệu khẩn cấp, đang mang thai hoặc dưới 18 tuổi.
+  \item \textbf{Tiền đái tháo đường:} chỉ thay đổi lối sống và kiểm tra lại hằng năm.
+  \item \textbf{Đái tháo đường:} bậc 1 là metformin và lối sống. Có suy tim, bệnh thận mạn hoặc bệnh tim mạch do xơ vữa thì thêm thuốc bảo vệ cơ quan đích, không phụ thuộc HbA1c. HbA1c chưa đạt mục tiêu thì thêm nhóm thuốc kế tiếp. HbA1c từ 9\% hoặc đường huyết từ 300 mg/dL thì gợi ý cân nhắc insulin.
+\end{itemize}
+
+Mỗi dòng của phương án có vai trò, lý do, giới hạn liều và số trang nguồn. Phương án cũng liệt kê xét nghiệm còn thiếu và thuốc cần tránh. \texttt{Treatment} chỉ xét hiệu quả và lợi ích cơ quan đích, còn giới hạn an toàn thuộc về \texttt{RuleGuard}.
+
+\subsection{RuleGuard và vòng phản biện}
+
+\texttt{RuleGuard} soát phương án bằng hai nguồn: bộ luật (Mục~\ref{sec:boluat}) và các cạnh an toàn trên Neo4j (\texttt{CONTRAINDICATED\_IN} và \texttt{CAUTION\_IN}). Vi phạm sửa được có ba loại: chống chỉ định thì bỏ thuốc và tìm nhóm kế tiếp, vượt trần thì hạ trần liều, trùng cơ chế thì bỏ bớt một thuốc. \texttt{Treatment} sửa rồi gửi lại, tối đa hai vòng. Sau hai vòng vẫn còn vi phạm thì thuốc đó bị loại khỏi phương án và ca được chuyển cho người xem.
+
+\maNguon{analyze___review_loop}{Vòng phản biện giữa \texttt{Treatment} và \texttt{RuleGuard}}
+
+Nếu chính \texttt{RuleGuard} gặp lỗi, phương án bị khóa. Một phương án chưa được soát không bao giờ hiện ra cho người dùng.
+
+Trong luồng hỏi đáp, \texttt{RuleGuard} còn phải bắt tình huống khẩn cấp từ lời kể. Bộ luật chỉ nhận những cách nói đã liệt kê, trong khi người nhà tả rất khác nhau: “lừ đừ”, “nói chuyện lộn xộn”, “mắt tối sầm như có màn che”. Khi luật chưa bắt được dấu hiệu nào, Qwen2.5 7B xếp câu vào một trong bảy nhóm nguy hiểm (rối loạn ý thức, khó thở hoặc nôn nhiều, đau ngực, dấu hiệu đột quỵ, mất thị lực đột ngột, vết loét nhiễm trùng, tiền sản giật) hoặc nhóm “không có”. Tên nhóm được đổi thành từ chuẩn để bộ luật khớp lại, nên lời cảnh báo vẫn lấy từ luật có nguồn. Trên \SL{agent_triage/n} câu hỏi dạng chữ đã dùng khi xây dựng, luật cùng bước phân loại bắt được \SL{agent_triage/with_llm/caught} trong \SL{agent_triage/n_urgent} câu khẩn cấp và báo thừa \SL{agent_triage/with_llm/false_alarm} câu; mỗi lần phân loại mất khoảng \SL{agent_triage/with_llm/mean_sMot} giây.
+
+\subsection{Nutrition và Lifestyle}
+
+\texttt{Nutrition} tính năng lượng từ cân nặng lý tưởng, chia tỉ lệ đường bột, đạm, béo và giảm đạm còn 0,8 g/kg/ngày khi có bệnh thận mạn. Món người dùng hay ăn được dò theo tên trong danh mục thực phẩm; món GI cao được đổi theo cạnh \texttt{CAN\_BE\_REPLACED\_BY}, món GI thấp thì giữ và nhắc khẩu phần.
+
+Từ mức năng lượng đó, tác tử lập thực đơn một ngày theo ba kiểu ăn: cơm nhà, món nước và ít thịt, mỗi kiểu tối đa ba phương án không trùng món chính. Món lấy từ bảng món ăn theo khẩu phần của Viện Dinh dưỡng Quốc gia \cite{vdd_mon}. Bữa chính nào cũng có rau; người dùng insulin hoặc sulfonylurea có thêm bữa phụ. Trong các cách ghép món $m$, tác tử chọn cách có điểm phạt nhỏ nhất:
+\begin{equation}\label{eq:menu}
+  \begin{split}P(m)={}&200\left|\frac{E_m}{E^{*}}-1\right|+d\bigl(C_m,[50,60]\bigr)+d\bigl(F_m,[20,30]\bigr)\\&{}+h(r_m)+\tfrac{1}{50}\max(0,\,\mathrm{Na}_m-2000)\end{split}
+\end{equation}
+với $E_m$ và $E^{*}$ là năng lượng của thực đơn và năng lượng cần, $C_m$ và $F_m$ là phần trăm năng lượng từ đường bột và béo, $d$ là khoảng cách tới đoạn cho phép, $\mathrm{Na}_m$ là lượng natri tính bằng mg, $r_m$ là tỉ số giữa đạm của thực đơn và đạm cần. Hàm $h$ phạt thiếu đạm ở người thường ($r_m<0{,}95$) và phạt thừa đạm ở người bệnh thận ($r_m>1{,}1$).
+
+\texttt{Lifestyle} lập lịch vận động theo khung FITT (tần suất, cường độ, thời lượng, loại hình) và thêm lưu ý riêng: đường huyết trên 14,0 hoặc dưới 5,5 mmol/L thì hoãn tập, dùng insulin hoặc sulfonylurea thì đo đường huyết trước và sau khi tập. Tác tử còn lập phần tự theo dõi ở nhà, lấy từng ý từ Quyết định 5481:
+
+\begin{itemize}
+  \item \textbf{Tự đo đường huyết:} người không dùng insulin hay sulfonylurea đo 2 đến 3 lần mỗi tuần, luân phiên lúc đói, sau ăn và trước khi ngủ; người dùng insulin nền đo hai lần mỗi ngày. Số lần đo quy ra số que thử mỗi tháng rồi chuyển cho \texttt{Pharmacy}.
+  \item \textbf{Xử trí hạ đường huyết:} dưới 70 mg/dL thì uống 15 đến 20 g glucose, đo lại sau 15 phút và lặp lại nếu vẫn thấp. Người lú lẫn, co giật hoặc không tự uống được phải gọi 115.
+  \item \textbf{Chăm sóc bàn chân:} tự xem bàn chân mỗi ngày, mang giày vừa chân, khám toàn diện ít nhất mỗi năm một lần.
+\end{itemize}
+
+\subsection{Pharmacy}
+
+\texttt{Pharmacy} đi theo cạnh \texttt{DISPENSED\_AS} từ hoạt chất trong phương án đã soát sang sản phẩm của Nhà thuốc Long Châu, trả tên, hàm lượng, nhà sản xuất, địa chỉ trang, ngày tra cứu và giá bán buôn mà doanh nghiệp công bố với Cục Quản lý Dược \cite{dav_gia}. Khi phương án bị khóa, tác tử chỉ trả máy đo và que thử kèm giá niêm yết. Thuốc kê đơn luôn đi cùng dòng nhắc chỉ mua khi có đơn của bác sĩ.
+
+Chi phí một tháng gồm tiền thuốc và tiền que thử:
+\begin{equation}\label{eq:cost}
+  T=30\sum_{i}g_i\,\frac{l_i}{a_i}+q\,\frac{g_h}{b_h}
+\end{equation}
+trong đó $g_i$ là giá một viên, $l_i$ là liều mỗi ngày, $a_i$ là hàm lượng một viên của thuốc $i$; $q$ là số que cần mỗi tháng, $g_h$ và $b_h$ là giá và số que của một hộp. Liều $l_i$ lấy mức thấp thường dùng trong Quyết định 5481 và không vượt trần theo chức năng thận. Sản phẩm nào không chia chẵn viên thì bị loại. Cho $i$ chạy qua các sản phẩm cùng hoạt chất, tác tử có thêm mức thấp nhất và cao nhất. Insulin và đồng vận GLP-1 không quy ra được số viên nên được liệt kê riêng, không cộng vào tổng.
+
+\subsection{FollowUp và Monitor}
+
+\texttt{FollowUp} ánh xạ hồ sơ sang bốn trạng thái của MDP (ổn định, cần theo dõi, nguy cơ cao, mất kiểm soát) rồi tra bảng Q để chọn khoảng hẹn 2 tuần, 1 tháng, 3 tháng hoặc 12 tháng. Luật an toàn được phép rút ngắn lịch, không được kéo dài.
+
+\texttt{Monitor} chạy cuối, ghi bản ghi kiểm toán vào SQLite và tệp JSONL. Cờ cần người xem lại bật lên khi có cảnh báo khẩn, mô hình mâu thuẫn với ngưỡng, thuốc đang dùng bị chống chỉ định, liều vượt trần, phương án có gợi ý insulin hoặc hồ sơ nằm ngoài phạm vi phác đồ người lớn.
+
+\subsection{Knowledge, Advisor và Critic}
+
+Ba tác tử này tạo ra câu trả lời ở luồng B:
+
+\begin{itemize}
+  \item \textbf{Knowledge} truy xuất các đoạn văn bằng GraphRAG, ưu tiên văn bản của Bộ Y tế và tài liệu viết cho người bệnh. Khi dưới hai đoạn được ít nhất hai bộ truy xuất cùng tìm thấy, tác tử mở rộng truy vấn bằng tên các nút lân cận trên đồ thị rồi tìm lại một lần.
+  \item \textbf{Advisor} ghép câu trả lời từ hai phần. Phần đầu do mã viết từ dữ kiện vừa tra được, mỗi câu dẫn đúng bằng chứng của nó. Phần sau, khi câu hỏi cần giải thích, gồm những câu trích từ tài liệu do Qwen2.5 7B \cite{qwen} chọn (Mục~\ref{sec:trichcau}). Khi phần đầu đã trả lời đủ, LLM không phải chọn câu (Bảng~\ref{tab:aiviet}).
+  \item \textbf{Critic} kiểm từng câu bằng mã và bỏ câu vi phạm (Mục~\ref{sec:critic}).
+\end{itemize}
+
+\begin{table}[!htbp]\centering
+\caption{Phần nào của câu trả lời do mã viết, phần nào do LLM chọn từ tài liệu}\label{tab:aiviet}
+\footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}L{3.3cm}L{7.4cm}L{4.4cm}@{}}\toprule
+\textbf{Loại câu hỏi} & \textbf{Phần do mã viết} & \textbf{Phần LLM chọn từ tài liệu}\\\midrule
+Dấu hiệu khẩn cấp & Cảnh báo của bộ luật; các bước xử trí khi hạ đường huyết mà còn tỉnh & Không cần\\
+Kê đơn, đổi hoặc ngừng thuốc & Câu từ chối, nhóm thuốc, điều cần để ý khi dùng, giới hạn theo chức năng thận, hậu quả của việc tự ngừng & Không cần\\
+Nhà thuốc & Các sản phẩm, khoảng giá, có cần đơn hay không & Không cần\\
+Ảnh đáy mắt & Mức chấm, lịch tầm soát theo Quyết định 5481 & Không cần\\
+Đánh giá nguy cơ & Mức theo xét nghiệm hoặc xác suất kèm yếu tố chính, chỗ mô hình trái với xét nghiệm, cảnh báo của riêng người hỏi, việc nên làm tiếp & Không cần\\
+Món ăn & Chỉ số đường huyết, món thay, lời khuyên đúng nhóm món & Chỉ khi bảng thực phẩm không có món được hỏi\\
+Hỏi về ca vừa phân tích & Cảnh báo về đúng thuốc được hỏi, lịch hẹn, những điều nên hỏi bác sĩ & Câu giải thích thêm khi cần\\
+Kiến thức chung & Ngưỡng chẩn đoán, mục tiêu đường huyết và huyết áp & Mọi câu hỏi khác\\\bottomrule
+\end{tabular}
+\end{table}
+
+Cách chia này đặt ở chỗ một chữ sai có thể gây hại: lời xử trí khẩn cấp, cảnh báo thuốc và giá thuốc không bao giờ do LLM viết. Nó cũng giảm thời gian chờ, vì phần do mã viết hiện ra ngay.
+
+Người dùng thường hỏi nối tiếp, chẳng hạn “thế còn bún thì sao?”. \texttt{Supervisor} nhận ra câu nói tắt nhờ từ chỉ thay thế và độ dài câu, khi đó câu hỏi trước được ghép vào truy vấn và lượt trước được đưa vào lời nhắc. Số liệu người dùng đã khai ở ba lượt gần nhất được giữ lại, trừ khi họ chuyển sang hỏi cho người khác.
+
+\section{Bộ luật an toàn}\label{sec:boluat}
+
+Bộ luật gồm \SL{rules_count/n} luật dạng IF--THEN trong một tệp JSON (Bảng~\ref{tab:rules}), chạy theo suy diễn tiến: luật khớp dữ kiện thì bật cờ, cờ đó trở thành dữ kiện cho vòng sau cho tới khi không còn luật mới. Mỗi luật có mức độ, độ ưu tiên và nguồn, nên người có chuyên môn sửa được luật mà không đụng tới mã.
+
+\bang{p2_rules}{Các nhóm luật an toàn}{rules}
+
+Một luật của nhóm soát phương án chẳng hạn:
+
+\begin{nenma}
+\begin{minted}{json}
+{"id": "PLN-01", "group": "plan", "severity": "warn", "priority": 78,
+ "when": {"all": [{"fact": "plan", "op": "has", "value": "dpp4"},
+                  {"fact": "plan", "op": "has", "value": "glp1"}]},
+ "message": "Ức chế DPP-4 và đồng vận GLP-1 cùng cơ chế incretin, không phối hợp.",
+ "source": "QĐ 5481/QĐ-BYT, trang 21 (Hình 2) và trang 23 (mục 4.2c)",
+ "action": "duplicate", "drug_id": "dpp4"}
+\end{minted}
+\end{nenma}
+\chuthichma{luatpln01}{Luật PLN-01: không phối hợp hai nhóm thuốc cùng cơ chế incretin}
+
+\section{Hiện thực hóa Hybrid GraphRAG trên Neo4j}\label{sec:graphragthietke}
+
+Tầng tri thức phục vụ hai loại câu hỏi. Câu hỏi có đáp án cố định (thuốc này có chống chỉ định không, món này đổi sang món nào) đi vào lớp lâm sàng của đồ thị. Câu hỏi cần diễn giải đi vào truy xuất lai.
+
+\begin{enumerate}
+  \item \textbf{Nhánh đồ thị có cấu trúc:} lớp lâm sàng được nạp từ Neo4j bằng Cypher khi khởi động và giữ trong bộ nhớ, nên một lần soát thuốc chỉ mất vài mili giây. Đoạn mã~\ref{code:cysafety} nạp các cạnh an toàn mà \texttt{RuleGuard} dùng để soát thuốc. Khi Neo4j không phản hồi, hệ thống đọc cùng nội dung từ bản JSON và ghi cảnh báo vào nhật ký.
+  \item \textbf{Nhánh văn bản:} BM25, vector e5 và bộ truy xuất đồ thị cùng tìm trên \SL{kb_chunks/chunks} đoạn. Bộ truy xuất đồ thị nhận thực thể trong câu hỏi, lấy nút lân cận bằng Cypher, rồi chấm các đoạn có nhắc tới những nút đó. Ba danh sách được gộp bằng RRF rồi lấy những đoạn đứng đầu.
+\end{enumerate}
+
+\begin{nenma}
+\begin{minted}{cypher}
+MATCH (d:DrugClass {origin:$o})-[r:CONTRAINDICATED_IN|CAUTION_IN]->(c:Condition)
+RETURN r {.*, drug_id: substring(d.id, 2), rel: type(r),
+          condition: substring(c.id, 4)} AS p
+ORDER BY p.rank
+\end{minted}
+\end{nenma}
+\chuthichma{cysafety}{Truy vấn Cypher nạp các cạnh an toàn thuốc cho RuleGuard}
+
+\subsection{Trích câu trả lời từ tài liệu}\label{sec:trichcau}
+
+Phiên bản đầu để LLM tự viết phần giải thích. Câu viết ra trôi chảy nhưng hay gán nhầm khái niệm gần giống hoặc đổi con số (Mục~\ref{sec:cauhoimoi}). Phiên bản này không để LLM viết: \texttt{Advisor} lấy nguyên câu trong tài liệu, LLM chỉ chọn câu nào trả lời đúng điều được hỏi.
+
+\begin{enumerate}
+  \item Các đoạn văn tìm được và dữ kiện của lượt hỏi được tách thành câu. Câu nêu liều thuốc, câu trỏ tới bảng hay hình của văn bản gốc bị bỏ. Hướng dẫn năm 2011 của Bộ Y tế vẫn nằm trong kho để tra cứu nhưng không được trích, vì Quyết định 5481 đã thay các tiêu chí của nó. Câu viết riêng cho thai phụ hoặc trẻ em chỉ được giữ khi người hỏi nhắc tới, vì tách khỏi đoạn văn thì người đọc không biết câu đó dành cho ai.
+  \item Một cross-encoder $f_\theta$ đọc từng cặp câu hỏi $q$ và câu $c$ rồi cho điểm ${s(q,c)=w(c)\,\sigma\bigl(f_\theta(q,c)\bigr)}$. Trọng số $w(c)$ bằng 1 với văn bản của Bộ Y tế và tài liệu tiếng Việt cho người bệnh, 0,9 với Wikipedia tiếng Việt, 0,6 với nguồn tiếng Anh của NIDDK, CDC và WHO. Câu hỏi không nhắc tên bệnh được nối thêm “Người hỏi bị đái tháo đường” trước khi chấm, nếu không câu trả lời đúng cũng có điểm rất thấp.
+  \item Lấy 22 câu nằm quanh những câu điểm cao nhất, giữ nguyên thứ tự trong văn bản.
+  \item Qwen2.5 7B đọc câu hỏi cùng 22 câu đã đánh số và chỉ trả về tối đa bốn số thứ tự, hoặc số 0 khi không câu nào trả lời được. Câu được chọn mà $s(q,c)<0{,}06$ là câu lạc đề và bị bỏ.
+  \item Câu tiếng Anh được chọn thì dịch sát sang tiếng Việt; bản dịch lệch con số so với bản gốc bị bỏ.
+\end{enumerate}
+
+Khi LLM trả về số 0, \texttt{Critic} yêu cầu \texttt{Knowledge} mở rộng truy vấn và tìm lại một lần. Vẫn không có thì hệ thống nói rõ là tài liệu chưa có câu trả lời. Câu hỏi dạng “X là gì” mà không bằng chứng nào nhắc tới X cũng được trả lời như vậy.
+
+\subsection{Kiểm câu trong Critic}\label{sec:critic}
+
+Trước khi một câu trích tới người dùng, \texttt{Critic} kiểm bảy lỗi: nêu liều thuốc, khẳng định người dùng mắc bệnh, lẫn chữ nước ngoài, xếp sai mức xét nghiệm, dùng con số không có trong nguồn, trích dẫn tới bằng chứng không tồn tại và câu y khoa thiếu trích dẫn. Câu đúng nhưng không hợp với người hỏi cũng bị bỏ, chẳng hạn mục tiêu điều trị của người bệnh khi xét nghiệm chưa tới ngưỡng, hoặc “nguy cơ mắc” khi xét nghiệm đã đạt ngưỡng chẩn đoán. Việc kiểm dùng biểu thức chính quy và so khớp số, nên không phụ thuộc vào một LLM khác. Nếu mọi câu đều bị loại, \texttt{Advisor} phải chọn lại và những câu đã loại không còn trong danh sách.
+
+Luật khớp và kết quả của mô hình nguy cơ cũng được đánh số như một bằng chứng, nên câu dựa vào luật dẫn đúng văn bản mà luật lấy ra.
+
+\maNguon{textcheck__bad_numbers}{Critic tìm con số không có trong nguồn được phép}

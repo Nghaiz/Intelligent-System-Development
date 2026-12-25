@@ -1,0 +1,33 @@
+\section{Thực nghiệm học tăng cường}\label{sec:thucnghiemrl}
+
+\subsection{Sàng lọc thích ứng bằng Double DQN}
+
+Bảng hỏi cố định bắt mọi người trả lời cùng 21 câu, dù nhiều câu không đổi được kết luận cho người đó. Mỗi tập (episode) dùng một hồ sơ BRFSS thật, đáp án bị che và chỉ lộ ra khi tác tử hỏi.
+
+\begin{itemize}
+  \item \textbf{Trạng thái:} các đáp án đã có, mặt nạ câu đã hỏi và logit xác suất hiện tại.
+  \item \textbf{Hành động:} hỏi một câu chưa hỏi, hoặc dừng.
+  \item \textbf{Phần thưởng:} $r_t=\Delta\,\text{log-score}-\lambda c_k$, với $c_k$ là công sức trả lời câu $k$. Câu biết ngay thì rẻ, câu phải nhớ kết quả khám thì đắt. Hệ số $\lambda$ càng lớn, tác tử dừng càng sớm.
+\end{itemize}
+
+Xác suất tại mỗi bước do một MLP chịu được thiếu đặc trưng cung cấp. Mạng nhận giá trị nhân với mặt nạ, nối với chính mặt nạ đó, và được huấn luyện với mặt nạ ngẫu nhiên.
+
+\maNguon{predictor__MaskedMLP}{Mô hình dự đoán từ một tập câu trả lời bất kỳ}
+
+Chính sách được chấm trên \SL{rl_compare/n_test} hồ sơ kiểm tra và so với năm cách hỏi khác: thứ tự cố định theo độ quan trọng, ngẫu nhiên, tham lam theo lượng thông tin, tham lam theo thông tin trên chi phí và Q-learning bảng. Double DQN học 8.000 bước, mỗi bước 512 hồ sơ, tốc độ học 0,0005; tỉ lệ hành động ngẫu nhiên $\varepsilon$ giảm từ 1 xuống 0,02.
+
+\bang{p3_rl}{Double DQN theo hệ số phạt $\lambda$, so với AUC của hai đối chứng tại cùng chi phí hỏi}{rl}
+
+\hinhpdf{rl_cost_tradeoff}{0.84}{Đánh đổi giữa chi phí hỏi và AUC của các chính sách}{rltrade}
+
+\begin{itemize}
+  \item \textbf{Số câu hỏi giảm gần một nửa:} với $\lambda=0{,}002$, tác tử hỏi trung bình khoảng 11 câu thay vì 21, AUC giảm chưa tới 0,004.
+  \item \textbf{DQN ngang thứ tự cố định:} ở cùng chi phí, hai cách chênh nhau không quá 0,001. Các câu hỏi của BRFSS tương quan với nhau, nên chỗ để cá nhân hóa thứ tự hỏi không nhiều. Phần DQN làm được mà thứ tự cố định không có là quyết định dừng riêng cho từng người.
+  \item \textbf{DQN hơn chiến lược tham lam ở ngân sách thấp:} AUC 0,8078 so với 0,7955 khi hỏi khoảng 4,5 câu.
+\end{itemize}
+
+Hình~\ref{fig:rlfreq} cho thấy chính sách đổi theo người dùng: sức khỏe chung, tuổi, BMI và huyết áp gần như luôn được hỏi, các câu còn lại chỉ hỏi một phần.
+
+\hinhpdf{rl_question_frequency}{0.74}{Tỉ lệ người được hỏi từng câu dưới chính sách DQN}{rlfreq}
+
+\input{chapters/ch3_rl_follow}

@@ -1,0 +1,21 @@
+\begin{tikzpicture}[x=1cm,y=1cm, k/.style={hop=#1, minimum height=11mm, font=\footnotesize, inner sep=2pt}, tg/.style={font=\small\bfseries\sffamily, text=white, align=center}]
+  \foreach \i/\t/\c in {0/Giao diện/cBlue,1/API và phiên/cIndigo,2/Điều phối và tác tử/cRed,3/Tri thức/cTeal,4/Mô hình/cOrange,5/Giám sát/cSlate}{
+    \pgfmathsetmacro{\y}{-2.05*\i}
+    \fill[\c!9, rounded corners=5pt, draw=\c!55, thick] (0,\y-0.85) rectangle (18.4,\y+0.95);
+    \fill[\c!85!black, rounded corners=5pt] (0,\y-0.85) rectangle (2.75,\y+0.95);
+    \node[tg, text width=24mm] at (1.37,\y+0.05) {Tầng \the\numexpr\i+1\relax\\\t};
+  }
+  \foreach \x/\w/\t in {4.75/33/Phân tích\\hồ sơ,8.6/33/Hỏi đáp\\theo ca,12.5/35/{Tác tử, đồ thị\\và dữ liệu},16.45/33/{Nhà thuốc,\\dinh dưỡng}}
+    \node[k=cBlue, minimum width=\w mm] at (\x,0.05) {\t};
+  \foreach \x/\w/\t in {5.3/44/REST và luồng SSE,10.7/46/Kiểm biên dữ liệu vào,15.9/42/Phiên và ca SQLite}
+    \node[k=cIndigo, minimum width=\w mm] at (\x,-2.0) {\t};
+  \foreach \x/\w/\t/\c in {4.1/19/Supervisor\\Intake/cRed,6.45/19/Risk\\Retina/cOrange,8.85/20/Treatment\\RuleGuard/cPink,11.25/19/Nutrition\\Lifestyle/cGreen,13.6/19/Pharmacy\\FollowUp/cTeal,16.5/29/{Knowledge\\Advisor, Critic}/cPurple}
+    \node[k=\c, minimum width=\w mm] at (\x,-4.05) {\t};
+  \foreach \x/\w/\t in {5.1/40/Neo4j: đồ thị y sinh\\và lớp lâm sàng,10.5/48/{Kho đoạn văn\\BM25, vector e5, rerank},15.9/42/Bộ luật an toàn\\và ngưỡng có nguồn}
+    \node[k=cTeal, minimum width=\w mm] at (\x,-6.05) {\t};
+  \foreach \x/\w/\t in {5.55/51/{XGBoost, LightGBM, MLP\\FT-Transformer, 1D-CNN},11.0/40/EfficientNet-B0\\và Grad-CAM,15.9/42/Double DQN\\và Q-learning}
+    \node[k=cOrange, minimum width=\w mm] at (\x,-8.1) {\t};
+  \foreach \x/\w/\t in {5.4/47/Monitor: AgentMessage\\và AuditRecord,10.8/40/Nhật ký lượt chạy,15.9/42/Cờ cần người\\có chuyên môn xem}
+    \node[k=cSlate, minimum width=\w mm] at (\x,-10.15) {\t};
+  \foreach \y in {-0.85,-2.9,-4.95,-7.0,-9.05} \draw[{Stealth[length=2mm]}-{Stealth[length=2mm]}, very thick, cNavy] (9.9,\y+0.02) -- (9.9,\y-0.27);
+\end{tikzpicture}

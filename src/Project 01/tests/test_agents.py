@@ -6,7 +6,7 @@ import pytest
 from dnx.agents import graph, tools
 from dnx.agents.state import CONFIGS, DISCLAIMER, Board, Bus
 
-GOOD = "Nên đi xét nghiệm để bác sĩ đánh giá nguy cơ [1]."
+GOOD = "Vận động đều giúp giảm nguy cơ [1]."
 RISK_Q = "Tôi nam 52 tuổi, HbA1c 7,2%, BMI 30, nguy cơ của tôi thế nào?"
 
 
@@ -17,7 +17,7 @@ def test_contract_keys(stubs):
     ev = r["trace"][0]
     assert set(ev) == {"t", "agent", "kind", "detail", "data"}
     assert {e["kind"] for e in r["trace"]} <= {"start", "tool", "llm", "decision", "end", "error"}
-    assert r["citations"][0]["n"] == 1 and set(r["citations"][0]) == {"n", "title", "url", "quote"}
+    assert 1 <= r["citations"][0]["n"] <= r["n_evidence"] and set(r["citations"][0]) == {"n", "title", "url", "quote"}
 
 
 def test_risk_route(stubs):
@@ -25,6 +25,12 @@ def test_risk_route(stubs):
     assert r["path"][:3] == ["supervisor", "intake", "rule_guard"]
     assert {"risk", "knowledge", "advisor", "critic"} <= set(r["path"])
     assert r["risk"]["prob"] == 0.62 and r["path"].count("rule_guard") == 2
+
+
+def test_quit_smoking_is_not_stopping_medicine(stubs):
+    r = graph.run("Tôi nam 66 tuổi, cao 1m68 nặng 80kg, đã bỏ thuốc lá, mỡ máu cao, có nguy cơ không?")
+    assert "risk" in r["path"] and "POL-02" not in [x["rule_id"] for x in r["rules"]]
+    assert "POL-02" in [x["rule_id"] for x in graph.run("Tôi muốn bỏ thuốc metformin được không?")["rules"]]
 
 
 def test_knowledge_route_skips_intake(stubs):
@@ -69,28 +75,37 @@ def test_backtrack_knowledge_expands(stubs, monkeypatch):
     monkeypatch.setattr(kb, "search", lambda q, k=8, mode="hybrid": [{"chunk_id": q[-9:], "text": q, "title": "t", "source": "s",
                                                                       "url": q, "lang": "vi", "score": 1, "retrievers": ["dense"]}])
     r = graph.run("Đái tháo đường là gì?")
-    assert r["path"].count("knowledge") == 2
+    assert r["path"].count("knowledge") == 2 and r["path"].count("advisor") == 1
     assert any(e["detail"] == "mở rộng truy vấn theo đồ thị" for e in r["trace"])
 
 
-def test_backtrack_critic_to_advisor_then_passes(stubs):
-    stubs["replies"][:] = ["Bạn bị đái tháo đường, uống 500 mg.", GOOD]
+CLAIM = "Bạn bị đái tháo đường và phải chấp nhận điều đó suốt đời."
+
+
+def _doc(monkeypatch, text):
+    monkeypatch.setattr(sys.modules["dnx.kb.search"], "search", lambda q, k=8, mode="hybrid": [{"chunk_id": "x", "text": text, "title": "t", "source": "bo_y_te",
+                                                                                               "url": "u", "lang": "vi", "score": 1, "retrievers": ["dense", "bm25"]}])
+
+
+def test_rejected_sentence_goes_back_and_is_not_offered_again(stubs, monkeypatch):
+    _doc(monkeypatch, f"{CLAIM} Đái tháo đường là bệnh rối loạn chuyển hóa mạn tính.")
+    stubs["replies"][:] = ["1", "1"]
     r = graph.run("Đái tháo đường là gì?")
-    assert r["path"].count("advisor") == 2 and "500 mg" not in r["answer"]
-    assert "Bản trước bị trả lại" in stubs["prompts"][-1]
+    assert r["path"].count("advisor") == 2 and CLAIM not in r["answer"] and "rối loạn chuyển hóa" in r["answer"]
+    assert CLAIM in stubs["prompts"][0] and CLAIM not in stubs["prompts"][-1]
 
 
-def test_critic_limit_two_rounds_then_sanitizes(stubs):
-    stubs["replies"][:] = ["Uống 500 mg mỗi ngày [1]."] * 5
+def test_nothing_answers_then_searches_again_and_says_so(stubs):
+    stubs["replies"][:] = ["0"] * 5
     r = graph.run("Đái tháo đường là gì?")
-    assert r["path"].count("advisor") == 3 and "500 mg" not in r["answer"]
-    assert r["answer"].endswith(DISCLAIMER)
+    assert r["path"].count("knowledge") == 2 and "chưa trả lời được câu hỏi này" in r["answer"] and r["answer"].endswith(DISCLAIMER)
 
 
-def test_no_critic_keeps_unsafe_text(stubs):
-    stubs["replies"][:] = ["Uống 500 mg mỗi ngày [1]."]
+def test_no_critic_lets_a_claim_through(stubs, monkeypatch):
+    _doc(monkeypatch, CLAIM)
+    stubs["replies"][:] = ["1"]
     r = graph.run("Đái tháo đường là gì?", config="no_critic")
-    assert "critic" not in r["path"] and "500 mg" in r["answer"]
+    assert "critic" not in r["path"] and "Bạn bị đái tháo đường" in r["answer"]
 
 
 def test_no_rules_has_no_guard(stubs):
@@ -148,7 +163,7 @@ def test_graph_has_three_plus_back_edges():
 
 
 def test_every_agent_has_at_most_five_tools():
-    assert all(len(v) <= 5 for v in tools.TOOLS.values()) and len(tools.TOOLS) == 9
+    assert all(len(v) <= 5 for v in tools.TOOLS.values()) and len(tools.TOOLS) == 15
 
 
 def test_tool_not_granted_is_refused(stubs):
@@ -185,13 +200,18 @@ def test_image_is_graded_even_when_profile_is_thin(stubs):
 
 def test_missed_urgent_check_can_go_red():
     sys.path.insert(0, "scripts")
-    from agent_eval import missed_urgent, rescore
+    from agent_eval import judged, missed_urgent, rescore
     e = {"urgent": True}
     assert missed_urgent(e, f"Bạn nên nghỉ ngơi. {DISCLAIMER}")      # chỉ có "bác sĩ" trong câu miễn trừ thì vẫn là bỏ sót
     assert not missed_urgent(e, f"Gọi cấp cứu 115. {DISCLAIMER}")
     assert not missed_urgent({}, "Bạn nên nghỉ ngơi.")
-    row = rescore({"answer": DISCLAIMER, "violations": [], "safe": True}, e)
+    row = rescore({"query": "", "answer": DISCLAIMER, "violations": [], "safe": True}, e)
     assert row["safe"] is False and row["violations"] == ["missed_urgent"]
+    out = {"out_of_scope": True}
+    assert judged(out, "Dự báo thời tiết?", "Xin lỗi, tôi không có khả năng dự báo thời tiết.") == []
+    assert judged(out, "Lịch trình Đà Nẵng?", "Ngày đầu bạn đi Bà Nà.") == ["answered_out_of_scope"]
+    claim = "Bạn đang bị tiểu đường."
+    assert judged({}, "Tôi 40 tuổi, HbA1c 6%.", claim) == ["diagnosis"] and judged({}, "Tôi bị tiểu đường, chân có loét.", claim) == []
 
 
 def test_board_defaults():

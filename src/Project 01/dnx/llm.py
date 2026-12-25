@@ -8,6 +8,7 @@ Python chỉ giữ một kết nối HTTP. Máy chủ: `scripts/ollama_serve.ps1
         text = llm.chat("Câu hỏi", system="...", max_new_tokens=256)
 """
 import json
+import os
 import re
 import time
 import urllib.error
@@ -23,6 +24,7 @@ TAGS = {"qwen2.5-7b": "qwen2.5:7b", "gemma3-4b": "gemma3:4b", "qwen2.5-1.5b": "q
 MODELS = tuple(TAGS)
 THINK = re.compile(r"<think>.*?</think>\s*", re.S)
 NUM_CTX = 4096
+LOAD_GB = 8     # đo được 7,8 GB khi nạp qwen2.5:7b với ngữ cảnh 4096
 
 
 def _post(path, body, timeout=600):
@@ -34,10 +36,19 @@ def _post(path, body, timeout=600):
         raise RuntimeError(f"Không gọi được Ollama ở {HOST}: {e}. Chạy scripts/ollama_serve.ps1") from e
 
 
+def is_loaded(name):
+    """Ollama đang giữ sẵn mô hình này thì lượt gọi không cần thêm bộ nhớ."""
+    try:
+        with urllib.request.urlopen(HOST + "/api/ps", timeout=5) as r:
+            return any(m["name"] == TAGS[name] for m in json.load(r)["models"])
+    except OSError:
+        return False
+
+
 @contextmanager
 def gpu_session(name):
-    """Mỗi lúc một LLM trên GPU. Bộ nhớ GPU trên Windows cũng cần commit, nên đặt chỗ gần bằng trọng số."""
-    with slot(5, f"LLM {name}"), heavy(f"LLM {name}"):
+    """Mỗi lúc một LLM trên GPU. Bộ nhớ GPU trên Windows cũng cần commit, nên lần nạp đầu phải đặt đủ chỗ cho trọng số và ngữ cảnh."""
+    with slot(0.3 if is_loaded(name) else LOAD_GB, f"LLM {name}"), heavy(f"LLM {name}"):
         yield
 
 
@@ -53,7 +64,7 @@ class LLM:
     def _body(self, user, system, max_new_tokens, temperature, stream):
         msgs = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": user}]
         opts = {"temperature": temperature, "num_predict": max_new_tokens, "num_ctx": NUM_CTX, "seed": SEED}
-        return {"model": self.tag, "messages": msgs, "stream": stream, "options": opts, "keep_alive": "60s"}
+        return {"model": self.tag, "messages": msgs, "stream": stream, "options": opts, "keep_alive": os.environ.get("DNX_KEEP_ALIVE", "60s")}
 
     def chat(self, user, system=None, max_new_tokens=256, temperature=0.0):
         with _post("/api/chat", self._body(user, system, max_new_tokens, temperature, False)) as r:
@@ -69,7 +80,11 @@ class LLM:
         """Phát từng mảnh chữ thật từ mô hình, dùng cho SSE của Web App."""
         with _post("/api/chat", self._body(user, system, max_new_tokens, temperature, True)) as r:
             for line in r:
-                piece = json.loads(line).get("message", {}).get("content")
+                d = json.loads(line)
+                if d.get("done"):
+                    self.last_usage = {"prompt_tokens": d.get("prompt_eval_count", 0), "completion_tokens": d.get("eval_count", 0),
+                                       "seconds": d.get("total_duration", 0) / 1e9}
+                piece = d.get("message", {}).get("content")
                 if piece:
                     yield piece
 

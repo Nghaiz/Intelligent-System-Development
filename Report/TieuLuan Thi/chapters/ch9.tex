@@ -1,0 +1,65 @@
+% =====================================================================
+%  Chương 9: Web App tổng hợp
+% =====================================================================
+\chapter{Web App Tổng Hợp}\label{chap:web}
+
+Các chương trước đóng gói từng nhóm mô hình thành ứng dụng riêng. Chương này trình bày Đồng Tâm AI Lab, ứng dụng web ghép đồ thị tri thức, trợ lý truy xuất, hệ đa tác tử và các mô hình dự đoán vào một giao diện chung.
+
+\section{Kiến trúc triển khai hệ thống}
+
+Ứng dụng gồm ba tầng (Hình~\ref{fig:web-arch}):
+
+\begin{enumerate}
+  \item \textbf{Tầng giao diện (Presentation Tier):} tám trang viết bằng HTML, CSS và các mô-đun JavaScript, gọi máy chủ bằng \texttt{fetch}. Trang không ghi sẵn số liệu nào: bảng và biểu đồ đọc từ kết quả đo đã lưu, thiếu dữ liệu thì trang báo thiếu.
+  \item \textbf{Tầng dịch vụ (Application Server):} máy chủ FastAPI cung cấp các điểm cuối REST cho truy vấn ngắn và luồng Server-Sent Events (SSE) cho tác vụ dài như sinh câu trả lời hay chạy hệ đa tác tử.
+  \item \textbf{Tầng mô hình và dữ liệu (Inference Engine):} đồ thị trong Neo4j, LLM phục vụ qua Ollama và trọng số của các mô hình đã huấn luyện. Mỗi mô hình chỉ nạp ở yêu cầu đầu tiên cần tới nó, nên máy chủ khởi động nhanh và không chiếm bộ nhớ cho những trang chưa mở.
+\end{enumerate}
+
+\hinhtikz{ch9_arch}{Kiến trúc ba tầng của ứng dụng: giao diện, dịch vụ, mô hình và dữ liệu}{web-arch}
+
+Bảng~\ref{tab:web-pages} liệt kê các trang và điểm cuối tương ứng.
+
+\begin{table}[!htbp]\centering\caption{Các trang chức năng và điểm cuối phục vụ}\label{tab:web-pages}
+{\small\begin{tabular}{@{}L{0.19\linewidth}L{0.45\linewidth}L{0.29\linewidth}@{}}
+\toprule
+\textbf{Trang} & \textbf{Chức năng} & \textbf{Điểm cuối} \\
+\midrule
+Tổng quan & Mỗi vòng tròn là một nhóm thí nghiệm, độ dài cung theo số lượt chạy & \texttt{/api/overview} \\
+Đồ thị tri thức & Đồ thị 3D lấy từ Neo4j, nhấp một nút để nạp hàng xóm, ô gõ Cypher chỉ đọc & \texttt{/api/graph/sample}, \texttt{/graph/expand}, \texttt{/graph/cypher} \\
+Trợ lý GraphRAG & Trả lời câu hỏi, hiện từng bước truy xuất và nguồn đã dùng & \texttt{/api/chat/stream} \\
+Agent Arena & Ba kiến trúc tác tử trao đổi trực tiếp, hoặc phát lại một phiên đã ghi & \texttt{/api/arena/stream}, \texttt{/arena/replay} \\
+Model Lab & Chọn mô hình, nhập một mẫu và nhận dự đoán & \texttt{/api/lab/specs}, \texttt{/lab/predict} \\
+Data Atlas & Nguồn, kích cỡ, phân bố và mẫu của từng tập dữ liệu & \texttt{/api/datasets} \\
+Experiment Tracker & Xếp hạng mô hình, biểu đồ chất lượng theo thời gian chạy & \texttt{/api/runs}, \texttt{/compare} \\
+Live Logs & Nhật ký huấn luyện và trạng thái dịch vụ & \texttt{/api/logs/stream}, \texttt{/status} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Truyền kết quả theo thời gian thực}
+
+Một câu trả lời của LLM mất vài giây, một phiên đa tác tử mất hàng chục giây. Để người dùng theo dõi được, mỗi bước (truy xuất xong, tác tử gửi thông điệp, sinh thêm một đoạn chữ) được phát ngay thành một sự kiện SSE.
+
+Đoạn mã~\ref{code:stream__sse} bọc một lần chạy LLM thành luồng sự kiện. Mô hình chạy ở luồng riêng để không chặn máy chủ. Lỗi trong lúc chạy cũng được gửi về trang như một sự kiện. Khi GPU đang bận, yêu cầu thứ hai bị từ chối; khi người dùng đóng trang, phiên chạy dừng theo.
+
+\maNguon{stream__sse}{Chuyển một lần chạy LLM thành luồng sự kiện gửi về trình duyệt}
+
+\section{Giao diện các trang chức năng}
+
+Trang tổng quan và trang theo dõi thực nghiệm (Hình~\ref{fig:web-home}) cho xem nhanh toàn bộ kết quả: vòng tròn đồng tâm ở trang đầu, bảng xếp hạng lọc và sắp xếp được ở trang thứ hai.
+
+\taicho{\haiUI{home}{Trang tổng quan}{tracker}{Theo dõi thực nghiệm}{Trang tổng quan và trang theo dõi thực nghiệm}{web-home}}
+
+Trang đồ thị tri thức và trang trợ lý (Hình~\ref{fig:ch5-ui}) dùng chung dữ liệu trong Neo4j. Trang đồ thị cho kéo, phóng to và mở rộng từng nút; ô Cypher chỉ nhận câu đọc, câu ghi bị chặn trước khi tới cơ sở dữ liệu. Trang trợ lý hiện từng bước của quy trình GraphRAG cùng các đoạn văn bản được dùng làm nguồn.
+
+Agent Arena (Hình~\ref{fig:c6-arena}) đặt tác tử đơn lẻ, hệ có điều phối và hệ tranh luận cạnh nhau trên cùng một câu hỏi, để thấy mỗi bên gọi công cụ gì và tốn bao nhiêu token. Model Lab (Hình~\ref{fig:ch3-demo} và Hình~\ref{fig:ch4_ui}) sinh biểu mẫu nhập liệu theo mô tả đầu vào của từng mô hình, nên thêm mô hình mới không cần sửa trang.
+
+Data Atlas và Live Logs (Hình~\ref{fig:web-atlas}) phục vụ việc kiểm tra dữ liệu và theo dõi quá trình chạy. Tổ hợp phím Ctrl+K mở ô tìm nhanh trang, tập dữ liệu và mô hình; chế độ sáng hoặc tối được nhớ cho lần mở sau. Giao diện co theo bề rộng màn hình, dùng được trên điện thoại (Hình~\ref{fig:web-mobile}).
+
+\taicho{\haiUI{atlas}{Data Atlas}{logs}{Live Logs}{Trang tập dữ liệu và trang nhật ký}{web-atlas}}
+
+\taicho{\anhMobile{home_m}{Trang tổng quan trên màn hình điện thoại}{web-mobile}}
+
+\section{Kiểm thử}
+
+Các điểm cuối được gọi thử bằng yêu cầu thật. Mỗi trang được mở bằng trình duyệt tự động ở khung máy tính, trang tổng quan và trang theo dõi thực nghiệm được thử thêm ở khung điện thoại rộng 390 điểm ảnh, đều kiểm tra lỗi trong bảng điều khiển của trình duyệt. Trang trợ lý và Agent Arena được chạy với LLM thật.

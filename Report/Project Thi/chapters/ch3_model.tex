@@ -1,0 +1,68 @@
+\section{Huấn luyện và đối chuẩn mô hình dự đoán}\label{sec:mohinh}
+
+\subsection{Quy trình thực nghiệm}
+
+Ba bài toán bảng đi qua cùng một quy trình (Hình~\ref{fig:pipeline}): chia tập huấn luyện, kiểm định, kiểm tra theo tỉ lệ 70/15/15, giữ nguyên tỉ lệ nhãn; huấn luyện; hiệu chỉnh isotonic; chọn ngưỡng tối đa F1. Bài có xét nghiệm vì vậy có 67.288 hồ sơ huấn luyện, 14.420 kiểm định và 14.420 kiểm tra. Mọi lựa chọn xong trên tập kiểm định rồi tập kiểm tra mới được mở, đúng một lần.
+
+\hinhtikz{ch4_pipeline}{Quy trình huấn luyện, hiệu chỉnh và đánh giá}{pipeline}
+
+Tám mô hình được so sánh: hồi quy logistic, rừng ngẫu nhiên, XGBoost, LightGBM và bốn mạng nơ-ron MLP, ResNet bảng, FT-Transformer, 1D-CNN. Các mạng tối ưu bằng AdamW với lô 1.024 hồ sơ, tối đa 30 epoch (FT-Transformer 20), dừng khi mất mát kiểm định không giảm trong bốn epoch (Hình~\ref{fig:dlcurves}). XGBoost và LightGBM thêm tối đa 1.500 cây, dừng sau 50 vòng không cải thiện.
+
+\maNguon{deep__FTTransformer}{Cài đặt FT-Transformer: mỗi đặc trưng là một token}
+
+\maNguon{deep__CNN1D}{Cài đặt 1D-CNN cho dữ liệu bảng}
+
+\hinhpdf{dl_curves}{1.0}{Đường học của ba mạng nơ-ron trên hai bài toán}{dlcurves}
+
+\subsection{Kết quả trên tập kiểm tra}
+
+\bang{p3_models_full}{Tám mô hình trên tập kiểm tra của bài toán có xét nghiệm (\SL{ml_compare8/tasks/full/xgboost/n} hồ sơ)}{modelsfull}
+
+\bang{p3_models_two}{Tám mô hình trên bài toán sàng lọc không xét nghiệm và tái nhập viện}{modelstwo}
+
+\hinhpdf{ml_compare8}{1.0}{ROC-AUC và khoảng tin cậy 95\% của tám mô hình trên ba bài toán}{compare}
+
+\begin{itemize}
+  \item \textbf{XGBoost được chọn làm mô hình chính:} mô hình này dẫn đầu PR-AUC trên tập kiểm định của bài có xét nghiệm. Một mô hình khác chỉ được thay vào khi cận dưới khoảng tin cậy 95\% của mức tăng PR-AUC lớn hơn 0, và không mô hình nào, kể cả tổ hợp năm mô hình, đạt điều kiện đó.
+  \item \textbf{Học sâu theo sát ở dữ liệu bảng:} 1D-CNN đạt F1 \SL{ml_compare8/tasks/full/cnn1d/f1}, cao nhất trong tám mô hình, nhưng ROC-AUC thấp hơn XGBoost và thời gian suy luận từng hồ sơ dài hơn khoảng ba lần.
+  \item \textbf{LightGBM thiên về độ chính xác dương tính:} precision \SL{ml_compare8/tasks/full/lightgbm/precision} với \SL{ml_compare8/tasks/full/lightgbm/confusion/fp} ca dương tính giả, đổi lại bỏ sót \SL{ml_compare8/tasks/full/lightgbm/confusion/fn} ca; XGBoost bỏ sót \SL{ml_compare8/tasks/full/xgboost/confusion/fn} ca (Hình~\ref{fig:confusion4}).
+  \item \textbf{Hai bài còn lại khó hơn hẳn:} khi chỉ có câu trả lời tự khai, ROC-AUC quanh 0,82. Tái nhập viện chỉ đạt \SL{ml_compare8/tasks/readmission/xgboost/roc_auc} vì phụ thuộc nhiều yếu tố ngoài hồ sơ.
+\end{itemize}
+
+\hinhpdf{ml_confusion4}{1.0}{Ma trận nhầm lẫn của bốn mô hình trên hai bài toán}{confusion4}
+
+\hinhpdf{ml_roc_pr_screening}{0.92}{Đường ROC và Precision--Recall của bài toán sàng lọc không xét nghiệm}{rocpr}
+
+\subsection{Dò siêu tham số và độ ổn định giữa các lần chạy}
+
+Hai bảng trên dùng cấu hình chọn tay. Để biết cấu hình đó còn cách mức tốt nhất bao xa, mỗi mô hình được dò lại bằng Optuna \cite{optuna}: bộ lấy mẫu TPE chọn cấu hình kế tiếp, lượt thử kém hơn trung vị bị dừng sớm, mục tiêu là PR-AUC trên tập kiểm định của bài có xét nghiệm (Bảng~\ref{tab:hyper}). Cấu hình đang dùng và cấu hình dò được sau đó được huấn luyện lại, mỗi bên năm lần với năm hạt giống khác nhau (Bảng~\ref{tab:tune}, Hình~\ref{fig:seeds}).
+
+\bang{p3_hyper}{Siêu tham số đang dùng và siêu tham số dò được của tám mô hình}{hyper}
+
+\bang{p3_tune}{PR-AUC của tám mô hình trước và sau khi dò siêu tham số}{tune}
+
+\hinhpdf{ml_tune}{0.95}{PR-AUC kiểm định qua các lượt thử của Optuna; vài lượt rất thấp nằm ngoài khung hình}{tune}
+
+\hinhpdf{ml_seeds}{0.95}{PR-AUC của năm lần chạy với hạt giống khác nhau}{seeds}
+
+\begin{itemize}
+  \item \textbf{XGBoost gần như đã ở mức trần:} 60 lượt thử chỉ thêm 0,0008 PR-AUC trên tập kiểm định, khoảng tin cậy 95\% từ $-0{,}0005$ đến 0,0022 còn chứa 0. Trên tập kiểm tra, trung bình năm lần chạy còn giảm 0,0012 (các hiệu số ở mục này tính trước khi làm tròn). Mô hình đang phục vụ vì vậy được giữ nguyên.
+  \item \textbf{Rừng ngẫu nhiên hưởng lợi nhiều nhất:} PR-AUC kiểm tra tăng 0,0051 và cao hơn ở cả năm lần chạy, nhưng vẫn đứng sau XGBoost.
+  \item \textbf{Thứ hạng không do may rủi:} độ lệch chuẩn của XGBoost là 0,0006, trong khi khoảng cách tới LightGBM đứng thứ hai là 0,0048. MLP và ResNet dao động gấp khoảng năm lần XGBoost, nên một lần chạy đơn lẻ của hai mạng này chưa đủ để kết luận. Năm lần chạy dùng chung một cách chia dữ liệu, vì vậy độ lệch chuẩn ở đây chỉ gồm phần ngẫu nhiên của thuật toán; hồi quy logistic không có phần này nên bằng 0.
+\end{itemize}
+
+\subsection{Hiệu chỉnh và giải thích}
+
+Đường tin cậy sau hiệu chỉnh bám sát đường chéo (Hình~\ref{fig:reliability}). XGBoost vốn đã khá chuẩn nên isotonic không giảm thêm ECE ở bài có xét nghiệm: \SL{ml_summary/full/models/xgboost/test_ece_raw} trước và \SL{ml_summary/full/models/xgboost/test_ece} sau hiệu chỉnh. Lợi ích rõ hơn ở hồi quy logistic. Xác suất hiển thị được kẹp trong khoảng 0,5\% đến 99,5\%, vì mô hình không được khẳng định chắc chắn một người mắc hay không mắc bệnh.
+
+\hinhpdf{ml_reliability}{0.9}{Biểu đồ tin cậy của XGBoost trước và sau hiệu chỉnh trên ba bài toán}{reliability}
+
+Theo SHAP (Hình~\ref{fig:shap}), HbA1c và đường huyết đứng đầu khi có xét nghiệm. Khi không có xét nghiệm, sức khỏe tự đánh giá, huyết áp cao, BMI và tuổi thay vào vị trí đó.
+
+\hinhpdf{ml_shap_summary}{0.95}{Độ quan trọng SHAP trung bình của mô hình có xét nghiệm và mô hình sàng lọc}{shap}
+
+\subsection{Tổ hợp mô hình khi phục vụ}
+
+Tác tử \texttt{Risk} chạy năm mô hình trên cùng một hồ sơ, mỗi mô hình có bộ hiệu chỉnh riêng. XGBoost cho xác suất chính và SHAP. Bốn mô hình còn lại cho mức đồng thuận, tức tỉ lệ mô hình nằm cùng phía ngưỡng với kết luận; đồng thuận thấp là một lý do để hồ sơ cần người có chuyên môn xem lại.
+
+Hồ sơ thiếu một trong hai xét nghiệm được chấm bằng mô hình học lại không có cột đó. Trên tập kiểm tra, mô hình không cần HbA1c đạt ROC-AUC \SL{ml_ensemble/partial_labs/missing_hba1c/retrained_without_column/roc_auc}, mô hình không cần đường huyết đạt \SL{ml_ensemble/partial_labs/missing_glucose/retrained_without_column/roc_auc}, đều cao hơn mô hình sàng lọc không xét nghiệm trên cùng tập (\SL{ml_ensemble/partial_labs/screening_model_roc_auc}).

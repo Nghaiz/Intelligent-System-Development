@@ -1,0 +1,1 @@
+import{U as e}from"./three.core-BkSFlTer.js";var t=`#C43D2B`,n=(t,n,r)=>new e(t).lerp(new e(n),r);export{n,t};

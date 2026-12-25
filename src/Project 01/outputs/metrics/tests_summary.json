@@ -1,0 +1,30 @@
+{
+ "n": 202,
+ "passed": 202,
+ "groups": {
+  "analyze": {
+   "label": "Luồng phân tích",
+   "n": 25
+  },
+  "chat": {
+   "label": "Luồng hỏi đáp",
+   "n": 106
+  },
+  "critic": {
+   "label": "Kiểm văn bản của Critic",
+   "n": 19
+  },
+  "rules": {
+   "label": "Bộ luật và đồ thị lâm sàng",
+   "n": 27
+  },
+  "ml": {
+   "label": "Mô hình dự đoán",
+   "n": 8
+  },
+  "rl": {
+   "label": "Học tăng cường",
+   "n": 17
+  }
+ }
+}

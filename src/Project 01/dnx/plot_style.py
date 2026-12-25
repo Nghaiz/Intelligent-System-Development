@@ -7,6 +7,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.ticker  # noqa: E402
 
 from .common import FIGS  # noqa: E402
 
@@ -27,6 +28,11 @@ plt.rcParams.update({
     "savefig.bbox": "tight", "axes.prop_cycle": plt.cycler(color=SEQ), "pdf.fonttype": 42, "axes.titlepad": 8,
     "axes.formatter.use_locale": False,
 })
+
+
+# Trục số viết dấu phẩy thập phân như phần chữ của báo cáo
+_dot = matplotlib.ticker.ScalarFormatter.__call__
+matplotlib.ticker.ScalarFormatter.__call__ = lambda self, x, pos=None: _dot(self, x, pos).replace(".", ",")
 
 
 def save(fig, name, ext="pdf", dpi=200):

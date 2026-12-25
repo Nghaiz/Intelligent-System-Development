@@ -22,9 +22,18 @@ def held():
             _tls.held = False
 
 
-def ask(user, system=None, max_new_tokens=256):
-    """Trả (văn bản, usage). Là điểm duy nhất gọi LLM nên kiểm thử chỉ cần thay hàm này."""
+def ask(user, system=None, max_new_tokens=256, on_text=None, temperature=0.0):
+    """Trả (văn bản, usage). Là điểm duy nhất gọi LLM nên kiểm thử chỉ cần thay hàm này.
+
+    on_text nhận toàn bộ chữ đã sinh sau mỗi mảnh, để Advisor kiểm và phát từng câu khi câu vừa trọn."""
     llm = LLM(LLM_NAME)
     with held():
-        text = llm.chat(user, system=system, max_new_tokens=max_new_tokens)
+        if on_text is None:
+            text = llm.chat(user, system=system, max_new_tokens=max_new_tokens, temperature=temperature)
+        else:
+            text = ""
+            for piece in llm.stream(user, system=system, max_new_tokens=max_new_tokens, temperature=temperature):
+                text += piece
+                on_text(text)
+            text = text.strip()
     return text, llm.last_usage

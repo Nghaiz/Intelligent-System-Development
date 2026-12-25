@@ -1,0 +1,494 @@
+% =====================================================================
+%  Chương 2: Các kỹ thuật học máy cơ bản
+%  \SL{ch2_*}: CDC, Housing, VSFC; \SL{t1:*}: hồ sơ xét nghiệm, nhận xét mua sắm
+% =====================================================================
+\chapter{Các Kỹ Thuật Học Máy Cơ Bản}\label{chap:ml}
+
+\section{Lý thuyết nền tảng của các thuật toán học máy}\label{sec:ml-theory}
+Mitchell \cite{ch2:mitchell1997} định nghĩa: chương trình được coi là \emph{học} khi hiệu năng $P$ của nó ở nhiệm vụ $T$ tăng lên nhờ kinh nghiệm $E$. Học máy kinh điển (Classical Machine Learning) giải hai lớp bài toán: phân loại (Classification) gán nhãn rời rạc và hồi quy (Regression) dự báo giá trị liên tục.
+
+\subsection{Học có giám sát và quy trình chống rò rỉ dữ liệu}
+Trong học có giám sát (Supervised Learning), tập dữ liệu gồm $n$ cặp đầu vào và nhãn $\{(\mathbf{x}_i,y_i)\}_{i=1}^n$. Huấn luyện là cực tiểu rủi ro thực nghiệm kèm hạng chính quy hóa:
+\begin{equation}
+  \hat{\boldsymbol\theta}=\arg\min_{\boldsymbol\theta}\frac1n\sum_{i=1}^n\ell\big(f_{\boldsymbol\theta}(\mathbf{x}_i),y_i\big)+\lambda R(\boldsymbol\theta).
+\end{equation}
+Khi không có nghiệm đóng, tham số được cập nhật theo giải thuật hạ độ dốc (Gradient Descent) $\boldsymbol\theta\leftarrow\boldsymbol\theta-\eta\nabla_{\boldsymbol\theta}J$. Sai số kỳ vọng phân rã thành thiên lệch bình phương, phương sai và nhiễu không giảm được \cite{ch2:geman1992}. Mô hình quá đơn giản dẫn tới thiếu khớp (Underfitting), mô hình quá phức tạp dẫn tới quá khớp (Overfitting).
+
+Rò rỉ dữ liệu (Data Leakage) \cite{ch2:kaufman2012} xảy ra khi thông tin của tập kiểm thử lọt vào quá trình huấn luyện, làm điểm số cao hơn thực tế. Quy trình ở Hình~\ref{fig:ch2-pipeline} ngăn hiện tượng này theo bốn nguyên tắc: làm sạch không dùng nhãn trước khi chia tập, chỉ khớp phép biến đổi trên tập huấn luyện, chọn siêu tham số và ngưỡng trên tập kiểm định, và đo tập kiểm thử đúng một lần.
+
+\hinhtikz{ch2_pipeline}{Quy trình thực nghiệm bảy bước chống rò rỉ dữ liệu\phu{; tập kiểm định và kiểm thử chỉ đi qua phép biến đổi đã khớp trên tập huấn luyện.}}{ch2-pipeline}
+
+\subsection{Hồi quy tuyến tính (Linear Regression)}
+Mô hình giả định biến liên tục $y$ là một tổ hợp tuyến tính của vectơ đặc trưng $\mathbf{x}$: $\hat y=\mathbf{w}^\top\mathbf{x}+b$. Tham số tối ưu làm nhỏ nhất trung bình bình phương các phần dư, tức hàm MSE (Mean Squared Error):
+\begin{equation}
+  \mathcal{L}_{\mathrm{MSE}}(\mathbf{w},b)=\frac{1}{2n}\sum_{i=1}^{n}(\hat y_i-y_i)^2=\frac{1}{2n}\lVert X\mathbf{w}+b\mathbf{1}-\mathbf{y}\rVert_2^2,\qquad
+  \nabla_{\mathbf{w}}\mathcal{L}_{\mathrm{MSE}}=\frac1n X^\top(X\mathbf{w}+b\mathbf{1}-\mathbf{y}).
+\end{equation}
+Phương trình chuẩn (Normal Equation) cho nghiệm trực tiếp $\mathbf{w}^*=(X^\top X)^{-1}X^\top\mathbf{y}$. Hồi quy Ridge \cite{ch2:hoerl1970} thêm thành phần phạt $\lambda\|\mathbf{w}\|_2^2$, nghiệm trở thành
+\begin{equation}
+  \mathbf{w}^*=(X^\top X+\lambda I)^{-1}X^\top\mathbf{y},
+\end{equation}
+ổn định hơn khi các đặc trưng tương quan mạnh với nhau, như các cột one-hot trong bài toán giá nhà.
+
+\subsection{Hồi quy logistic (Logistic Regression)}
+Hồi quy logistic \cite{ch2:cox1958} dành cho nhãn hai giá trị $y\in\{0,1\}$. Mô hình đưa tổ hợp tuyến tính $z=\mathbf{w}^\top\mathbf{x}+b$ qua hàm sigmoid để nhận xác suất:
+\begin{equation}
+  \hat y=P(y=1\mid\mathbf{x})=\sigma(z)=\frac{1}{1+e^{-z}} .
+\end{equation}
+Ước lượng hợp lý cực đại (Maximum Likelihood Estimation) cho hàm mất mát BCE (Binary Cross-Entropy) cần tối thiểu hóa:
+\begin{equation}
+  \mathcal{L}_{\mathrm{BCE}}=-\frac1n\sum_{i=1}^n\big[y_i\log\hat y_i+(1-y_i)\log(1-\hat y_i)\big],\qquad
+  \nabla_{\mathbf{w}}\mathcal{L}_{\mathrm{BCE}}=\frac1n\sum_{i=1}^n(\hat y_i-y_i)\,\mathbf{x}_i .
+\end{equation}
+Với $K$ lớp, hàm softmax thay cho sigmoid:
+\begin{equation}
+  P(y=k\mid\mathbf{x})=\frac{\exp(\mathbf{w}_k^\top\mathbf{x})}{\sum_{j}\exp(\mathbf{w}_j^\top\mathbf{x})},\qquad
+  J=-\frac1n\sum_{i=1}^n\log P(y_i\mid\mathbf{x}_i).
+\end{equation}
+Nhãn được quyết định bằng cách so xác suất với ngưỡng $t$ (Hình~\ref{fig:ch2-linear}, phải). Khi dữ liệu mất cân bằng lớp, ngưỡng 0,5 thường không tốt nhất nên $t$ được chọn trên tập kiểm định. Cách xử lý thứ hai là nhân mất mát của mỗi mẫu lớp $k$ với $n/(K n_k)$ để lớp hiếm có tổng trọng số bằng lớp đông.
+
+\hinhtikz{ch2_linear}{Hồi quy tuyến tính với phần dư mà MSE cực tiểu (trái)\phu{; hàm sigmoid và ngưỡng quyết định (phải).}}{ch2-linear}
+
+\subsection{Mô hình cây: Decision Tree và Random Forest}
+Một cây quyết định \cite{ch2:breiman1984,ch1:quinlan1986} hỏi lần lượt các điều kiện dạng $x_j\le\theta$ để chia không gian đặc trưng thành những vùng thuần nhất. Độ thuần khiết tại nút $t$ được đo bằng chỉ số Gini hoặc entropy, với $p_k$ là tỷ lệ lớp $k$ trong nút:
+\begin{equation}
+  G(t)=1-\sum_{k}p_k^2,\qquad H(t)=-\sum_k p_k\log_2 p_k .
+\end{equation}
+Tại mỗi nút, thuật toán chọn phép tách làm giảm tạp chất nhiều nhất, trong đó $N_L$, $N_R$ là số mẫu của hai nhánh con:
+\begin{equation}
+  \Delta G=G(t)-\frac{N_L}{N_t}G(t_L)-\frac{N_R}{N_t}G(t_R).
+\end{equation}
+Với hồi quy, độ tạp chất là phương sai của $y$ trong nút. Cây đơn dễ diễn giải nhưng phương sai cao. \textbf{Rừng ngẫu nhiên (Random Forest)} \cite{breiman2001} khắc phục bằng cách kết hợp nhiều cây qua hai cơ chế ngẫu nhiên hóa (Hình~\ref{fig:ch2-tree}):
+\begin{enumerate}
+  \item \textbf{Bagging (Bootstrap Aggregating):} mỗi cây học trên $n$ mẫu rút có hoàn lại từ tập gốc, kết quả được lấy trung bình hoặc bỏ phiếu.
+  \item \textbf{Chọn đặc trưng ngẫu nhiên (Random Feature Subsampling):} mỗi nút chỉ xét một tập con đặc trưng, thường là $\sqrt{D}$ khi phân loại, nhờ đó các cây ít tương quan với nhau.
+\end{enumerate}
+Nếu $B$ cây có phương sai $\sigma^2$ và tương quan từng đôi $\rho$, phương sai của trung bình là $\rho\sigma^2+(1-\rho)\sigma^2/B$. Thêm cây làm giảm số hạng sau, còn chọn đặc trưng ngẫu nhiên làm giảm chính $\rho$.
+
+\hinhtikz{ch2_tree}{Một cây quyết định và rừng ngẫu nhiên tổng hợp nhiều cây trên các mẫu bootstrap.}{ch2-tree}
+
+\subsection{Máy vectơ hỗ trợ (Support Vector Machine)}
+Máy vectơ hỗ trợ (SVM) \cite{cortes1995} tìm siêu phẳng phân tách có lề (Margin) lớn nhất giữa hai lớp, cho phép vi phạm qua biến nới lỏng $\xi_i$:
+\begin{equation}
+  \min_{\mathbf{w},b,\boldsymbol\xi}\ \frac12\|\mathbf{w}\|^2+C\sum_{i}\xi_i\quad\text{với}\quad y_i(\mathbf{w}^\top\mathbf{x}_i+b)\ge1-\xi_i,\ \ \xi_i\ge0,
+\end{equation}
+trong đó $C>0$ cân bằng giữa độ rộng lề và lỗi huấn luyện. Chỉ các mẫu nằm trên hoặc trong lề, gọi là vectơ hỗ trợ, quyết định nghiệm (Hình~\ref{fig:ch2-svm}). Đối với dữ liệu phi tuyến, kỹ thuật hàm nhân (Kernel Trick) thay tích vô hướng bằng một hàm nhân, phổ biến nhất là RBF:
+\begin{equation}
+  k(\mathbf{x},\mathbf{x}')=\exp(-\gamma\|\mathbf{x}-\mathbf{x}'\|^2),
+\end{equation}
+với $\gamma>0$ điều chỉnh phạm vi ảnh hưởng của mỗi mẫu. Bài toán tối ưu vẫn lồi nên không có cực tiểu cục bộ, nhưng chi phí tăng ít nhất theo bình phương số mẫu. SVM tuyến tính nhanh hơn nhiều và phù hợp với văn bản nhiều chiều \cite{ch2:joachims1998}.
+
+\hinhtikz{ch2_svm}{SVM lề mềm: siêu phẳng, hai biên lề, các vectơ hỗ trợ và một mẫu lọt vào lề.}{ch2-svm}
+
+\subsection{Tăng cường độ dốc (Gradient Boosting)}
+Gradient boosting \cite{ch2:friedman2001} xây cây tuần tự. Ở vòng $m$, cây $h_m$ khớp gradient âm của hàm mất mát, với MSE chính là phần dư, rồi được cộng vào mô hình theo tốc độ học $\eta$:
+\begin{equation}
+  r_i^{(m)}=-\left.\frac{\partial\ell(y_i,F)}{\partial F}\right|_{F=F_{m-1}(\mathbf{x}_i)},\qquad F_m(\mathbf{x})=F_{m-1}(\mathbf{x})+\eta\,h_m(\mathbf{x}).
+\end{equation}
+Rừng ngẫu nhiên chủ yếu giảm phương sai, còn boosting giảm thiên lệch (Hình~\ref{fig:ch2-boost}). XGBoost \cite{ch0:chen2016} dùng thêm đạo hàm bậc hai và thành phần phạt độ phức tạp của cây. Số cây được xác định bằng dừng sớm trên tập kiểm định.
+
+\hinhtikz{ch2_boost}{Gradient boosting: mỗi cây nông học phần dư $r^{(m)}$ của tổng các cây trước.}{ch2-boost}
+
+\subsection{Các độ đo đánh giá}
+Các mô hình được đánh giá bằng những chỉ số sau:
+\begin{itemize}
+  \item \textbf{Phân loại:} Precision $=\mathrm{TP}/(\mathrm{TP}+\mathrm{FP})$, Recall $=\mathrm{TP}/(\mathrm{TP}+\mathrm{FN})$ và F1 là trung bình điều hòa của hai đại lượng. F1 macro lấy trung bình không trọng số trên các lớp nên lớp hiếm được tính ngang lớp đông. ROC-AUC \cite{ch2:fawcett2006} đo khả năng xếp hạng, không phụ thuộc ngưỡng.
+  \item \textbf{Hồi quy:} RMSE, MAE và hệ số xác định $R^2=1-\sum_i(y_i-\hat y_i)^2/\sum_i(y_i-\bar y)^2$.
+  \item \textbf{Khoảng tin cậy 95\,\%:} tính bằng bootstrap với 500 lần lấy lại mẫu trên tập kiểm thử. Hai mô hình có khoảng tin cậy chồng nhau nhiều được xem là ngang nhau.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\section{Khảo sát thực nghiệm và tiền xử lý các bộ dữ liệu}\label{sec:ml-setup}
+Các thuật toán được khảo sát trên năm bộ dữ liệu thực tế thuộc ba miền: phân loại nhị phân trên dữ liệu y tế, hồi quy trên dữ liệu bất động sản Việt Nam và phân loại cảm xúc trên văn bản tiếng Việt và tiếng Anh (Bảng~\ref{tab:ch2-overview}).
+
+\bang{ch2_overview}{Tổng quan năm bộ dữ liệu của chương (số liệu gốc trước làm sạch).}{ch2-overview}
+
+\subsection{Tập dữ liệu 1: Khảo sát sức khỏe CDC Diabetes (\SL{ch2_datasets/cdc/n_raw} mẫu)}\label{sec:ml-cdc}
+\begin{itemize}
+  \item \textbf{Nguồn gốc dữ liệu:} \emph{CDC Diabetes Health Indicators} \cite{ch2:ds_cdc} (UCI id 891, \href{https://archive.ics.uci.edu/dataset/891/cdc+diabetes+health+indicators}{liên kết}), trích từ khảo sát qua điện thoại BRFSS 2015 của CDC Hoa Kỳ.
+  \item \textbf{Quy mô và đặc trưng:} \SL{ch2_datasets/cdc/n_raw} hồ sơ tự khai, \SL{ch2_datasets/datasets/0/n_features} đặc trưng về huyết áp, cholesterol, BMI, lối sống, sức khỏe chung, tuổi và thu nhập, dung lượng \SL{ch2_datasets/datasets/0/size_mb} MB. Biến mục tiêu \texttt{Diabetes\_binary} bằng 1 khi người trả lời có tiểu đường hoặc tiền tiểu đường.
+\end{itemize}
+
+\bang{ch2_cdc_sample}{Trích xuất năm hồ sơ của tập CDC Diabetes (một phần các cột).}{ch2-cdc-sample}
+
+{\renewcommand{\ronghai}{0.42}
+\haihinh{ch2_cdc_age}{Tỷ lệ bệnh theo nhóm tuổi}{ch2_cdc_bmi}{Phân bố BMI theo nhãn}{Tập CDC Diabetes: nguy cơ tăng theo tuổi, phân bố BMI của nhóm bệnh lệch phải.}{ch2-cdc-eda}}
+
+\paragraph{Nhận xét từ khảo sát dữ liệu (EDA):}
+\begin{itemize}
+  \item \emph{Trùng lặp:} dữ liệu không có ô trống (\SL{ch2_datasets/cdc/missing}) nhưng có \SL{ch2_datasets/cdc/n_dup} hồ sơ trùng khít. Sau khi bỏ trùng còn \SL{ch2_datasets/cdc/n_clean} hồ sơ.
+  \item \emph{Mất cân bằng lớp (Class Imbalance):} tỷ lệ dương tính là \SL{ch2_datasets/cdc/pos_ratePct}\,\%, so với \SL{ch2_datasets/cdc/raw_pos_ratePct}\,\% trước khi bỏ trùng, vì hồ sơ trùng phần lớn là người khỏe.
+  \item \emph{Đặc trưng liên quan:} nguy cơ tăng theo tuổi (Hình~\ref{fig:ch2-cdc-eda}a). Trung vị BMI của nhóm bệnh là \SL{ch2_datasets/cdc/bmi_med_posRaw}, nhóm không bệnh là \SL{ch2_datasets/cdc/bmi_med_negRaw}. Tập này không có HbA1c hay đường huyết nên khó hơn các tập có chỉ số xét nghiệm.
+\end{itemize}
+
+\paragraph{Tiền xử lý:} Hồ sơ trùng được bỏ trước khi chia để một hồ sơ không nằm ở cả hai tập. Dữ liệu chia phân tầng 70/15/15, sau đó \texttt{StandardScaler} được khớp trên tập huấn luyện cho bảy cột có thứ bậc, 14 cột nhị phân giữ nguyên. Đoạn mã~\ref{code:ch2_data__cdc_split} thể hiện quy trình này.
+
+\maNguon{ch2_data__cdc_split}{Chia tập và khớp bộ chuẩn hóa trên tập huấn luyện của CDC Diabetes}
+
+\subsection{Tập dữ liệu 2: Hồ sơ tiểu đường có xét nghiệm (\SL{t1:eda/diabetes/n} mẫu)}\label{sec:ml-lab}
+\begin{itemize}
+  \item \textbf{Nguồn gốc dữ liệu:} \emph{Diabetes Prediction Dataset} trên Kaggle \cite{mustafa2023diabetes}, tổng hợp từ hồ sơ khám bệnh.
+  \item \textbf{Quy mô và đặc trưng:} \SL{t1:eda/diabetes/n} hồ sơ, \SL{t1:eda/diabetes/n_features} thuộc tính gồm giới tính, tuổi, tăng huyết áp, bệnh tim, tiền sử hút thuốc, BMI, HbA1c (\%) và đường huyết (mg/dL). Biến mục tiêu \texttt{diabetes} nhận 0 (không mắc) hoặc 1 (mắc bệnh).
+\end{itemize}
+
+\bang{tab_sample_diab}{Trích xuất năm bản ghi ngẫu nhiên của tập hồ sơ có xét nghiệm.}{c2-sample-diab}
+
+\haihinh{f2_diab_kde}{Mật độ của đường huyết, HbA1c, BMI và tuổi}{f2_diab_corr}{Ma trận tương quan Pearson}
+  {Phân bố chỉ số lâm sàng theo tình trạng bệnh và tương quan của chúng với biến mục tiêu.}{c2-diab-kde}
+
+\mohinh
+\resizebox{0.74\linewidth}{!}{\hinh{f2_tree}}
+\caption{Cây quyết định độ sâu 2 huấn luyện trên \SL{t1:extra/ch2/tree/nodes/0/n} hồ sơ có xét nghiệm\phu{: ngưỡng, chỉ số Gini, số mẫu $N$ và tỷ lệ mắc bệnh tại mỗi nút.}}\label{fig:c2-tree}
+\end{figure}
+
+\paragraph{Nhận xét từ khảo sát dữ liệu (EDA):}
+\begin{itemize}
+  \item \emph{Mất cân bằng lớp:} chỉ \SL{t1:eda/diabetes/n_pos} hồ sơ dương tính (\SL{t1:eda/diabetes/pos_ratePct}\,\%). Mô hình luôn dự báo âm tính vẫn đạt Accuracy \SL{th_ex2b/q9/dummy/accPct}\,\%, do đó F1 và Recall trên lớp dương là tiêu chí chính.
+  \item \emph{Đặc trưng quyết định:} đường huyết ($r=\SL{t1:eda/diabetes/corr_glucose}$) và HbA1c ($r=\SL{t1:eda/diabetes/corr_hba1c}$) tương quan mạnh nhất với bệnh, tiếp theo là tuổi ($r=\SL{t1:eda/diabetes/corr_age}$) và BMI ($r=\SL{t1:eda/diabetes/corr_bmi}$).
+  \item \emph{Quan hệ dạng bậc thang:} với HbA1c dưới 5,7\,\%, không hồ sơ nào mắc bệnh; với HbA1c trên 6,7\,\%, toàn bộ hồ sơ huấn luyện đều mắc bệnh (Hình~\ref{fig:c2-tree}). Mô hình tuyến tính khó biểu diễn bước nhảy này, trong khi cây quyết định chỉ cần một phép chia.
+  \item \emph{Giá trị rời rạc:} đường huyết và HbA1c mỗi cột có \SL{t1:eda/diabetes/n_glucose_levels} mức, nên \SL{t1:eda/diabetes/dup_rows} hồ sơ có cùng chỉ số với hồ sơ khác. Khi loại \SL{th_ex2/q39/seen} hồ sơ kiểm thử trùng với tập huấn luyện, F1 của MLP là \SL{th_ex2/q39/f1_unseen}, xấp xỉ mức \SL{th_ex2/q39/f1} trên toàn tập kiểm thử.
+\end{itemize}
+
+\paragraph{Tiền xử lý:} Dữ liệu chia phân tầng 80/20. Bốn biến số được chuẩn hóa z-score, hai biến nhị phân giữ nguyên, giới tính và tiền sử hút thuốc mã hóa one-hot, trong đó \SL{t1:eda/diabetes/noinfo_smokePct}\,\% hồ sơ ghi ``No Info'' tạo thành một nhóm riêng. Mỗi hồ sơ trở thành vectơ 15 chiều.
+
+\subsection{Tập dữ liệu 3: Định giá bất động sản Vietnam Housing (\SL{ch2_datasets/housing/n} mẫu)}\label{sec:ml-housing}
+\begin{itemize}
+  \item \textbf{Nguồn gốc dữ liệu:} \emph{House Price Prediction Dataset Vietnam 2024} \cite{ch2:ds_housing} (\href{https://www.kaggle.com/datasets/nguyentiennhan/vietnam-housing-dataset-2024}{Kaggle}, giấy phép CC0), tổng hợp tin rao bán nhà tại Việt Nam.
+  \item \textbf{Quy mô và đặc trưng:} \SL{ch2_datasets/housing/n} tin rao, \SL{ch2_datasets/datasets/1/n_features} đặc trưng gồm địa chỉ, diện tích, mặt tiền, đường vào, hướng nhà, hướng ban công, số tầng, phòng ngủ, phòng tắm, pháp lý và nội thất, dung lượng \SL{ch2_datasets/datasets/1/size_mb} MB. Biến mục tiêu \texttt{Price} là giá bán (tỷ đồng).
+\end{itemize}
+
+\bang{ch2_housing_sample}{Trích xuất năm tin rao của tập Vietnam Housing (PN: phòng ngủ; HĐMB: hợp đồng mua bán).}{ch2-housing-sample}
+
+{\renewcommand{\ronghai}{0.42}
+\haihinh{ch2_housing_price}{Phân bố giá}{ch2_housing_area}{Giá theo diện tích}{Tập Vietnam Housing: giá trải trong khoảng hẹp và bị cắt ở hai đầu.}{ch2-housing-eda}}
+
+\paragraph{Nhận xét từ khảo sát dữ liệu (EDA):}
+\begin{itemize}
+  \item \emph{Khoảng giá hẹp:} giá nằm trong khoảng \SL{ch2_datasets/housing/price_minRaw} đến \SL{ch2_datasets/housing/price_max} tỷ đồng, trung bình \SL{ch2_datasets/housing/price_mean}, độ lệch chuẩn \SL{ch2_datasets/housing/price_std}. Phạm vi áp dụng của mô hình là các căn nhà trong khoảng giá này.
+  \item \emph{Tập trung theo địa lý:} \SL{ch2_datasets/housing/top2_sharePct}\,\% tin thuộc Hà Nội và TP.~Hồ Chí Minh.
+  \item \emph{Thiếu dữ liệu:} \SL{ch2_datasets/housing/balcony_missingPct}\,\% tin không ghi hướng ban công, \SL{ch2_datasets/housing/furniture_missingPct}\,\% không ghi nội thất.
+  \item \emph{Tương quan tuyến tính yếu:} hệ số Pearson giữa diện tích và giá là \SL{ch2_datasets/housing/corr_area} (Hình~\ref{fig:ch2-housing-eda}b). Cùng một diện tích, giá khác nhau rất xa tùy vị trí, nên mô hình cần kết hợp diện tích với vị trí.
+  \item \emph{Số phòng và số tầng liên quan tới giá nhiều hơn diện tích:} hệ số tương quan của giá với số phòng tắm là 0,43, với số phòng ngủ là 0,39, với số tầng là 0,33 (Hình~\ref{fig:ch2-housing-corr}). Số phòng ngủ và số phòng tắm lại tương quan với nhau tới 0,78, nên hai cột này mang phần lớn thông tin trùng nhau.
+\end{itemize}
+
+\hinhpdf{f2_house_corr}{0.56}{Ma trận tương quan giữa các thuộc tính số và giá bán của tập Vietnam Housing.}{ch2-housing-corr}
+
+\paragraph{Tiền xử lý:} Cột \texttt{Address} có \SL{ch2_datasets/housing/n_address} giá trị khác nhau, được tách thành tỉnh, quận, phường và đường (Đoạn mã~\ref{code:ch2_data__parse_address}). Hai nguồn rò rỉ được xử lý như sau:
+\begin{itemize}
+  \item \emph{Địa chỉ lặp lại:} \SL{ch2_datasets/housing/near_dup} tin gần như trùng lặp vì cùng một địa chỉ được đăng nhiều lần. Dữ liệu được chia theo nhóm địa chỉ, số địa chỉ chung giữa tập huấn luyện và kiểm thử là \SL{ch2_datasets/housing/address_overlap}.
+  \item \emph{Mã hóa theo mục tiêu (Target Encoding):} quận, phường, đường được mã hóa theo giá trung bình \cite{ch2:micci2001}. \texttt{TargetEncoder} khớp chéo năm phần trên tập huấn luyện để nhãn của một mẫu không đi vào đặc trưng của chính nó.
+\end{itemize}
+Các cột số lệch phải được lấy log, điền trung vị và thêm cờ đánh dấu ô thiếu, vì việc tin không ghi một trường cũng mang thông tin.
+
+\maNguon{ch2_data__parse_address}{Tách địa chỉ tự do thành các cột vị trí}
+
+\subsection{Tập dữ liệu 4: Phản hồi sinh viên UIT-VSFC (\SL{ch2_datasets/datasets/2/n_samples} mẫu)}\label{sec:ml-vsfc}
+\begin{itemize}
+  \item \textbf{Nguồn gốc dữ liệu:} UIT-VSFC \cite{ch2:vsfc2018} (\href{https://huggingface.co/datasets/uitnlp/vietnamese_students_feedback}{Hugging Face}), phản hồi tiếng Việt của sinh viên về môn học và giảng viên, phát hành cho mục đích nghiên cứu.
+  \item \textbf{Quy mô và đặc trưng:} \SL{ch2_datasets/datasets/2/n_samples} câu, \SL{ch2_datasets/datasets/2/size_mb} MB, gán ba nhãn tiêu cực, trung tính, tích cực. Phân chia gốc gồm \SL{ch2_datasets/vsfc/n_train} câu huấn luyện, \SL{ch2_datasets/vsfc/n_val} câu kiểm định và \SL{ch2_datasets/vsfc/n_test} câu kiểm thử.
+\end{itemize}
+
+\bang{ch2_vsfc_sample}{Trích xuất năm câu phản hồi của tập UIT-VSFC.}{ch2-vsfc-sample}
+
+{\renewcommand{\ronghai}{0.42}
+\haihinh{ch2_vsfc_label}{Phân bố nhãn}{ch2_vsfc_len}{Độ dài câu}{Tập UIT-VSFC: lớp trung tính rất hiếm, câu ngắn.}{ch2-vsfc-eda}}
+
+\paragraph{Nhận xét từ khảo sát dữ liệu (EDA):}
+\begin{itemize}
+  \item \emph{Lớp trung tính rất hiếm:} chỉ chiếm \SL{ch2_datasets/vsfc/neutral_ratePct}\,\%, nên Accuracy không phản ánh khả năng nhận ra lớp này và F1 macro là chỉ số chính.
+  \item \emph{Câu ngắn:} trung vị \SL{ch2_datasets/vsfc/len_medRaw} âm tiết. Tên riêng được che bằng các token \texttt{wzjwz...} (\SL{ch2_datasets/vsfc/masked} câu). Số câu kiểm thử trùng với tập huấn luyện là \SL{ch2_datasets/vsfc/test_in_train}.
+\end{itemize}
+
+\needspace{4\baselineskip}
+\paragraph{Quy trình tiền xử lý văn bản tiếng Việt:}
+\begin{enumerate}
+  \item Chuyển về chữ thường, gom các token che tên thành một token, bỏ số và dấu câu, giữ dấu tiếng Việt.
+  \item Giữ nguyên từ dừng, vì các danh sách từ dừng thường chứa ``không'' mà từ này đảo cảm xúc của câu.
+  \item Vectơ hóa TF-IDF trên từ đơn và cặp từ liền kề. Tiếng Việt viết tách âm tiết nên cặp từ giữ được cả ``giáo viên'' lẫn ``không hay''. Từ điển và IDF chỉ khớp trên tập huấn luyện (Đoạn mã~\ref{code:ch2_data__vsfc_split}).
+  \item Mô hình tuyến tính dùng toàn bộ đặc trưng; cây và MLP dùng 5.000 đặc trưng chọn bằng kiểm định $\chi^2$. Trọng số lớp nghịch đảo tần suất được áp dụng cho mọi mô hình.
+\end{enumerate}
+
+\maNguon{ch2_data__vsfc_split}{Vectơ hóa TF-IDF và chọn đặc trưng cho UIT-VSFC}
+
+\subsection{Tập dữ liệu 5: Đánh giá thương mại điện tử (\SL{t1:eda/reviews/n} mẫu)}\label{sec:ml-reviews}
+\begin{itemize}
+  \item \textbf{Nguồn gốc dữ liệu:} \emph{Women's E-Commerce Clothing Reviews} \cite{kaggle_reviews}, nhận xét tiếng Anh của khách hàng một nhà bán lẻ thời trang trực tuyến.
+  \item \textbf{Quy mô và đặc trưng:} \SL{t1:eda/reviews/n} bản ghi có nội dung nhận xét trên \SL{t1:eda/reviews/n_raw} bản ghi gốc, kèm số sao từ 1 đến 5. Nhãn cảm xúc suy từ số sao: 1 đến 2 sao là tiêu cực, 3 sao là trung tính, 4 đến 5 sao là tích cực.
+\end{itemize}
+
+\bang{tab_sample_rev}{Trích xuất năm nhận xét khách hàng kèm nhãn cảm xúc.}{c2-sample-rev}
+
+\haihinh{f2_rev_dist}{Phân bố số sao và nhãn cảm xúc}{f2_rev_words}{Từ khóa đặc trưng theo tỉ số log-odds}
+  {Phân bố nhãn và các từ khóa đặc trưng của nhận xét tích cực, tiêu cực.}{c2-rev-dist}
+
+\paragraph{Nhận xét từ khảo sát dữ liệu (EDA):}
+\begin{itemize}
+  \item \emph{Mất cân bằng về phía tích cực:} tích cực chiếm \SL{t1:eda/reviews/share_posPct}\,\%, trung tính \SL{t1:eda/reviews/share_neuPct}\,\%, tiêu cực \SL{t1:eda/reviews/share_negPct}\,\%.
+  \item \emph{Tín hiệu nằm ở từ ngữ:} độ dài trung bình của ba lớp tiêu cực, trung tính, tích cực gần bằng nhau (\SL{t1:eda/reviews/words_by_class/0}, \SL{t1:eda/reviews/words_by_class/1} và \SL{t1:eda/reviews/words_by_class/2} từ), và ba phân bố gần như chồng lên nhau (Hình~\ref{fig:c2-rev-len}). Nhận xét tiêu cực nổi bật với \emph{\SL{t1:eda/reviews/top_neg/0}}, \emph{\SL{t1:eda/reviews/top_neg/1}}, \emph{\SL{t1:eda/reviews/top_neg/3}}; nhận xét tích cực với \emph{\SL{t1:eda/reviews/top_pos/3}}, \emph{\SL{t1:eda/reviews/top_pos/4}}.
+\end{itemize}
+
+\hinhpdf{f2_rev_len}{0.6}{Phân bố độ dài nhận xét theo nhãn cảm xúc\phu{. Nét đứt là trung bình \SL{t1:eda/reviews/words_mean} từ; đỉnh gần 100 từ do nhận xét dài nhất chỉ có 508 ký tự}.}{c2-rev-len}
+
+\paragraph{Quy trình tiền xử lý văn bản tiếng Anh:}
+\begin{enumerate}
+  \item Ghép tiêu đề với nội dung, chuyển về chữ thường, bỏ URL và các ký tự ngoài chữ cái, dấu nháy.
+  \item Loại từ dừng tiếng Anh theo danh sách của scikit-learn.
+  \item Vectơ hóa TF-IDF trên từ đơn và cặp từ, bỏ từ có mặt trong dưới 3 văn bản, giữ 5.000 đặc trưng có tần suất cao nhất. Trọng số của từ $w$ trong văn bản $d$ là $(1+\log\mathrm{tf}_{w,d})\big(\log\frac{1+n}{1+\mathrm{df}_w}+1\big)$, sau đó mỗi vectơ được chuẩn hóa về độ dài 1.
+\end{enumerate}
+
+% ---------------------------------------------------------------------
+\section{Mã nguồn và thực nghiệm với các mô hình cơ sở}\label{sec:ml-classic}
+Các mô hình học máy cơ bản xác lập đường cơ sở (Baseline) để so sánh với mạng nơ-ron ở phần sau. Thiết lập thực nghiệm chung gồm:
+\begin{itemize}
+  \item \textbf{Mô hình:} CDC Diabetes, Vietnam Housing và UIT-VSFC được đánh giá với mốc Dummy, hồi quy logistic hoặc Ridge, SVM tuyến tính, cây quyết định, Random Forest, XGBoost và MLP. Tập hồ sơ có xét nghiệm và tập thương mại điện tử được đánh giá với hồi quy logistic, SVM, Random Forest và MLP.
+  \item \textbf{Siêu tham số:} Vietnam Housing được quét lưới và chọn theo tập kiểm định; các tập còn lại dùng một cấu hình cố định cho mỗi họ mô hình.
+  \item \textbf{Môi trường:} mô hình cổ điển, MLP NumPy và MLP Keras chạy trên CPU, MLP PyTorch chạy trên GPU. MLP được huấn luyện với ba seed trên Vietnam Housing và UIT-VSFC, một seed trên các tập còn lại.
+\end{itemize}
+
+\subsection{Pipeline hồi quy tuyến tính và hồi quy logistic (Scikit-Learn)}
+Mỗi mô hình được đóng gói thành một \texttt{Pipeline} của scikit-learn \cite{pedregosa2011} gồm bộ tiền xử lý và bộ ước lượng, bảo đảm mọi thống kê chỉ được tính trên tập huấn luyện. Đoạn mã~\ref{code:t1.ml_classic__build_linear_regression_pipeline} xây dựng pipeline hồi quy tuyến tính, tích hợp điều chuẩn L2 khi có tham số $\alpha$. Đoạn mã~\ref{code:t1.ml_classic__build_logistic_regression_pipeline} xây dựng pipeline phân loại cho dữ liệu y tế và văn bản, với \texttt{class\_weight="balanced"} để cân bằng trọng số giữa các lớp và bộ giải \texttt{lbfgs} hội tụ nhanh.
+
+\maNguon{t1.ml_classic__build_linear_regression_pipeline}{Dựng pipeline cho mô hình tuyến tính, có tùy chọn phạt L2}
+\maNguon{t1.ml_classic__build_logistic_regression_pipeline}{Pipeline hồi quy logistic có cân bằng trọng số lớp}
+
+\subsection{Pipeline học tập hợp: Random Forest và XGBoost}
+Đoạn mã~\ref{code:t1.ml_classic__build_rf_pipeline} xây dựng rừng 200 cây cho cả hồi quy và phân loại, mỗi lá có ít nhất 2 mẫu. Khi phân loại, trọng số lớp được tính lại trên từng mẫu bootstrap.
+
+\maNguon{t1.ml_classic__build_rf_pipeline}{Pipeline Random Forest cho hồi quy và phân loại}
+
+Với UIT-VSFC, rừng không giới hạn độ sâu vì văn bản thưa cần cây sâu. XGBoost dùng tốc độ học 0,1 và tối đa 500 cây cho hai tập này, 0,05 và tối đa 1.500 cây cho Vietnam Housing, số cây thực tế do dừng sớm quyết định.
+
+\subsection{Pipeline máy vectơ hỗ trợ (SVM)}
+Hàm nhân RBF tính khoảng cách Euclid trực tiếp trên các đặc trưng, do đó chuẩn hóa thang đo là điều kiện bắt buộc. Đoạn mã~\ref{code:t1.ml_classic__build_svm_pipeline} chọn SVC nhân RBF cho dữ liệu bảng và LinearSVC cho văn bản nhiều chiều.
+
+\maNguon{t1.ml_classic__build_svm_pipeline}{Pipeline SVM với nhân RBF và nhân tuyến tính}
+
+\subsection{Chọn ngưỡng quyết định trên tập kiểm định}
+Trên CDC Diabetes, ngưỡng phân loại được quét trên tập kiểm định theo F1 macro rồi giữ nguyên khi đánh giá trên tập kiểm thử (Đoạn mã~\ref{code:ch2_metrics__best_threshold}).
+
+\maNguon{ch2_metrics__best_threshold}{Chọn ngưỡng quyết định theo F1 macro trên tập kiểm định}
+
+\subsection{Phân tích kết quả và giới hạn của các mô hình cơ bản}
+Từ kết quả ở Bảng~\ref{tab:c2-diab-all}, Bảng~\ref{tab:c2-rev-all} và Hình~\ref{fig:c2-lr-coef}, ưu điểm và giới hạn của từng nhóm thuật toán được phân tích như sau:
+
+\haihinh{f2_lr_coef}{Hệ số của hồi quy logistic}{f2_roc_diab}{Đường ROC và Precision--Recall}
+  {Ảnh hưởng của các đặc trưng và khả năng xếp hạng của các mô hình trên tập hồ sơ có xét nghiệm.}{c2-lr-coef}
+
+\needspace{6\baselineskip}
+\begin{enumerate}
+  \item \textbf{Mô hình tuyến tính và logistic:}
+  \begin{itemize}
+    \item \emph{Diễn giải được:} HbA1c có hệ số lớn nhất (\SL{t1:extra/ch2/lr_coef/HbA1c}), tiếp theo là đường huyết (\SL{t1:extra/ch2/lr_coef/Đường huyết}), phù hợp với kết quả EDA.
+    \item \emph{Thiếu khớp với quan hệ phi tuyến:} trên tập hồ sơ có xét nghiệm, Recall đạt \SL{t1:ch2_sklearn/diabetes/logreg/recall} nhưng Precision chỉ \SL{t1:ch2_sklearn/diabetes/logreg/precision}, tức hơn một nửa số cảnh báo là dương tính giả, do siêu phẳng không tách được bước nhảy của HbA1c. Trên giá nhà, Ridge đạt $R^2=\SL{ch2_summary/housing/linear/r2}$, thấp hơn mức \SL{ch2_summary/housing/xgb/r2} của XGBoost.
+  \end{itemize}
+  \item \textbf{Máy vectơ hỗ trợ (SVM):}
+  \begin{itemize}
+    \item \emph{Khả năng học phi tuyến:} nhân RBF nâng ROC-AUC từ \SL{t1:ch2_sklearn/diabetes/logreg/auc} của logistic lên \SL{t1:ch2_sklearn/diabetes/svm/auc}. Trên văn bản, LinearSVC đạt F1 macro \SL{t1:ch2_sklearn/reviews/linsvm/f1} sau \SL{t1:ch2_sklearn/reviews/linsvm/train_s} giây huấn luyện.
+    \item \emph{Chi phí tính toán lớn:} SVC mất \SL{t1:ch2_sklearn/diabetes/svm/train_s} giây trên 80.000 hồ sơ, so với \SL{t1:ch2_sklearn/diabetes/logreg/train_s} giây của logistic. Mỗi dự báo tốn \SL{t1:ch2_sklearn/diabetes/svm/infer_ms}\,ms vì phải tính hàm nhân với mọi vectơ hỗ trợ, trong khi Random Forest chỉ cần \SL{t1:ch2_sklearn/diabetes/rf/infer_ms}\,ms.
+  \end{itemize}
+  \item \textbf{Rừng ngẫu nhiên (Random Forest):}
+  \begin{itemize}
+    \item \emph{Hiệu quả trên dữ liệu bảng:} F1 đạt \SL{t1:ch2_sklearn/diabetes/rf/f1}, cao nhất trong ba mô hình cổ điển ở Bảng~\ref{tab:c2-diab-all}.
+    \item \emph{Dung lượng lớn:} mô hình nặng \SL{th_ex2b/mb/rf_diab} MB trên tập hồ sơ có xét nghiệm và \SL{th_ex2b/mb/rf_rev} MB trên tập văn bản, trong khi logistic chỉ cần \SL{t1:ch2_sklearn/diabetes/logreg/size_kb} KB và \SL{t1:ch2_sklearn/reviews/logreg/size_kb} KB.
+    \item \emph{Không ngoại suy được:} dự báo hồi quy là trung bình các mẫu trong lá nên không vượt quá giá trị lớn nhất đã học, với giá nhà là \SL{ch2_datasets/housing/price_max} tỷ đồng.
+    \item \emph{Kém trên văn bản thưa:} mỗi phép chia chỉ xét một từ, nên F1 macro là \SL{t1:ch2_sklearn/reviews/rf/f1}, thấp hơn hai mô hình tuyến tính.
+  \end{itemize}
+  \item \textbf{Động lực chuyển sang mạng nơ-ron đa tầng (MLP):} định lý xấp xỉ phổ quát (Universal Approximation) bảo đảm mạng đủ rộng biểu diễn được các hàm phi tuyến liên tục. Việc học diễn ra theo lô nhỏ nên chi phí mỗi epoch tăng tuyến tính theo số mẫu và tính song song được trên GPU. Mô hình cũng gọn: trọng số MLP PyTorch của tập hồ sơ có xét nghiệm nặng \SL{t1:ch2_mlp_torch/diabetes/size_kb} KB.
+\end{enumerate}
+
+% ---------------------------------------------------------------------
+\section{Mạng nơ-ron đa tầng (MLP) trên ba nền tảng NumPy, Keras và PyTorch}\label{sec:ml-mlp}
+Mạng nơ-ron đa tầng (Multilayer Perceptron) được hiện thực trên ba môi trường độc lập: NumPy thuần để thể hiện từng phép tính của lan truyền ngược, Keras và PyTorch theo cách phát triển hiện đại.
+
+\subsection{Kiến trúc mạng và thuật toán lan truyền ngược}
+Một MLP nối tiếp tầng đầu vào, các tầng ẩn và tầng đầu ra. Ở tầng thứ $l$, mạng tính $\mathbf{a}^{(l)}=\mathbf{W}^{(l)}\mathbf{h}^{(l-1)}+\mathbf{b}^{(l)}$ và $\mathbf{h}^{(l)}=\mathbf{a}^{(l)}\odot\mathbf{m}^{(l)}$, trong đó $\mathbf{m}^{(l)}$ là mặt nạ của hàm kích hoạt ReLU nhân với mặt nạ dropout \cite{srivastava2014}. Giải thuật lan truyền ngược (Backpropagation) \cite{rumelhart1986} áp dụng quy tắc dây chuyền từ đầu ra về đầu vào. Đặt $\boldsymbol\delta^{(l)}=\partial\mathcal{L}/\partial\mathbf{h}^{(l)}$, ta có
+\begin{equation}
+  \boldsymbol\delta^{(l-1)}=\mathbf{W}^{(l)\top}\big(\boldsymbol\delta^{(l)}\odot\mathbf{m}^{(l)}\big),\qquad
+  \frac{\partial\mathcal{L}}{\partial\mathbf{W}^{(l)}}=\big(\boldsymbol\delta^{(l)}\odot\mathbf{m}^{(l)}\big)\,\mathbf{h}^{(l-1)\top}.
+\end{equation}
+Chi phí tính gradient chỉ cỡ một lượt lan truyền tiến, thay vì một lượt cho mỗi tham số như phương pháp sai phân. Tham số được cập nhật bằng Adam \cite{kingma2015} với trung bình trượt $\hat{\mathbf{m}}_t$ của gradient và $\hat{\mathbf{v}}_t$ của bình phương gradient:
+\begin{equation}
+  \boldsymbol\theta\leftarrow\boldsymbol\theta-\eta\,\hat{\mathbf{m}}_t\big/\big(\sqrt{\hat{\mathbf{v}}_t}+\epsilon\big).
+\end{equation}
+Ba nền tảng dùng chung kiến trúc hai tầng ẩn 128 và 64 nơ-ron (Hình~\ref{fig:ch2-mlp}), cùng tốc độ học, cỡ lô và dừng sớm (Early Stopping) theo mất mát kiểm định.
+
+\hinhtikz{ch2_mlp}{Kiến trúc MLP hai tầng ẩn với lan truyền tiến và lan truyền ngược.}{ch2-mlp}
+
+\subsection{Hiện thực từ đầu bằng NumPy}
+Đoạn mã~\ref{code:ch2_mlp_numpy__NumpyMLP.backward} hiện thực lan truyền ngược bằng các phép toán ma trận của NumPy, dùng lại đầu vào và mặt nạ của từng tầng đã lưu ở lượt lan truyền tiến.
+
+\maNguon{ch2_mlp_numpy__NumpyMLP.backward}{Lan truyền ngược của MLP bằng NumPy}
+
+Tính đúng đắn của gradient được kiểm chứng bằng sai phân trung tâm trên một mạng nhỏ (Đoạn mã~\ref{code:ch2_mlp_numpy__grad_check}). Sai số tương đối rất nhỏ xác nhận lan truyền ngược khớp với đạo hàm số.
+
+\maNguon{ch2_mlp_numpy__grad_check}{Kiểm tra gradient bằng sai phân trung tâm}
+
+\begin{ketqua}{Kết quả kiểm tra gradient}
+số tham số: \SL{ch2_gradcheck/n_params}\\
+||số học - lan truyền ngược|| / (||số học|| + ||lan truyền ngược||) = \SL{ch2_gradcheck/rel_error}
+\end{ketqua}
+
+\subsection{Hiện thực bằng Keras / TensorFlow}
+Đoạn mã~\ref{code:ch2_mlp_run__run_keras} triển khai MLP với Keras Sequential API, tích hợp Dropout, trọng số lớp và \texttt{EarlyStopping} khôi phục bộ trọng số tốt nhất.
+
+\maNguon{ch2_mlp_run__run_keras}{MLP bằng Keras với dừng sớm theo tập kiểm định}
+
+\subsection{Hiện thực bằng PyTorch}
+Đoạn mã~\ref{code:t1.mlp_torch__TorchMLP} xây dựng mô hình kế thừa \texttt{nn.Module}, trả về logit; sigmoid và softmax được gộp trong hàm mất mát để ổn định số học. Đoạn mã~\ref{code:t1.mlp_torch__train_epoch} là vòng lặp huấn luyện một epoch trên dữ liệu đã nằm sẵn trên GPU.
+
+\maNguon{t1.mlp_torch__TorchMLP}{Lớp \texttt{TorchMLP} với hai tầng ẩn ReLU và Dropout}
+\maNguon{t1.mlp_torch__train_epoch}{Vòng lặp huấn luyện một epoch bằng PyTorch}
+
+\subsection{So sánh ba nền tảng}
+Bảng~\ref{tab:ch2-mlp} và Hình~\ref{fig:ch2-mlp-curves} so sánh kết quả và quá trình hội tụ của ba bản hiện thực.
+
+\bang{ch2_mlp}{Kết quả MLP trên ba nền tảng\phu{; chỉ số chính là F1 macro (CDC Diabetes, UIT-VSFC) hoặc RMSE (Vietnam Housing).}}{ch2-mlp}
+
+\hinhpdf{ch2_mlp_curves}{0.94}{Mất mát kiểm định theo epoch của MLP trên ba nền tảng.}{ch2-mlp-curves}
+
+\begin{itemize}
+  \item \textbf{Độ chính xác tương đương:} RMSE trên Vietnam Housing từ \SL{ch2_summary/housing/mlp_torch/rmse} đến \SL{ch2_summary/housing/mlp_keras/rmse}, F1 macro trên UIT-VSFC từ \SL{ch2_summary/vsfc/mlp_torch/f1_macro} đến \SL{ch2_summary/vsfc/mlp_keras/f1_macro}, F1 macro trên CDC Diabetes từ \SL{ch2_summary/cdc/mlp_numpy/f1_macro} đến \SL{ch2_summary/cdc/mlp_torch/f1_macro}, các chênh lệch đều nhỏ so với khoảng tin cậy. Trên tập hồ sơ có xét nghiệm, F1 của NumPy, Keras và PyTorch là \SL{t1:ch2_mlp_scratch/diabetes/f1}, \SL{t1:ch2_mlp_keras/diabetes/f1} và \SL{t1:ch2_mlp_torch/diabetes/f1}.
+  \item \textbf{Khác biệt về hiện thực:} với cùng cấu hình, lựa chọn thư viện không làm thay đổi chất lượng mô hình mà thay đổi khối lượng mã và thời gian huấn luyện. Trên CDC Diabetes, PyTorch với GPU nhanh nhất trong ba nền tảng.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\section{Đánh giá, đối chuẩn và phân tích lỗi trên các tập dữ liệu}\label{sec:ml-bench}
+Các mô hình cơ bản, XGBoost và MLP được đối chuẩn trên cùng tập kiểm thử của từng bài toán, với chỉ số phù hợp cho phân loại hoặc hồi quy.
+
+\subsection{Đối chuẩn trên tập CDC Diabetes}
+Bảng~\ref{tab:ch2-cdc-compare} so sánh chín mô hình trên \SL{th_ex2/q2/n_test} hồ sơ kiểm thử.
+
+\bang{ch2_cdc_compare}{Đối chuẩn hiệu năng các mô hình trên tập CDC Diabetes\phu{, F1 macro kèm khoảng tin cậy 95\,\%.}}{ch2-cdc-compare}
+
+{\renewcommand{\ronghai}{0.44}
+\haihinh{ch2_cdc_imp}{Tầm quan trọng hoán vị của XGBoost}{ch2_cdc_cm}{Ma trận nhầm lẫn, chuẩn hóa theo hàng}{Đặc trưng quan trọng nhất và ma trận nhầm lẫn của XGBoost trên tập CDC Diabetes.}{ch2-cdc-res}}
+
+\needspace{5\baselineskip}
+\paragraph{Thảo luận kết quả thực nghiệm:}
+\begin{itemize}
+  \item \textbf{Accuracy gây hiểu nhầm trên dữ liệu mất cân bằng:} mốc Dummy luôn dự báo ``không bệnh'' đạt Accuracy \SL{ch2_summary/cdc/dummy/accuracy}, cao hơn XGBoost (\SL{ch2_summary/cdc/xgb/accuracy}), nhưng F1 macro chỉ \SL{ch2_summary/cdc/dummy/f1_macro} và không phát hiện được ca bệnh nào.
+  \item \textbf{Các mô hình mạnh ngang nhau:} XGBoost dẫn đầu với F1 macro \SL{ch2_summary/cdc/xgb/f1_macro} và ROC-AUC \SL{ch2_summary/cdc/xgb/roc_auc}, khoảng tin cậy chồng với MLP và Random Forest. Hồi quy logistic đạt \SL{ch2_summary/cdc/linear/f1_macro}, kém chưa tới 0,01.
+  \item \textbf{Ngưỡng quyết định có tác dụng rõ rệt:} với cùng XGBoost, ngưỡng 0,5 cho F1 macro \SL{ch2_cdc_threshold/at_05/f1_macro} và Recall \SL{ch2_cdc_threshold/at_05/recall}; ngưỡng chọn trên tập kiểm định cho \SL{ch2_cdc_threshold/at_best/f1_macro} và \SL{ch2_cdc_threshold/at_best/recall}.
+  \item \textbf{Phân tích lỗi:} ở ngưỡng \SL{ch2_summary/cdc/threshold}, XGBoost có Recall \SL{ch2_summary/cdc/xgb/recall_pos} và Precision \SL{ch2_summary/cdc/xgb/precision_pos}, gần một nửa ca dương tính bị bỏ sót. Trong sàng lọc, chi phí bỏ sót thường cao hơn báo động giả, nên ngưỡng có thể đặt thấp hơn tùy chi phí xét nghiệm.
+  \item \textbf{Đặc trưng quan trọng:} sức khỏe chung, tuổi và BMI đứng đầu (Hình~\ref{fig:ch2-cdc-res}a), phù hợp với hiểu biết y khoa. Tầm quan trọng này thể hiện liên hệ thống kê, không phải quan hệ nhân quả.
+\end{itemize}
+
+\subsection{Đối chuẩn trên tập hồ sơ tiểu đường có xét nghiệm}
+Bảng~\ref{tab:c2-diab-all} đặt ba bản MLP cạnh các mô hình cơ bản, Hình~\ref{fig:c2-cm-diab} là ma trận nhầm lẫn trên 20.000 hồ sơ kiểm thử.
+
+\bang{tab_ch2_diab_all}{Đối chuẩn hiệu năng các mô hình trên tập hồ sơ tiểu đường có xét nghiệm.}{c2-diab-all}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[t]{0.32\linewidth}\centering\includegraphics[width=\linewidth]{f2_cm_diab_logreg}\caption{Logistic Regression}\end{subfigure}\hfil
+  \begin{subfigure}[t]{0.32\linewidth}\centering\includegraphics[width=\linewidth]{f2_cm_diab_rf}\caption{Random Forest}\end{subfigure}\hfil
+  \begin{subfigure}[t]{0.32\linewidth}\centering\includegraphics[width=\linewidth]{f2_cm_diab_mlp}\caption{MLP PyTorch}\end{subfigure}
+  \caption{Ma trận nhầm lẫn của ba mô hình trên tập hồ sơ tiểu đường có xét nghiệm.}\label{fig:c2-cm-diab}
+\end{figure}
+
+\needspace{5\baselineskip}
+\paragraph{Thảo luận kết quả thực nghiệm:}
+\begin{itemize}
+  \item \textbf{Vai trò của chỉ số xét nghiệm:} MLP PyTorch đạt ROC-AUC \SL{t1:ch2_mlp_torch/diabetes/auc}, so với \SL{ch2_summary/cdc/mlp_torch/roc_auc} trên CDC Diabetes, nhờ hai đặc trưng HbA1c và đường huyết.
+  \item \textbf{MLP có F1 cao nhất:} MLP PyTorch đạt F1 \SL{t1:ch2_mlp_torch/diabetes/f1}, cao hơn Random Forest (\SL{t1:ch2_sklearn/diabetes/rf/f1}) và ngang cây hai tầng ở Hình~\ref{fig:c2-tree} (\SL{t1:extra/ch2/tree/f1}). Hai lá có HbA1c cao và đường huyết cao chứa toàn hồ sơ dương tính, chiếm khoảng hai phần ba số ca bệnh. Phần còn lại lẫn với người khỏe, vì vậy MLP có Precision \SL{t1:ch2_mlp_torch/diabetes/precision} nhưng Recall \SL{t1:ch2_mlp_torch/diabetes/recall}.
+  \item \textbf{Điều chỉnh ngưỡng cho sàng lọc:} hạ ngưỡng của MLP từ 0,5 xuống 0,3 nâng Recall lên \SL{t1:extra/ch2/mlp_rec_at_03} trong khi Precision vẫn đạt \SL{t1:extra/ch2/mlp_prec_at_03}.
+\end{itemize}
+
+\subsection{Đối chuẩn trên tập Vietnam Housing}
+Bảng~\ref{tab:ch2-housing-compare} so sánh các mô hình hồi quy trên tập kiểm thử chia theo địa chỉ.
+
+\bang{ch2_housing_compare}{Đối chuẩn hiệu năng các mô hình trên tập Vietnam Housing (tỷ đồng)\phu{, RMSE kèm khoảng tin cậy 95\,\%.}}{ch2-housing-compare}
+
+{\renewcommand{\ronghai}{0.44}
+\haihinh{ch2_housing_imp}{Tầm quan trọng hoán vị}{ch2_housing_pred}{Giá dự đoán so với giá thật}{Đặc trưng quan trọng nhất và lỗi của XGBoost trên tập Vietnam Housing.}{ch2-housing-res}}
+
+\needspace{5\baselineskip}
+\paragraph{Thảo luận kết quả thực nghiệm:}
+\begin{itemize}
+  \item \textbf{XGBoost chính xác nhất:} RMSE \SL{ch2_summary/housing/xgb/rmse} và $R^2$ \SL{ch2_summary/housing/xgb/r2}, khoảng tin cậy tách khỏi Ridge (\SL{ch2_summary/housing/linear/rmse}). So với mốc Dummy (\SL{ch2_summary/housing/dummy/rmse}), các mô hình giảm khoảng một phần ba sai số. MAE là \SL{ch2_summary/housing/xgb/mae} tỷ đồng trên giá trung bình \SL{ch2_datasets/housing/price_mean} tỷ.
+  \item \textbf{Tương tác giữa diện tích và vị trí:} diện tích đứng đầu về tầm quan trọng dù tương quan tuyến tính thấp, vì giá phụ thuộc vào tích của diện tích với đơn giá khu vực. Cây quyết định nắm được tương tác này, Ridge thì không.
+  \item \textbf{Phân tích lỗi:} dự đoán co về giá trị trung bình, nhà rẻ bị đoán cao và nhà đắt bị đoán thấp (Hình~\ref{fig:ch2-housing-res}b), do tin rao thiếu thông tin về chất lượng nhà và vị trí cụ thể trong ngõ. Đây là giới hạn của dữ liệu, thể hiện ở việc các họ mô hình khác nhau cùng dừng quanh một mức sai số.
+\end{itemize}
+
+\begin{phathien}{Ảnh hưởng của cách chia tập}
+Với cùng cấu hình XGBoost, chia ngẫu nhiên theo tin rao cho $R^2$ \SL{ch2_res_housing_classic/random_split/r2} và RMSE \SL{ch2_res_housing_classic/random_split/rmse}; chia theo địa chỉ cho $R^2$ \SL{ch2_summary/housing/xgb/r2} và RMSE \SL{ch2_summary/housing/xgb/rmse}. Phần chênh lệch là ước lượng lạc quan do cùng một địa chỉ xuất hiện ở cả hai tập. Kết quả chia theo địa chỉ phản ánh đúng khả năng dự báo cho một căn nhà ở địa chỉ mới.
+\end{phathien}
+
+\subsection{Đối chuẩn trên tập UIT-VSFC}
+Bảng~\ref{tab:ch2-vsfc-compare} so sánh hiệu năng phân loại cảm xúc tiếng Việt trên \SL{ch2_datasets/vsfc/n_test} câu kiểm thử.
+
+\bang{ch2_vsfc_compare}{Đối chuẩn hiệu năng các mô hình trên tập UIT-VSFC, F1 macro kèm khoảng tin cậy 95\,\%.}{ch2-vsfc-compare}
+
+{\renewcommand{\ronghai}{0.44}
+\haihinh{ch2_vsfc_compare}{F1 macro trên tập kiểm thử}{ch2_vsfc_cm}{Ma trận nhầm lẫn XGBoost, chuẩn hóa theo hàng}{So sánh mô hình và ma trận nhầm lẫn trên tập UIT-VSFC.}{ch2-vsfc-res}}
+
+\bang{ch2_vsfc_terms}{Từ đặc trưng của từng lớp cảm xúc theo hệ số hồi quy logistic.}{ch2-vsfc-terms}
+\bang{ch2_vsfc_errors}{Bốn câu phản hồi XGBoost phân loại sai.}{ch2-vsfc-errors}
+
+\needspace{5\baselineskip}
+\paragraph{Thảo luận kết quả thực nghiệm:}
+\begin{itemize}
+  \item \textbf{XGBoost và MLP dẫn đầu:} XGBoost đạt F1 macro \SL{ch2_summary/vsfc/xgb/f1_macro}, so với \SL{ch2_summary/vsfc/dummy/f1_macro} của mốc Dummy; khoảng tin cậy chồng với cả ba bản MLP.
+  \item \textbf{Khác biệt nằm ở lớp hiếm:} SVM tuyến tính có Accuracy cao nhất (\SL{ch2_summary/vsfc/svm/accuracy}) nhưng F1 macro chỉ \SL{ch2_summary/vsfc/svm/f1_macro}, vì F1 trên lớp trung tính là \SL{ch2_vsfc_detail/f1_class/svm/1}. Với XGBoost, F1 của ba lớp tiêu cực, trung tính, tích cực là \SL{ch2_vsfc_detail/f1_class/xgb/0}, \SL{ch2_vsfc_detail/f1_class/xgb/1} và \SL{ch2_vsfc_detail/f1_class/xgb/2}.
+  \item \textbf{Từ đặc trưng phù hợp ngữ nghĩa:} ``nhiệt tình'', ``dễ hiểu'' ở lớp tích cực; ``khó'', ``chưa'', ``không'' ở lớp tiêu cực (Bảng~\ref{tab:ch2-vsfc-terms}).
+  \item \textbf{Phân tích lỗi:} các câu bị phân loại sai ở Bảng~\ref{tab:ch2-vsfc-errors} hoặc mô tả không rõ thái độ, hoặc cần ngữ cảnh mà túi từ và cặp từ không nắm được.
+\end{itemize}
+
+\subsection{Đối chuẩn trên tập đánh giá thương mại điện tử}
+Bảng~\ref{tab:c2-rev-all} so sánh các mô hình trên không gian TF-IDF của nhận xét tiếng Anh.
+
+\bang{tab_ch2_rev_all}{Đối chuẩn hiệu năng các mô hình trên tập đánh giá thương mại điện tử.}{c2-rev-all}
+
+{\renewcommand{\ronghai}{0.40}
+\haihinh{f2_cm_rev_logreg}{Logistic Regression}{f2_cm_rev_mlp}{MLP PyTorch}
+  {Ma trận nhầm lẫn trên tập đánh giá thương mại điện tử.}{c2-cm-rev}}
+
+\needspace{5\baselineskip}
+\paragraph{Thảo luận kết quả thực nghiệm:}
+\begin{itemize}
+  \item \textbf{MLP có Accuracy cao nhất:} bản NumPy đạt \SL{t1:ch2_mlp_scratch/reviews/accPct}\,\% với F1 macro \SL{t1:ch2_mlp_scratch/reviews/f1}, trong khi hồi quy logistic có F1 macro \SL{t1:ch2_sklearn/reviews/logreg/f1}.
+  \item \textbf{Lớp trung tính khó nhận diện:} MLP PyTorch nhận đúng \SL{th_ex2b/rev/neu_mlpPct}\,\% nhận xét 3 sao, hồi quy logistic có trọng số lớp nhận đúng \SL{th_ex2b/rev/neu_lrPct}\,\% (Hình~\ref{fig:c2-cm-rev}). Nhận xét 3 sao thường chứa cả lời khen và lời chê.
+  \item \textbf{Hiện tượng quá khớp:} MLP có \SL{t1:ch2_mlp_torch/reviews/params} tham số học trên chưa đến 17.000 văn bản. Mất mát kiểm định đạt đáy \SL{th_ex2b/q8/rev/va_best} ở epoch \SL{th_ex2b/q8/rev/ep_best} rồi tăng lên \SL{th_ex2b/q8/rev/va_end} ở epoch \SL{th_ex2b/q8/rev/ep}; dừng sớm giữ lại trọng số tại đáy.
+\end{itemize}
+
+\subsection{Thảo luận chung}
+\begin{itemize}
+  \item \textbf{Xử lý dữ liệu ảnh hưởng nhiều hơn lựa chọn mô hình:} XGBoost đứng đầu trên CDC Diabetes, Vietnam Housing và UIT-VSFC, nhưng khoảng tin cậy chồng với các mô hình mạnh khác và chỉ tách rõ khỏi mô hình tuyến tính trên Vietnam Housing. Chọn ngưỡng và cách chia tập làm kết quả thay đổi rõ hơn.
+  \item \textbf{Chất lượng đặc trưng quyết định mức trần:} CDC Diabetes thiếu chỉ số xét nghiệm, Vietnam Housing thiếu đặc điểm chi tiết của căn nhà, UIT-VSFC thiếu mẫu trung tính. Khi có thêm HbA1c và đường huyết, ROC-AUC của bài toán tiểu đường tăng nhiều hơn mọi thay đổi về mô hình.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\section{Triển khai mô hình trên Web App}\label{sec:ml-summary}\label{sec:c2-web}
+Các mô hình được đóng gói thành dịch vụ RESTful API bằng Flask và phục vụ qua giao diện web.
+
+\subsection{Kiến trúc hệ thống}
+Ứng dụng chia làm ba tầng (Hình~\ref{fig:c2-deploy}), dùng chung cho các mô hình của Chương 2, 3 và 4:
+\begin{enumerate}
+  \item \textbf{Tầng giao diện (Presentation Tier):} một trang HTML5/CSS3, mỗi phân hệ nằm trên một thẻ. JavaScript gọi API bằng \texttt{fetch} và cập nhật kết quả ngay trên trang.
+  \item \textbf{Tầng ứng dụng (Application Server):} Flask nhận dữ liệu JSON qua phương thức \texttt{POST} ở ba endpoint \texttt{/api/diabetes}, \texttt{/api/house} và \texttt{/api/sentiment}.
+  \item \textbf{Tầng suy luận mô hình (Inference Engine):} trọng số PyTorch, pipeline scikit-learn và bộ tiền xử lý được nạp lên bộ nhớ lúc khởi động, suy luận trên CPU.
+\end{enumerate}
+
+\hinhtikz{f2_deploy}{Kiến trúc ba tầng của hệ thống web phục vụ các mô hình học máy.}{c2-deploy}
+
+\begin{figure}[!htbp]\centering\setlength{\fboxsep}{0pt}
+  \begin{subfigure}[t]{0.49\linewidth}\centering\fbox{\includegraphics[width=0.98\linewidth]{ui/ex2_diabetes.png}}\caption{Sàng lọc nguy cơ tiểu đường}\end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\linewidth}\centering\fbox{\includegraphics[width=0.98\linewidth]{ui/ui_house.png}}\caption{Định giá bất động sản}\end{subfigure}\par\medskip
+  \begin{subfigure}[t]{0.52\linewidth}\centering\fbox{\includegraphics[width=0.98\linewidth]{ui/ui_sentiment.png}}\caption{Phân tích cảm xúc phản hồi khách hàng}\end{subfigure}
+  \caption{Ba phân hệ học máy của Web App: tiểu đường, giá nhà và cảm xúc khách hàng.}\label{fig:c2-ui}
+\end{figure}
+
+Đoạn mã~\ref{code:t1.app__api_diabetes} là endpoint sàng lọc tiểu đường. Hàm biến đổi dữ liệu JSON bằng bộ tiền xử lý đã khớp, chạy MLP và Random Forest rồi trả mức nguy cơ.
+
+\maNguon{t1.app__api_diabetes}{Endpoint sàng lọc tiểu đường với MLP PyTorch và Random Forest}
+
+Ba mô hình tốt nhất trên CDC Diabetes, Vietnam Housing và UIT-VSFC được lưu thành pipeline dùng cho Web App ở Chương~\ref{chap:web}. Đầu vào được kiểm tra miền giá trị; ô số để trống trong bài toán giá nhà được điền trung vị và gắn cờ thiếu như lúc huấn luyện.
+
+\subsection{Giao diện của ba phân hệ}
+Hình~\ref{fig:c2-ui} chụp ba phân hệ với dữ liệu nhập thật:
+\begin{itemize}
+  \item \textbf{Sàng lọc tiểu đường:} hiển thị xác suất mắc bệnh, mức nguy cơ và khuyến nghị.
+  \item \textbf{Định giá bất động sản:} hiển thị giá ước tính, khoảng giá cộng trừ một RMSE và đơn giá theo m².
+  \item \textbf{Phân tích cảm xúc khách hàng:} hiển thị xác suất ba lớp và các từ đóng góp nhiều nhất. Với nhận xét vừa khen chất vải vừa chê cỡ nhỏ trong hình, MLP cho xác suất tích cực \SL{th_ex2b/rev/ui_mlpPct}\,\%, hồi quy logistic cho \SL{th_ex2b/rev/ui_lrPct}\,\%.
+\end{itemize}
+
+\input{chapters/ex2}

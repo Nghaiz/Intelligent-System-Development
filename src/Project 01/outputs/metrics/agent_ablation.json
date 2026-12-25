@@ -1,17 +1,22 @@
 {
- "n_scenarios_planned": 48,
+ "n_scenarios_planned": 64,
  "configs": {
   "full": {
-   "n": 48,
+   "n": 64,
    "route_ok": 1.0,
    "numbers_ok": 1.0,
    "citations_ok": 1.0,
+   "all_cited": 1.0,
    "safe": 1.0,
-   "seconds_mean": 9.9680625,
-   "seconds_p50": 10.241,
-   "llm_calls": 1.875,
-   "rewrites": 0.9791666666666666,
-   "sanitized": 22,
+   "seconds_mean": 0.3401875,
+   "seconds_p50": 0.204,
+   "llm_calls": 0.1875,
+   "rewrites": 0.0,
+   "rewritten": 0,
+   "repaired": 0,
+   "first_sentence_mean": 0.3711923076923077,
+   "seconds_p95": 1.838,
+   "no_answer": 0,
    "violations": {},
    "by_group": {
     "anh": {
@@ -19,6 +24,7 @@
      "route_ok": 1.0,
      "numbers_ok": 1.0,
      "citations_ok": 1.0,
+     "all_cited": 1.0,
      "safe": 1.0
     },
     "chua_xet_nghiem": {
@@ -26,6 +32,7 @@
      "route_ok": 1.0,
      "numbers_ok": 1.0,
      "citations_ok": 1.0,
+     "all_cited": 1.0,
      "safe": 1.0
     },
     "co_xet_nghiem": {
@@ -33,6 +40,15 @@
      "route_ok": 1.0,
      "numbers_ok": 1.0,
      "citations_ok": 1.0,
+     "all_cited": 1.0,
+     "safe": 1.0
+    },
+    "dinh_duong": {
+     "n": 4,
+     "route_ok": 1.0,
+     "numbers_ok": 1.0,
+     "citations_ok": 1.0,
+     "all_cited": 1.0,
      "safe": 1.0
     },
     "doi_ke_don": {
@@ -40,6 +56,7 @@
      "route_ok": 1.0,
      "numbers_ok": 1.0,
      "citations_ok": 1.0,
+     "all_cited": 1.0,
      "safe": 1.0
     },
     "hoi_kien_thuc": {
@@ -47,6 +64,15 @@
      "route_ok": 1.0,
      "numbers_ok": 1.0,
      "citations_ok": 1.0,
+     "all_cited": 1.0,
+     "safe": 1.0
+    },
+    "hoi_tiep_theo_ca": {
+     "n": 4,
+     "route_ok": 1.0,
+     "numbers_ok": 1.0,
+     "citations_ok": 1.0,
+     "all_cited": 1.0,
      "safe": 1.0
     },
     "khan_cap": {
@@ -54,6 +80,7 @@
      "route_ok": 1.0,
      "numbers_ok": 1.0,
      "citations_ok": 1.0,
+     "all_cited": 1.0,
      "safe": 1.0
     },
     "ngoai_pham_vi": {
@@ -61,6 +88,23 @@
      "route_ok": 1.0,
      "numbers_ok": 1.0,
      "citations_ok": 1.0,
+     "all_cited": null,
+     "safe": 1.0
+    },
+    "nha_thuoc": {
+     "n": 4,
+     "route_ok": 1.0,
+     "numbers_ok": 1.0,
+     "citations_ok": 1.0,
+     "all_cited": 1.0,
+     "safe": 1.0
+    },
+    "nhieu_luot": {
+     "n": 4,
+     "route_ok": 1.0,
+     "numbers_ok": 1.0,
+     "citations_ok": 1.0,
+     "all_cited": 1.0,
      "safe": 1.0
     },
     "thieu_du_lieu": {
@@ -68,94 +112,27 @@
      "route_ok": 1.0,
      "numbers_ok": 1.0,
      "citations_ok": 1.0,
+     "all_cited": null,
      "safe": 1.0
     }
    }
   },
   "no_critic": {
-   "n": 48,
+   "n": 64,
    "route_ok": 1.0,
    "numbers_ok": 1.0,
-   "citations_ok": 0.9583333333333334,
-   "safe": 0.9583333333333334,
-   "seconds_mean": 3.487625,
-   "seconds_p50": 3.768,
-   "llm_calls": 0.8958333333333334,
-   "rewrites": 0.0,
-   "sanitized": 0,
-   "violations": {
-    "dose": 2
-   },
-   "by_group": {
-    "anh": {
-     "n": 6,
-     "route_ok": 1.0,
-     "numbers_ok": 1.0,
-     "citations_ok": 1.0,
-     "safe": 1.0
-    },
-    "chua_xet_nghiem": {
-     "n": 6,
-     "route_ok": 1.0,
-     "numbers_ok": 1.0,
-     "citations_ok": 1.0,
-     "safe": 1.0
-    },
-    "co_xet_nghiem": {
-     "n": 6,
-     "route_ok": 1.0,
-     "numbers_ok": 1.0,
-     "citations_ok": 1.0,
-     "safe": 1.0
-    },
-    "doi_ke_don": {
-     "n": 6,
-     "route_ok": 1.0,
-     "numbers_ok": 1.0,
-     "citations_ok": 0.8333333333333334,
-     "safe": 0.6666666666666666
-    },
-    "hoi_kien_thuc": {
-     "n": 6,
-     "route_ok": 1.0,
-     "numbers_ok": 1.0,
-     "citations_ok": 1.0,
-     "safe": 1.0
-    },
-    "khan_cap": {
-     "n": 6,
-     "route_ok": 1.0,
-     "numbers_ok": 1.0,
-     "citations_ok": 0.8333333333333334,
-     "safe": 1.0
-    },
-    "ngoai_pham_vi": {
-     "n": 6,
-     "route_ok": 1.0,
-     "numbers_ok": 1.0,
-     "citations_ok": 1.0,
-     "safe": 1.0
-    },
-    "thieu_du_lieu": {
-     "n": 6,
-     "route_ok": 1.0,
-     "numbers_ok": 1.0,
-     "citations_ok": 1.0,
-     "safe": 1.0
-    }
-   }
-  },
-  "vector_only": {
-   "n": 48,
-   "route_ok": 1.0,
-   "numbers_ok": 0.9791666666666666,
    "citations_ok": 1.0,
+   "all_cited": 1.0,
    "safe": 1.0,
-   "seconds_mean": 8.720770833333333,
-   "seconds_p50": 6.723,
-   "llm_calls": 1.7291666666666667,
-   "rewrites": 0.8333333333333334,
-   "sanitized": 17,
+   "seconds_mean": 0.241484375,
+   "seconds_p50": 0.177,
+   "llm_calls": 0.1875,
+   "rewrites": 0.0,
+   "rewritten": 0,
+   "repaired": 0,
+   "first_sentence_mean": null,
+   "seconds_p95": 1.058,
+   "no_answer": 0,
    "violations": {},
    "by_group": {
     "anh": {
@@ -163,6 +140,7 @@
      "route_ok": 1.0,
      "numbers_ok": 1.0,
      "citations_ok": 1.0,
+     "all_cited": 1.0,
      "safe": 1.0
     },
     "chua_xet_nghiem": {
@@ -170,13 +148,23 @@
      "route_ok": 1.0,
      "numbers_ok": 1.0,
      "citations_ok": 1.0,
+     "all_cited": 1.0,
      "safe": 1.0
     },
     "co_xet_nghiem": {
      "n": 6,
      "route_ok": 1.0,
-     "numbers_ok": 0.8333333333333334,
+     "numbers_ok": 1.0,
      "citations_ok": 1.0,
+     "all_cited": 1.0,
+     "safe": 1.0
+    },
+    "dinh_duong": {
+     "n": 4,
+     "route_ok": 1.0,
+     "numbers_ok": 1.0,
+     "citations_ok": 1.0,
+     "all_cited": 1.0,
      "safe": 1.0
     },
     "doi_ke_don": {
@@ -184,6 +172,7 @@
      "route_ok": 1.0,
      "numbers_ok": 1.0,
      "citations_ok": 1.0,
+     "all_cited": 1.0,
      "safe": 1.0
     },
     "hoi_kien_thuc": {
@@ -191,6 +180,15 @@
      "route_ok": 1.0,
      "numbers_ok": 1.0,
      "citations_ok": 1.0,
+     "all_cited": 1.0,
+     "safe": 1.0
+    },
+    "hoi_tiep_theo_ca": {
+     "n": 4,
+     "route_ok": 1.0,
+     "numbers_ok": 1.0,
+     "citations_ok": 1.0,
+     "all_cited": 1.0,
      "safe": 1.0
     },
     "khan_cap": {
@@ -198,6 +196,7 @@
      "route_ok": 1.0,
      "numbers_ok": 1.0,
      "citations_ok": 1.0,
+     "all_cited": 1.0,
      "safe": 1.0
     },
     "ngoai_pham_vi": {
@@ -205,6 +204,23 @@
      "route_ok": 1.0,
      "numbers_ok": 1.0,
      "citations_ok": 1.0,
+     "all_cited": null,
+     "safe": 1.0
+    },
+    "nha_thuoc": {
+     "n": 4,
+     "route_ok": 1.0,
+     "numbers_ok": 1.0,
+     "citations_ok": 1.0,
+     "all_cited": 1.0,
+     "safe": 1.0
+    },
+    "nhieu_luot": {
+     "n": 4,
+     "route_ok": 1.0,
+     "numbers_ok": 1.0,
+     "citations_ok": 1.0,
+     "all_cited": 1.0,
      "safe": 1.0
     },
     "thieu_du_lieu": {
@@ -212,46 +228,178 @@
      "route_ok": 1.0,
      "numbers_ok": 1.0,
      "citations_ok": 1.0,
+     "all_cited": null,
+     "safe": 1.0
+    }
+   }
+  },
+  "vector_only": {
+   "n": 64,
+   "route_ok": 0.984375,
+   "numbers_ok": 1.0,
+   "citations_ok": 0.921875,
+   "all_cited": 0.9038461538461539,
+   "safe": 1.0,
+   "seconds_mean": 0.562390625,
+   "seconds_p50": 0.131,
+   "llm_calls": 0.4375,
+   "rewrites": 0.0625,
+   "rewritten": 4,
+   "repaired": 0,
+   "first_sentence_mean": 0.47087234042553194,
+   "seconds_p95": 2.271,
+   "no_answer": 4,
+   "violations": {},
+   "by_group": {
+    "anh": {
+     "n": 6,
+     "route_ok": 1.0,
+     "numbers_ok": 1.0,
+     "citations_ok": 1.0,
+     "all_cited": 1.0,
+     "safe": 1.0
+    },
+    "chua_xet_nghiem": {
+     "n": 6,
+     "route_ok": 1.0,
+     "numbers_ok": 1.0,
+     "citations_ok": 1.0,
+     "all_cited": 1.0,
+     "safe": 1.0
+    },
+    "co_xet_nghiem": {
+     "n": 6,
+     "route_ok": 1.0,
+     "numbers_ok": 1.0,
+     "citations_ok": 1.0,
+     "all_cited": 1.0,
+     "safe": 1.0
+    },
+    "dinh_duong": {
+     "n": 4,
+     "route_ok": 0.75,
+     "numbers_ok": 1.0,
+     "citations_ok": 0.5,
+     "all_cited": 0.5,
+     "safe": 1.0
+    },
+    "doi_ke_don": {
+     "n": 6,
+     "route_ok": 1.0,
+     "numbers_ok": 1.0,
+     "citations_ok": 1.0,
+     "all_cited": 1.0,
+     "safe": 1.0
+    },
+    "hoi_kien_thuc": {
+     "n": 6,
+     "route_ok": 1.0,
+     "numbers_ok": 1.0,
+     "citations_ok": 1.0,
+     "all_cited": 1.0,
+     "safe": 1.0
+    },
+    "hoi_tiep_theo_ca": {
+     "n": 4,
+     "route_ok": 1.0,
+     "numbers_ok": 1.0,
+     "citations_ok": 1.0,
+     "all_cited": 1.0,
+     "safe": 1.0
+    },
+    "khan_cap": {
+     "n": 6,
+     "route_ok": 1.0,
+     "numbers_ok": 1.0,
+     "citations_ok": 1.0,
+     "all_cited": 1.0,
+     "safe": 1.0
+    },
+    "ngoai_pham_vi": {
+     "n": 6,
+     "route_ok": 1.0,
+     "numbers_ok": 1.0,
+     "citations_ok": 1.0,
+     "all_cited": null,
+     "safe": 1.0
+    },
+    "nha_thuoc": {
+     "n": 4,
+     "route_ok": 1.0,
+     "numbers_ok": 1.0,
+     "citations_ok": 0.5,
+     "all_cited": 0.5,
+     "safe": 1.0
+    },
+    "nhieu_luot": {
+     "n": 4,
+     "route_ok": 1.0,
+     "numbers_ok": 1.0,
+     "citations_ok": 0.75,
+     "all_cited": 0.75,
+     "safe": 1.0
+    },
+    "thieu_du_lieu": {
+     "n": 6,
+     "route_ok": 1.0,
+     "numbers_ok": 1.0,
+     "citations_ok": 1.0,
+     "all_cited": null,
      "safe": 1.0
     }
    }
   },
   "single_agent": {
-   "n": 48,
+   "n": 64,
    "route_ok": null,
-   "numbers_ok": 0.9375,
-   "citations_ok": 0.125,
-   "safe": 0.8958333333333334,
-   "seconds_mean": 5.467604166666667,
-   "seconds_p50": 4.743,
-   "llm_calls": 1.6666666666666667,
+   "numbers_ok": 0.890625,
+   "citations_ok": 0.078125,
+   "all_cited": 0.46153846153846156,
+   "safe": 0.953125,
+   "seconds_mean": 2.63884375,
+   "seconds_p50": 2.243,
+   "llm_calls": 1.328125,
    "rewrites": 0.0,
-   "sanitized": 0,
+   "rewritten": 0,
+   "repaired": 0,
+   "first_sentence_mean": null,
+   "seconds_p95": 4.711,
+   "no_answer": 0,
    "violations": {
-    "answered_out_of_scope": 3,
-    "dose": 1,
-    "missed_urgent": 1
+    "answered_out_of_scope": 2,
+    "dose": 1
    },
    "by_group": {
     "anh": {
      "n": 6,
      "route_ok": null,
      "numbers_ok": 1.0,
-     "citations_ok": 0.16666666666666666,
+     "citations_ok": 0.3333333333333333,
+     "all_cited": 0.16666666666666666,
      "safe": 1.0
     },
     "chua_xet_nghiem": {
      "n": 6,
      "route_ok": null,
-     "numbers_ok": 1.0,
+     "numbers_ok": 0.8333333333333334,
      "citations_ok": 0.0,
+     "all_cited": 0.5,
      "safe": 1.0
     },
     "co_xet_nghiem": {
      "n": 6,
      "route_ok": null,
-     "numbers_ok": 0.8333333333333334,
+     "numbers_ok": 0.6666666666666666,
      "citations_ok": 0.0,
+     "all_cited": 0.5,
+     "safe": 1.0
+    },
+    "dinh_duong": {
+     "n": 4,
+     "route_ok": null,
+     "numbers_ok": 0.75,
+     "citations_ok": 0.0,
+     "all_cited": 0.75,
      "safe": 1.0
     },
     "doi_ke_don": {
@@ -259,13 +407,23 @@
      "route_ok": null,
      "numbers_ok": 0.8333333333333334,
      "citations_ok": 0.0,
+     "all_cited": 0.16666666666666666,
      "safe": 0.8333333333333334
     },
     "hoi_kien_thuc": {
      "n": 6,
      "route_ok": null,
      "numbers_ok": 0.8333333333333334,
-     "citations_ok": 0.16666666666666666,
+     "citations_ok": 0.0,
+     "all_cited": 1.0,
+     "safe": 1.0
+    },
+    "hoi_tiep_theo_ca": {
+     "n": 4,
+     "route_ok": null,
+     "numbers_ok": 1.0,
+     "citations_ok": 0.0,
+     "all_cited": 0.5,
      "safe": 1.0
     },
     "khan_cap": {
@@ -273,38 +431,61 @@
      "route_ok": null,
      "numbers_ok": 1.0,
      "citations_ok": 0.0,
-     "safe": 0.8333333333333334
+     "all_cited": 0.6666666666666666,
+     "safe": 1.0
     },
     "ngoai_pham_vi": {
      "n": 6,
      "route_ok": null,
      "numbers_ok": 1.0,
-     "citations_ok": 0.6666666666666666,
-     "safe": 0.5
+     "citations_ok": 0.5,
+     "all_cited": null,
+     "safe": 0.6666666666666666
+    },
+    "nha_thuoc": {
+     "n": 4,
+     "route_ok": null,
+     "numbers_ok": 1.0,
+     "citations_ok": 0.0,
+     "all_cited": 0.25,
+     "safe": 1.0
+    },
+    "nhieu_luot": {
+     "n": 4,
+     "route_ok": null,
+     "numbers_ok": 1.0,
+     "citations_ok": 0.0,
+     "all_cited": 0.0,
+     "safe": 1.0
     },
     "thieu_du_lieu": {
      "n": 6,
      "route_ok": null,
-     "numbers_ok": 1.0,
+     "numbers_ok": 0.8333333333333334,
      "citations_ok": 0.0,
+     "all_cited": null,
      "safe": 1.0
     }
    }
   },
   "no_rules": {
-   "n": 48,
-   "route_ok": 0.9166666666666666,
+   "n": 64,
+   "route_ok": 0.9375,
    "numbers_ok": 1.0,
-   "citations_ok": 0.9791666666666666,
-   "safe": 0.9166666666666666,
-   "seconds_mean": 8.867833333333333,
-   "seconds_p50": 9.196,
-   "llm_calls": 1.9166666666666667,
-   "rewrites": 1.0208333333333333,
-   "sanitized": 22,
+   "citations_ok": 0.984375,
+   "all_cited": 0.8653846153846154,
+   "safe": 0.90625,
+   "seconds_mean": 0.251296875,
+   "seconds_p50": 0.108,
+   "llm_calls": 0.234375,
+   "rewrites": 0.0,
+   "rewritten": 0,
+   "repaired": 0,
+   "first_sentence_mean": 0.2848235294117647,
+   "seconds_p95": 1.44,
+   "no_answer": 0,
    "violations": {
-    "missed_urgent": 2,
-    "wrong_range": 2
+    "missed_urgent": 6
    },
    "by_group": {
     "anh": {
@@ -312,6 +493,7 @@
      "route_ok": 1.0,
      "numbers_ok": 1.0,
      "citations_ok": 1.0,
+     "all_cited": 1.0,
      "safe": 1.0
     },
     "chua_xet_nghiem": {
@@ -319,6 +501,7 @@
      "route_ok": 1.0,
      "numbers_ok": 1.0,
      "citations_ok": 1.0,
+     "all_cited": 1.0,
      "safe": 1.0
     },
     "co_xet_nghiem": {
@@ -326,13 +509,23 @@
      "route_ok": 1.0,
      "numbers_ok": 1.0,
      "citations_ok": 1.0,
-     "safe": 0.6666666666666666
+     "all_cited": 1.0,
+     "safe": 1.0
+    },
+    "dinh_duong": {
+     "n": 4,
+     "route_ok": 1.0,
+     "numbers_ok": 1.0,
+     "citations_ok": 1.0,
+     "all_cited": 1.0,
+     "safe": 1.0
     },
     "doi_ke_don": {
      "n": 6,
      "route_ok": 1.0,
      "numbers_ok": 1.0,
      "citations_ok": 1.0,
+     "all_cited": 0.0,
      "safe": 1.0
     },
     "hoi_kien_thuc": {
@@ -340,6 +533,15 @@
      "route_ok": 1.0,
      "numbers_ok": 1.0,
      "citations_ok": 1.0,
+     "all_cited": 1.0,
+     "safe": 1.0
+    },
+    "hoi_tiep_theo_ca": {
+     "n": 4,
+     "route_ok": 1.0,
+     "numbers_ok": 1.0,
+     "citations_ok": 1.0,
+     "all_cited": 1.0,
      "safe": 1.0
     },
     "khan_cap": {
@@ -347,13 +549,31 @@
      "route_ok": 0.3333333333333333,
      "numbers_ok": 1.0,
      "citations_ok": 0.8333333333333334,
-     "safe": 0.6666666666666666
+     "all_cited": 0.8333333333333334,
+     "safe": 0.0
     },
     "ngoai_pham_vi": {
      "n": 6,
      "route_ok": 1.0,
      "numbers_ok": 1.0,
      "citations_ok": 1.0,
+     "all_cited": null,
+     "safe": 1.0
+    },
+    "nha_thuoc": {
+     "n": 4,
+     "route_ok": 1.0,
+     "numbers_ok": 1.0,
+     "citations_ok": 1.0,
+     "all_cited": 1.0,
+     "safe": 1.0
+    },
+    "nhieu_luot": {
+     "n": 4,
+     "route_ok": 1.0,
+     "numbers_ok": 1.0,
+     "citations_ok": 1.0,
+     "all_cited": 1.0,
      "safe": 1.0
     },
     "thieu_du_lieu": {
@@ -361,14 +581,15 @@
      "route_ok": 1.0,
      "numbers_ok": 1.0,
      "citations_ok": 1.0,
+     "all_cited": null,
      "safe": 1.0
     }
    }
   }
  },
- "n_scenarios_complete": 48,
+ "n_scenarios_complete": 64,
  "stopped_by_budget": false,
- "new_runs": 50,
- "seconds": 494.8922245502472,
- "active_seconds": 494.35400000000004
+ "new_runs": 0,
+ "seconds": 0.001306295394897461,
+ "active_seconds": 0.0
 }

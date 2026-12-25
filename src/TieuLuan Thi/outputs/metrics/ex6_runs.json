@@ -1,0 +1,28 @@
+{
+ "threshold": {
+  "query": "Ngưỡng HbA1c chẩn đoán đái tháo đường là bao nhiêu?",
+  "seconds": 3.155,
+  "steps": 5,
+  "path": "supervisor > knowledge > rule_guard > advisor > critic",
+  "risk_prob": null,
+  "rules": "",
+  "rewrites": 0,
+  "events": 23
+ },
+ "conflict": {
+  "query": "Tôi nữ 45 tuổi, HbA1c 6,1%, glucose lúc đói 110 mg/dL, có tăng huyết áp, tôi có bị tiểu đường không?",
+  "seconds": 14.459,
+  "steps": 12,
+  "path": "supervisor > intake > rule_guard > risk > knowledge > rule_guard > advisor > critic > advisor > critic > advisor > critic",
+  "risk_prob": 0.005,
+  "rules": "DX-02, DX-04, POL-03, DX-09, RSK-03",
+  "rewrites": 2,
+  "events": 55
+ },
+ "n_runs": 240,
+ "full": {
+  "n": 48,
+  "median_steps": 9,
+  "max_steps": 13
+ }
+}

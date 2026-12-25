@@ -1,0 +1,15 @@
+\begin{tabular}{llllrr}
+\toprule
+\makecell[l]{Bộ dữ\\liệu} & Nền tảng & Thiết bị & Việc & Độ đúng & \makecell[r]{Thời\\gian (s)} \\
+\midrule
+SVHN & PyTorch & GPU & huấn luyện & 0{,}9642 & 278 \\
+ & Keras & CPU & huấn luyện & 0{,}9619 & 4{.}203 \\
+EuroSAT & PyTorch & GPU & huấn luyện & 0{,}9741 & 404 \\
+ & Keras & CPU & huấn luyện & 0{,}9428 & 4{.}992 \\
+\midrule
+SVHN & NumPy & CPU & suy luận 2{.}000 ảnh & 0{,}9655 & 33{,}4 ms/ảnh \\
+ & PyTorch & CPU & suy luận 2{.}000 ảnh & 0{,}9655 & 3{,}5 ms/ảnh \\
+\midrule
+SVHN & NumPy & CPU & mạng hai tầng, 3 epoch & 0{,}8534 & 712{,}8 s/epoch \\
+\bottomrule
+\end{tabular}

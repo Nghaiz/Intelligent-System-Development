@@ -3,6 +3,8 @@ import asyncio
 import base64
 import binascii
 import json
+import logging
+import os
 import re
 import threading
 import time
@@ -33,6 +35,7 @@ class Run:
 def _worker(run, graph, kwargs):
     try:
         db = need("dnx.db")
+        kwargs["history"] = db.last_turns(run.sid)
         db.save_message(run.sid, "user", kwargs["query"])
         with heavy_turn("agents", AGENTS_GB, "hệ đa tác tử"):
             result = graph.run(on_event=run.push, session_id=run.sid, **kwargs)
@@ -46,7 +49,7 @@ def _worker(run, graph, kwargs):
         _busy.release()
 
 
-def _image(b64):
+def decode_image(b64):
     if not b64:
         return None
     try:
@@ -58,7 +61,16 @@ def _image(b64):
     return raw
 
 
-def start(query, profile=None, config="full", image_b64=None, session_id=None):
+def _case(case_id, session_id):
+    if not case_id:
+        return None
+    case = need("dnx.db").get_case(case_id[:40], session_id)
+    if case is None or case["status"] != "ok":
+        raise ValueError("Không có ca phân tích này để hỏi tiếp.")
+    return case
+
+
+def start(query, profile=None, config="full", image_b64=None, session_id=None, case_id=None):
     query = (query or "").strip()
     if not query or len(query) > MAX_QUERY:
         raise ValueError(f"Câu hỏi phải có từ 1 đến {MAX_QUERY} ký tự.")
@@ -66,7 +78,10 @@ def start(query, profile=None, config="full", image_b64=None, session_id=None):
         raise ValueError(f"Cấu hình không hợp lệ: {config[:40]}")
     if session_id and not SID_RE.match(session_id):
         raise ValueError("Mã phiên không hợp lệ.")
-    image, graph = _image(image_b64), need("dnx.agents.graph")
+    image, graph = decode_image(image_b64), need("dnx.agents.graph")
+    case = _case(case_id, session_id)
+    if case:
+        profile = None  # hồ sơ đã nằm trong ca; gửi kèm thì Điều phối coi là hồ sơ mới và chạy lại Nguy cơ
     if not _busy.acquire(blocking=False):
         raise Unavailable("Đang có một lượt hội chẩn khác, hãy chờ nó xong.")
     run = Run(session_id or uuid.uuid4().hex)
@@ -74,13 +89,31 @@ def start(query, profile=None, config="full", image_b64=None, session_id=None):
     _runs.move_to_end(run.sid)
     while len(_runs) > KEEP:
         _runs.popitem(last=False)
-    kwargs = {"query": query, "profile": profile, "image": image, "config": config}
+    kwargs = {"query": query, "profile": profile, "image": image, "config": config, "case": case}
     threading.Thread(target=_worker, args=(run, graph, kwargs), daemon=True).start()
     return run.sid
 
 
 def get(sid):
     return _runs.get(sid)
+
+
+def _warm():
+    """Chạy một câu hỏi mẫu lúc khởi động để kho tri thức, bộ mã hóa và LLM có sẵn trong bộ nhớ trước câu hỏi thật đầu tiên."""
+    if not _busy.acquire(blocking=False):
+        return
+    try:
+        with heavy_turn("agents", AGENTS_GB, "hệ đa tác tử"):
+            need("dnx.agents.graph").run("Đái tháo đường típ 2 là gì?")
+        need("web.api.viz").patients()
+    except Exception as e:  # nạp sẵn chỉ để nhanh hơn; hỏng thì lượt hỏi thật vẫn tự nạp và báo lỗi nếu có
+        logging.getLogger("dianexus").warning("Chưa nạp sẵn được mô hình: %s", e)
+    finally:
+        _busy.release()
+
+
+if os.environ.get("DNX_WARM") == "1":
+    threading.Thread(target=_warm, daemon=True).start()
 
 
 async def stream(run, request):

@@ -29,12 +29,16 @@ Coursework for **Intelligent System Development** at the Posts and Telecommunica
 | **TL02** | Knowledge Graphs, RAG and AI Agents | Ontologies, RDFS inference, RDF export and SPARQL; 5 chunking strategies × 5 retrievers, HyDE, Multi-Query, reranking and GraphRAG; a type 2 diabetes KG with an MLP risk model (100,000 records); a signed causal finance KG with BiLSTM forecasting of VN30 and SJC gold; a ReAct agent with 7 tools, citation and number checking, and a Flask web app, all on a local Qwen2.5-1.5B | [`src/TieuLuan 02`](src/TieuLuan%2002) | [PDF](Report/TieuLuan%2002/tieuluan02_CT_07_nghiand.pdf) |
 | **TL03** | Analysis of Intelligent Systems | History of AI; ML from scratch in NumPy plus K-means and PCA; CNNs on MNIST, Fashion-MNIST, Rock/Paper/Scissors and CIFAR-10; RNNs on e-commerce revenue, AAPL and GLD; KG and RAG across three domains with six retrievers and a routing agent; GCN, GraphSAGE and GAT on Cora/CiteSeer; Direct, CoT, PAL and multi-agent reasoning on GSM8K | [`src/TieuLuan 03`](src/TieuLuan%2003) | [PDF](Report/TieuLuan%2003/tieuluan03_CT_07_nghiand.pdf) |
 | **Final** | Developing Intelligent Systems | The full chain from classical ML, CNNs and RNNs to knowledge graphs, RAG, multi-agent systems and graph neural networks, on real datasets with shared metrics; everything runs locally and is served from one FastAPI web app, Dong Tam AI Lab | [`src/TieuLuan Final`](src/TieuLuan%20Final) | [PDF](Report/TieuLuan%20Final/tieuluan_final_CT_07_nghiand.pdf) |
+| **Final Exam** | Answers to exam questions 1 to 42 | Nine chapters, 199 pages: history of AI; classical ML on CDC Diabetes, Vietnam Housing and UIT-VSFC; CNNs on SVHN, EuroSAT and PathMNIST; RNNs on stocks and time series; Neo4j, RAG and a ReAct agent; multi-agent systems; GNNs on Cora, Photo and Elliptic; Q-learning and rule-based agents; web app. Chapters 2 to 6 end with the answers, and three notebooks rerun the worked examples | [`src/TieuLuan Thi`](src/TieuLuan%20Thi) | [PDF](Report/TieuLuan%20Thi/tieuluanThi_CT_07_nghiand.pdf) |
 
-## Project
+## Projects
 
 | # | Topic | Highlights | Source | Report |
 |---|---|---|---|---|
 | **Project 01** | DiaNexus: multi-agent diabetes screening and advice | Classical and deep models for diagnosis, lab-free screening and readmission; diabetic retinopathy grading with Grad-CAM; a Neo4j knowledge graph with hybrid retrieval; a Double DQN policy that picks screening questions; a state-graph multi-agent system with a Critic; FastAPI website. For reference only, not a medical diagnosis | [`src/Project 01`](src/Project%2001) | [PDF](Report/Project%2001/project01_CT_07_nghiand.pdf) |
+| **Project Thi** | DiaNexus, current version, and answers to exam questions 43 to 51 | 14 agents in two flows: case analysis without an LLM (risk, treatment options checked by 64 safety rules, meals, exercise, pharmacy products, follow-up) and a chat that cites its sources; eight tabular models compared on three tasks; a clinical graph layer built from the Ministry of Health guideline (Decision 5481); external check on 2,430 NHANES 2017-2018 profiles; four notebooks; website rewritten in React. For reference only, not a medical diagnosis | [`src/Project 01`](src/Project%2001) | [PDF](Report/Project%20Thi/projectThi_CT_07_nghiand.pdf) |
+
+Both project reports describe the same system. Project 01 is the first version; the code in `src/Project 01` is now the version described in Project Thi.
 
 Each project has its own README in its source folder with instructions for rebuilding it from scratch.
 
@@ -55,27 +59,33 @@ Intelligent-System-Development/
 │   ├── Assignment 06/            a06/ (shared package) app/ (web app) notebooks/ models/ outputs/
 │   ├── Agent 01/                 ag1/ (shared package) notebooks/ scripts/ web/ outputs/
 │   ├── Agent 02/                 ag2/ (shared package) scripts/ web/ models/ outputs/
-│   ├── Project 01/               dnx/ (shared package) scripts/ web/ neo4j/ tests/ outputs/
+│   ├── Project 01/               dnx/ (shared package) scripts/ web/ data/clinical/ neo4j/
+│   │                             notebooks/ tests/ outputs/
 │   ├── TieuLuan 01/              tl/ (shared package) scripts/ app/ data/ models/ outputs/
 │   ├── TieuLuan 02/              tl2/ (shared package) scripts/ app/ data/ models/ outputs/
 │   ├── TieuLuan 03/              tl3/ (shared package) scripts/ app/ data/ models/ outputs/
-│   └── TieuLuan Final/           tlf/ (shared package) scripts/ web/ outputs/
+│   ├── TieuLuan Final/           tlf/ (shared package) scripts/ web/ outputs/
+│   └── TieuLuan Thi/             notebooks/ scripts/ outputs/
 │
 ├── Report/                     Reports (PDF + the sources that build them)
 │   ├── Assignment 01/            LaTeX: main.tex, chapters/, refs.bib, figures/
 │   ├── Assignment 02–04/         Python: build_report.py, chapters_*.py, figures/
 │   ├── Assignment 05–06/         LaTeX + TikZ: build.py, main.tex, chapters/, tikz/
 │   ├── Agent 01–02/              LaTeX + TikZ: build.py, main.tex, chapters/, tikz/
-│   ├── Project 01/               LaTeX + TikZ: build.py, main.tex, chapters/, tikz/
-│   └── TieuLuan 01–03, Final/    LaTeX + TikZ: build.py, main.tex, chapters/, tikz/
+│   ├── Project 01, Thi/          LaTeX + TikZ: build.py, main.tex, chapters/, tikz/
+│   └── TieuLuan 01–03, Final, Thi/  LaTeX + TikZ: build.py, main.tex, chapters/, tikz/
 │
-└── TAILIEU/                    Course materials
-    ├── 1. BASIC MACHINE LEARNING ... .pdf
-    ├── 2. Deep learning with python ... .pdf
-    └── slide-assign_01 … 04/     Lecture slides and weekly assignment briefs
+├── TAILIEU/                    Course materials
+│   ├── 1. BASIC MACHINE LEARNING ... .pdf
+│   ├── 2. Deep learning with python ... .pdf
+│   └── slide-assign_01 … 04/     Lecture slides and weekly assignment briefs
+│
+├── plans/                      Working notes and plans
+├── examination_50_questions_v2.pdf   Exam question list
+└── on_thi_*.html               Study notes in Vietnamese, open in a browser
 ```
 
-Every project uses the same folder name under `src/` and `Report/`, so moving between the code and its report only means switching the root folder.
+Every project uses the same folder name under `src/` and `Report/`, so moving between the code and its report only means switching the root folder. The one exception is `Report/Project Thi`, whose code is in `src/Project 01`.
 
 ### Adding a new project
 
@@ -102,7 +112,7 @@ TAILIEU/slide-assign_07/      slides and assignment brief
 | `api/` | REST services |
 | `web/`, `mobile/` | User interfaces |
 
-**Report file names:** `A<number>_CT_nghiand.600.pdf` for assignments, `tieuluan<number>_CT_07_nghiand*.pdf` for essays, `tieuluan_final_CT_07_nghiand.pdf` for the final essay, `project<number>_CT_07_nghiand.pdf` for projects.
+**Report file names:** `A<number>_CT_nghiand.600.pdf` for assignments, `tieuluan<number>_CT_07_nghiand*.pdf` for essays, `tieuluan_final_CT_07_nghiand.pdf` for the final essay, `project<number>_CT_07_nghiand.pdf` for projects, `tieuluanThi_CT_07_nghiand.pdf` and `projectThi_CT_07_nghiand.pdf` for the exam reports.
 
 **Environment:** each project has its own `requirements.txt`. Create a virtual environment inside that project's folder:
 
@@ -113,9 +123,11 @@ source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
+The DiaNexus demo script and report builds use a `.venv` at the repository root. TieuLuan Thi has no `requirements.txt` of its own; it reuses the code, data and models of TieuLuan 01, 02, 03 and Final.
+
 **Environment variables:** projects that use Neo4j read their connection settings from `.env`. Copy `.env.example` to `.env` and fill in your own values. `.env` is listed in `.gitignore` and is never committed.
 
-**Large files:** some datasets and the HuggingFace models used by TL02 and TL03 (about 8 GB) are not in git. Each project's README lists the download scripts that fetch them. The same applies to `data/` and `models/` in TieuLuan Final and Project 01.
+**Large files:** some datasets and the HuggingFace models used by TL02 and TL03 (about 8 GB) are not in git. Each project's README lists the download scripts that fetch them. The same applies to `data/` and `models/` in TieuLuan Final and Project 01, except `src/Project 01/data/clinical`, which holds the guideline, drug, food and pharmacy tables and is in git.
 
 **Git LFS:** `src/Project 01/neo4j/full_graph.cypher` (124 MB) is stored with Git LFS, so install [Git LFS](https://git-lfs.com) before cloning. Without it you get a small pointer file instead of the graph dump.
 

@@ -1,0 +1,17 @@
+\begin{tabular}{llL{2.3cm}rL{3.0cm}L{3.9cm}}
+\toprule
+Miền & Nhãn & Nghĩa & Số nút & \makecell[l]{Thuộc\\tính} & \makecell[l]{Quan hệ\\đi ra} \\
+\midrule
+Hetionet & \texttt{Disease} & Bệnh & 130 & \footnotesize name, hid & \footnotesize ASSOCIATES, LOCALIZES, PRESENTS, RESEMBLES \\
+Hetionet & \texttt{Compound} & Hợp chất, thuốc & 967 & \footnotesize name, hid & \footnotesize TREATS, PALLIATES, BINDS, CAUSES \\
+Hetionet & \texttt{Gene} & Gen & 6{.}027 & \footnotesize name, hid & \footnotesize INTERACTS, PARTICIPATES \\
+Hetionet & \texttt{Pathway} & Đường truyền & 1{.}146 & \footnotesize name, hid & \footnotesize (từ Gene) PARTICIPATES \\
+Hetionet & \texttt{SideEffect} & Tác dụng phụ & 974 & \footnotesize name, hid & \footnotesize (từ Compound) CAUSES \\
+VN30 & \texttt{Company} & Công ty niêm yết & 30 & \footnotesize ticker, name & \footnotesize IN\_SECTOR, MEMBER\_OF, CORRELATED \\
+VN30 & \texttt{Sector} & Ngành & 11 & \footnotesize name & \footnotesize (từ Company) IN\_SECTOR \\
+VN30 & \texttt{YearStat} & Chỉ số năm & 253 & \footnotesize ret\_pct, vol\_pct, high, low & \footnotesize OF\_YEAR, (từ Company) HAS\_YEAR \\
+VN30 & \texttt{MonthStat} & Chỉ số tháng & 2{.}958 & \footnotesize month, ret\_pct & \footnotesize OF\_MONTH, (từ Company) HAS\_MONTH \\
+HotpotQA & \texttt{TextEntity} & Thực thể văn bản & 18{.}672 & \footnotesize name & \footnotesize LINKS\_TO \\
+Cả ba & \texttt{Chunk} & Đoạn tri thức & 17{.}218 & \footnotesize text, source, embedding & \footnotesize ABOUT, MENTIONS \\
+\bottomrule
+\end{tabular}

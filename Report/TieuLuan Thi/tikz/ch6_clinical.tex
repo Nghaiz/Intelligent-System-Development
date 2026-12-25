@@ -1,0 +1,23 @@
+\begin{tikzpicture}[x=0.86cm,y=0.93cm, nh/.style={font=\scriptsize, text=black!80, align=center},
+  b/.style={hop=#1, font=\scriptsize, inner sep=4pt}]
+  \node[b=cSlate, text width=2.9cm] (ca) at (0,0) {\textbf{Ca bệnh}\\ bệnh nền, eGFR, kali, huyết áp, nhịp tim, rượu, đơn thuốc};
+  \node[b=cOrange, text width=2.9cm] (s1) at (4.7,0) {\textbf{Supervisor}\\ viết \texttt{ASSIGN}, chọn tối đa hai chuyên khoa};
+  % ba chuyên khoa
+  \node[vung=cTeal, minimum width=5.0cm, minimum height=6.6cm] (vg) at (10.4,0) {};
+  \node[b=cTeal, text width=3.9cm] (k1) at (10.4,2.15) {\textbf{Thận-Nội tiết}\\ eGFR, liều dùng, kali};
+  \node[b=cBlue, text width=3.9cm] (k2) at (10.4,0) {\textbf{Tim mạch}\\ huyết áp, nhịp tim, bệnh nền};
+  \node[b=cPurple, text width=3.9cm] (k3) at (10.4,-2.15) {\textbf{Dược lâm sàng}\\ luật của thuốc, tương tác};
+  \foreach \k in {k1,k2,k3} \draw[mui] (s1.east) -- (\k.west);
+  \node[csdl=cGreen, minimum width=30mm, minimum height=11mm, font=\scriptsize] (gl) at (10.4,-5.75) {\texttt{guideline}: 7 thuốc};
+  \draw[mui] ([xshift=-7mm]vg.south) -- node[left, nh] {Action} ([xshift=-7mm]gl.north);
+  \draw[mui] ([xshift=7mm]gl.north) -- node[right, nh] {Observation} ([xshift=7mm]vg.south);
+  % tổng hợp và kiểm chứng
+  \node[b=cOrange, text width=2.9cm] (s2) at (16.3,0) {\textbf{Supervisor}\\ ghép các báo cáo thành kết luận đề xuất};
+  \draw[mui] (vg.east) -- (s2);
+  \node[b=cRed, text width=2.9cm] (vf) at (21.0,0) {\textbf{Verifier}\\ tự kiểm tra lại theo đề};
+  \draw[mui] (s2) -- (vf);
+  \node[b=cGreen, text width=2.9cm] (kq) at (21.0,-4.9) {\textbf{Kết luận}\\ ĐÚNG hoặc SAI, kèm lý do};
+  \draw[muiM=cGreen] (vf) -- node[left, nh] {\texttt{PASS} hoặc\\ đã làm lại} (kq);
+  \draw[muiM=cRed] (vf.north) |- node[above, nh, pos=0.75] {\texttt{FAIL} kèm lỗi cụ thể: các chuyên khoa làm lại một lần} (10.4,4.3) -- (vg.north);
+  \draw[mui] (ca) -- (s1);
+\end{tikzpicture}

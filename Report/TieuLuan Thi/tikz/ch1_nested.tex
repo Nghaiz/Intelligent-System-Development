@@ -1,0 +1,13 @@
+% Quan hệ bao hàm: AI ⊃ học máy ⊃ học sâu ⊃ AI tạo sinh và tác tử (khung lồng nhau, chữ nằm trọn trong phần riêng của từng khung).
+\begin{tikzpicture}[font=\small]
+  \foreach \xa/\ya/\c in {0/0/cBlue, 4.1/0.25/cGreen, 8.2/0.5/cOrange, 12.0/0.75/cRed} {
+    \pgfmathsetmacro{\yb}{4.6-\ya}
+    \pgfmathsetmacro{\xb}{16.6-\ya}
+    \shade[left color=\c!10, right color=\c!32, rounded corners=8pt] (\xa,\ya) rectangle (\xb,\yb);
+    \draw[\c!75!black, very thick, rounded corners=8pt] (\xa,\ya) rectangle (\xb,\yb);
+  }
+  \node[align=center, text width=36mm] at (2.05,2.3) {\textbf{\color{cBlue!70!black}Trí tuệ nhân tạo}\\[3pt] tìm kiếm, logic,\\hệ chuyên gia,\\hệ đa tác tử cổ điển};
+  \node[align=center, text width=36mm] at (6.15,2.3) {\textbf{\color{cGreen!60!black}Học máy}\\[3pt] hồi quy, SVM,\\rừng, boosting,\\Q-learning};
+  \node[align=center, text width=33mm] at (10.1,2.3) {\textbf{\color{cOrange!70!black}Học sâu}\\[3pt] MLP, CNN,\\RNN, LSTM,\\GNN};
+  \node[align=center, text width=35mm] at (13.92,2.3) {\textbf{\color{cRed!80!black}AI tạo sinh}\\[3pt] Transformer, LLM,\\nền của RAG\\và tác tử};
+\end{tikzpicture}

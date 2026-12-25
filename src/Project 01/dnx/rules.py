@@ -5,6 +5,7 @@ lặp tới khi không còn dữ kiện mới. Ngưỡng chẩn đoán lấy t�
 rules.json, ghi rõ threshold_source để người đọc biết nguồn, không dùng dự phòng âm thầm.
 """
 import json
+import re
 import unicodedata
 from functools import lru_cache
 from pathlib import Path
@@ -41,6 +42,9 @@ def egfr_ckd_epi(creatinine, age, sex):
     return 142 * min(r, 1) ** a * max(r, 1) ** -1.2 * 0.9938 ** age * (1.012 if female else 1.0)
 
 
+SEVERE_BP = (160, 110)      # mức nặng ở thai phụ
+
+
 def prepare(facts):
     """Chuẩn hóa dữ kiện đầu vào trước khi suy diễn: văn bản, đơn vị glucose, thuốc, eGFR suy từ creatinine."""
     f = {k: v for k, v in (facts or {}).items() if v is not None}
@@ -48,15 +52,30 @@ def prepare(facts):
     if f.get("glucose") is not None and f.get("glucose_unit") == "mmol/L":
         f["glucose"] = round(f["glucose"] * MMOL_TO_MGDL, 1)
     f["meds"] = {norm_text(m) for m in f.get("meds", [])}
+    for k in ("plan", "comorbidities"):
+        f[k] = set(f.get(k) or ())
     if "egfr" not in f and {"creatinine", "age", "sex"} <= f.keys():
         f["egfr"] = round(egfr_ckd_epi(f["creatinine"], f["age"], f["sex"]), 1)
+    f["severe_bp"] = f.get("sbp", 0) >= SEVERE_BP[0] or f.get("dbp", 0) >= SEVERE_BP[1]
     f.setdefault("glucose_kind", "random")
+    f["lab_known"] = f.get("hba1c") is not None or f.get("glucose") is not None
     return f
 
 
+TOBACCO = re.compile(r"thuốc l(?:á|ào)")
+
+
+def no_tobacco(text):
+    """Bỏ chữ thuốc lá, thuốc lào: "đã bỏ thuốc lá" không phải là bỏ thuốc điều trị."""
+    return TOBACCO.sub("", text)
+
+
 def _contains_any(text, words):
-    bare = strip_accents(text)
-    return any(w in text or strip_accents(w) in bare for w in words)
+    """Câu có dấu thì so nguyên chữ ("liệu tôi có" không phải "liều"); câu không dấu mới so dạng bỏ dấu."""
+    text = no_tobacco(text)
+    if strip_accents(text) != text:
+        return any(w in text for w in words)
+    return any(strip_accents(w) in text for w in words)
 
 
 def _test(actual, op, value):
@@ -125,13 +144,18 @@ def evaluate(facts):
             fired[rule["id"]] = (rule, seen)
             for k, v in rule.get("then", {}).items():
                 changed = changed or f.get(k) != v
-                f[k] = v
+                f[k] = _merge(k, f.get(k), v)
             changed = True
         if not changed:
             break
     rows = sorted(fired.values(), key=lambda x: (-SEVERITY_RANK[x[0]["severity"]], -x[0]["priority"]))
-    return [{"rule_id": r["id"], "severity": r["severity"], "message": r["message"], "source": r["source"],
-             "fired_on": seen, "group": r["group"]} for r, seen in rows]
+    return [{"rule_id": r["id"], "severity": r["severity"], "message": r["message"], "source": r["source"], "url": r.get("url"),
+             "fired_on": seen, "group": r["group"], **{k: r[k] for k in ("action", "drug_id") if k in r}} for r, seen in rows]
+
+
+def _merge(key, old, new):
+    """Khoảng chẩn đoán chỉ được nâng lên: một xét nghiệm ở mức tiền bệnh không xóa xét nghiệm đã đạt ngưỡng bệnh."""
+    return old if key == "dx_range" and old == "diabetes" else new
 
 
 def has_urgent(fired):
@@ -144,5 +168,6 @@ def flags(fired):
     out = {}
     for row in fired:
         rule = next(r for r in load_rules() if r["id"] == row["rule_id"])
-        out.update(rule.get("then", {}))
+        for k, v in rule.get("then", {}).items():
+            out[k] = _merge(k, out.get(k), v)
     return out

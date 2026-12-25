@@ -1,9 +1,9 @@
-"""Phục vụ dự đoán: nạp lười XGBoost + isotonic theo bài toán, SHAP qua pred_contribs, chạy trên CPU."""
+"""Phục vụ dự đoán trên CPU: XGBoost + isotonic cho kết luận chính và SHAP, thêm bốn mô hình đối chiếu của ensemble.py."""
 import json
 import math
 from functools import lru_cache
 
-from .tasks import MODEL_DIR, TASKS, feature_groups, hospital_features
+from .tasks import MODEL_DIR, SPEC, TASKS, feature_groups, hospital_features
 
 SEX = {"male": 1, "female": 0}
 # Isotonic trên bộ 100k cho đúng 0 và 1 vì nhãn gần như tất định theo ngưỡng; xác suất phục vụ không được khẳng định
@@ -27,19 +27,17 @@ def _na(v):
     return v is None or (isinstance(v, float) and math.isnan(v))
 
 
-@lru_cache(maxsize=3)
+@lru_cache(maxsize=5)
 def _bundle(task):
     """Nạp lười một lần; thiếu tệp thì báo lỗi rõ ràng, không dùng mô hình thay thế."""
     import joblib
-    import xgboost as xgb
+
+    from .boost import load_xgb
     meta_path = MODEL_DIR / f"{task}_meta.json"
     if not meta_path.exists():
         raise FileNotFoundError(f"Chưa có mô hình {task}: chạy scripts/ml_select.py")
-    booster = xgb.Booster()
-    booster.load_model(MODEL_DIR / f"{task}_xgb.json")
-    booster.set_param({"nthread": 4})
     pre = joblib.load(MODEL_DIR / f"{task}_pre.joblib")
-    return {"booster": booster, "pre": pre, "iso": joblib.load(MODEL_DIR / f"{task}_calib.joblib"),
+    return {"booster": load_xgb(task), "pre": pre, "iso": joblib.load(MODEL_DIR / f"{task}_calib.joblib"),
             "meta": json.loads(meta_path.read_text(encoding="utf-8")), "groups": feature_groups(pre, task)}
 
 
@@ -77,19 +75,31 @@ def _row_screening(p):
     return row
 
 
+def _missing_labs(profile):
+    return [c for c in ("hba1c", "glucose") if _na(profile.get(c))]
+
+
 def _pick_mode(profile, mode):
+    """Có ít nhất một trong hai xét nghiệm thì auto chọn full."""
+    missing = _missing_labs(profile)
     if mode == "auto":
-        return "full" if not _na(profile.get("hba1c")) and not _na(profile.get("glucose")) else "screening"
+        return "screening" if len(missing) == 2 else "full"
     if mode not in ("full", "screening"):
         raise ValueError(f"mode không hợp lệ: {mode!r}")
-    if mode == "full" and (_na(profile.get("hba1c")) or _na(profile.get("glucose"))):
-        raise ValueError("Chế độ full cần cả hba1c và glucose")
+    if mode == "full" and len(missing) == 2:
+        raise ValueError("Chế độ full cần ít nhất một trong hai xét nghiệm hba1c, glucose")
     return mode
+
+
+def _variant(profile, mode):
+    """Thiếu đúng một xét nghiệm thì dùng mô hình học không có cột đó (đo ở ml_ensemble.json, khóa partial_labs)."""
+    missing = _missing_labs(profile) if mode == "full" else []
+    return f"full_no_{missing[0]}" if missing else mode
 
 
 def _transform(task, row):
     import pandas as pd
-    t, b = TASKS[task], _bundle(task)
+    t, b = SPEC[task], _bundle(task)
     cols = t["num"] + t["cat"]
     d = pd.DataFrame([{c: row.get(c) for c in cols}])
     d[t["num"]] = d[t["num"]].apply(pd.to_numeric, errors="raise").astype(float)
@@ -107,30 +117,60 @@ def _score(task, X):
     return raw, min(PROB_RANGE[1], max(PROB_RANGE[0], prob)), dm
 
 
-def predict(profile, mode="auto"):
-    """Xác suất đã hiệu chỉnh và đóng góp SHAP (thang log-odds, gộp cột one-hot) giảm dần theo trị tuyệt đối."""
-    task = _pick_mode(profile, mode)
-    b = _bundle(task)
-    row = (_row_full if task == "full" else _row_screening)(profile)
-    raw, prob, dm = _score(task, _transform(task, row))
+def _main_prob(profile, mode):
+    """Kết luận chính của một hồ sơ, chưa kèm SHAP và mô hình đối chiếu."""
+    task = _variant(profile, mode)
+    row = (_row_full if mode == "full" else _row_screening)(profile)
+    X = _transform(task, row)
+    raw, prob, dm = _score(task, X)
+    return task, row, X, raw, prob, dm
+
+
+def _shap(b, dm, row):
+    """Đóng góp SHAP (thang log-odds, gộp cột one-hot) giảm dần theo trị tuyệt đối, và giá trị nền."""
     contribs = b["booster"].predict(dm, pred_contribs=True)[0]
     by = {}
     for g, c in zip(b["groups"], contribs[:-1]):
         by[g] = by.get(g, 0.0) + float(c)
-    shap = [{"feature": f, "label_vi": LABEL_VI[f], "value": row.get(f), "contribution": c}
-            for f, c in sorted(by.items(), key=lambda kv: -abs(kv[1]))]
+    return [{"feature": f, "label_vi": LABEL_VI[f], "value": row.get(f), "contribution": c}
+            for f, c in sorted(by.items(), key=lambda kv: -abs(kv[1]))], float(contribs[-1])
+
+
+def predict(profile, mode="auto"):
+    """Xác suất đã hiệu chỉnh, SHAP, xác suất của năm mô hình và mức đồng thuận với kết luận chính.
+
+    Khi thiếu một xét nghiệm: mode vẫn là full, variant cho biết mô hình nào chạy, imputed liệt kê mọi trường không có
+    trong hồ sơ. Riêng xét nghiệm thiếu không bị điền giá trị vì mô hình của variant không dùng cột đó.
+    """
+    from .ensemble import score
+    mode = _pick_mode(profile, mode)
+    task, row, X, raw, prob, dm = _main_prob(profile, mode)
+    b = _bundle(task)
+    shap, base = _shap(b, dm, row)
     th = b["meta"]["threshold"]
-    return {"mode": task, "prob": prob, "label": int(prob >= th), "threshold": th, "model": b["meta"]["model"],
-            "calibrated": True, "shap": shap, "raw_prob": raw, "base_value": float(contribs[-1]),
-            "imputed": [c for c in TASKS[task]["num"] + TASKS[task]["cat"] if _na(row.get(c))]}
+    label = int(prob >= th)
+    models, ensemble_prob = score(task, X, row, raw, PROB_RANGE)
+    t = TASKS[mode]
+    return {"mode": mode, "variant": task, "prob": prob, "label": label, "threshold": th, "model": b["meta"]["model"],
+            "calibrated": True, "shap": shap, "raw_prob": raw, "base_value": base, "models": models,
+            "ensemble_prob": ensemble_prob, "agreement": sum(m["label"] == label for m in models) / len(models),
+            "imputed": [c for c in t["num"] + t["cat"] if _na(row.get(c))]}
+
+
+def warmup():
+    """Nạp sẵn mọi mô hình bảng để yêu cầu đầu tiên không phải chờ."""
+    base = {"age": 50, "bmi": 24.0}
+    for labs in ({"hba1c": 5.5, "glucose": 100}, {"hba1c": 5.5}, {"glucose": 100}, {}):
+        predict({**base, **labs})
 
 
 def what_if(profile, changes):
     """So sánh hai xác suất cùng một chế độ, chọn theo hồ sơ sau thay đổi để đổi HbA1c không làm đổi mô hình giữa chừng."""
     after_profile = {**profile, **changes}
     mode = _pick_mode(after_profile, "auto")
-    before = predict(profile, mode)["prob"]
-    after = predict(after_profile, mode)["prob"]
+    if mode == "full" and _missing_labs(profile) != _missing_labs(after_profile):
+        raise ValueError("Hồ sơ trước và sau thay đổi phải có cùng loại xét nghiệm")
+    before, after = _main_prob(profile, mode)[4], _main_prob(after_profile, mode)[4]
     return {"before": before, "after": after, "delta": after - before}
 
 

@@ -1,0 +1,13 @@
+% Sinh bởi build.py
+\begin{tabular}{lrrrrrrr}
+\toprule
+Mô hình & Acc (\%) & Precision & Recall & F1 & ROC-AUC & \makecell[r]{Huấn\\luyện (s)} & \makecell[r]{Dung\\lượng} \\
+\midrule
+Logistic Regression (balanced) & 88{,}89 & 0{,}4266 & 0{,}8941 & 0{,}5776 & 0{,}9629 & 0{,}1 & 1{,}9 KB \\
+SVM nhân RBF (balanced) & 89{,}58 & 0{,}4451 & \textbf{0{,}9188} & 0{,}5997 & 0{,}9718 & 93{,}1 & 308{,}2 KB \\
+Random Forest (200 cây) & 96{,}39 & 0{,}8226 & 0{,}7335 & 0{,}7755 & 0{,}9738 & 1{,}3 & 20{,}6 MB \\
+MLP NumPy (scratch) & 97{,}21 & \textbf{0{,}9957} & 0{,}6747 & 0{,}8043 & 0{,}9775 & 11{,}4 & 81{,}7 KB \\
+MLP Keras & \textbf{97{,}21} & 0{,}9897 & 0{,}6794 & \textbf{0{,}8057} & \textbf{0{,}9776} & 24{,}5 & 150{,}8 KB \\
+MLP PyTorch & 97{,}18 & 0{,}9781 & 0{,}6835 & 0{,}8047 & 0{,}9775 & 23{,}7 & 43{,}7 KB \\
+\bottomrule
+\end{tabular}

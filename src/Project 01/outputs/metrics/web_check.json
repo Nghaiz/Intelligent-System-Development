@@ -1,127 +1,1182 @@
 {
- "ts": "2026-11-06T12:50:32",
- "desktop": [
-  {
-   "page": "overview",
-   "live": true,
-   "console_errors": [],
-   "overflow_px": 0
-  },
-  {
-   "page": "consult",
-   "live": true,
-   "console_errors": [],
-   "overflow_px": 0
-  },
-  {
-   "page": "screen",
-   "live": true,
-   "console_errors": [],
-   "overflow_px": 0
-  },
-  {
-   "page": "risk",
-   "live": true,
-   "console_errors": [],
-   "overflow_px": 0
-  },
-  {
-   "page": "retina",
-   "live": true,
-   "console_errors": [],
-   "overflow_px": 0
-  },
-  {
-   "page": "graph",
-   "live": true,
-   "console_errors": [],
-   "overflow_px": 0
-  },
-  {
-   "page": "search",
-   "live": true,
-   "console_errors": [],
-   "overflow_px": 0
-  },
-  {
-   "page": "data",
-   "live": true,
-   "console_errors": [],
-   "overflow_px": 0
-  },
-  {
-   "page": "lab",
-   "live": true,
-   "console_errors": [],
-   "overflow_px": 0
-  },
-  {
-   "page": "logs",
-   "live": true,
-   "console_errors": [],
-   "overflow_px": 0
-  }
- ],
- "mobile": [
-  {
-   "page": "overview",
-   "live": true,
-   "console_errors": [],
-   "overflow_px": 0
-  },
-  {
-   "page": "consult",
-   "live": true,
-   "console_errors": [],
-   "overflow_px": 0
-  },
-  {
-   "page": "screen",
-   "live": true,
-   "console_errors": [],
-   "overflow_px": 0
-  },
-  {
-   "page": "risk",
-   "live": true,
-   "console_errors": [],
-   "overflow_px": 0
-  },
-  {
-   "page": "retina",
-   "live": true,
-   "console_errors": [],
-   "overflow_px": 0
-  },
-  {
-   "page": "graph",
-   "live": true,
-   "console_errors": [],
-   "overflow_px": 0
-  },
-  {
-   "page": "search",
-   "live": true,
-   "console_errors": [],
-   "overflow_px": 0
-  },
-  {
-   "page": "data",
-   "live": true,
-   "console_errors": [],
-   "overflow_px": 0
-  },
-  {
-   "page": "lab",
-   "live": true,
-   "console_errors": [],
-   "overflow_px": 0
-  },
-  {
-   "page": "logs",
-   "live": true,
-   "console_errors": [],
-   "overflow_px": 0
-  }
- ]
+ "ts": "2026-12-25T06:13:00",
+ "views": {
+  "desktop_light": [
+   {
+    "page": "home",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "analyze",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "analyze?case=ca1",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "analyze?case=ca2",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "analyze?case=ca3",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "chat",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "screen",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "risk",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "retina",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "nutrition",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "diary",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "pharmacy",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "agents",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "audit",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "graph",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "search",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "data",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "lab",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   }
+  ],
+  "desktop_dark": [
+   {
+    "page": "home",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "analyze",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "analyze?case=ca1",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "analyze?case=ca2",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "analyze?case=ca3",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "chat",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "screen",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "risk",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "retina",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "nutrition",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "diary",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "pharmacy",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "agents",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "audit",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "graph",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "search",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "data",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "lab",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   }
+  ],
+  "laptop_light": [
+   {
+    "page": "home",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "analyze",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "analyze?case=ca1",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "analyze?case=ca2",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "analyze?case=ca3",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "chat",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "screen",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "risk",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "retina",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "nutrition",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "diary",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "pharmacy",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "agents",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "audit",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "graph",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "search",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "data",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "lab",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   }
+  ],
+  "laptop_dark": [
+   {
+    "page": "home",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "analyze",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "analyze?case=ca1",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "analyze?case=ca2",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "analyze?case=ca3",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "chat",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "screen",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "risk",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "retina",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "nutrition",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "diary",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "pharmacy",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "agents",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "audit",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "graph",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "search",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "data",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "lab",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   }
+  ],
+  "tablet_light": [
+   {
+    "page": "home",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "analyze",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "analyze?case=ca1",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "analyze?case=ca2",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "analyze?case=ca3",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "chat",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "screen",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "risk",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "retina",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "nutrition",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "diary",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "pharmacy",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "agents",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "audit",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "graph",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "search",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "data",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "lab",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   }
+  ],
+  "tablet_dark": [
+   {
+    "page": "home",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "analyze",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "analyze?case=ca1",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "analyze?case=ca2",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "analyze?case=ca3",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "chat",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "screen",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "risk",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "retina",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "nutrition",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "diary",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "pharmacy",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "agents",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "audit",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "graph",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "search",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "data",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "lab",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   }
+  ],
+  "mobile_light": [
+   {
+    "page": "home",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "analyze",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "analyze?case=ca1",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "analyze?case=ca2",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "analyze?case=ca3",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "chat",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "screen",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "risk",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "retina",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "nutrition",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "diary",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "pharmacy",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "agents",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "audit",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "graph",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "search",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "data",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "lab",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   }
+  ],
+  "mobile_dark": [
+   {
+    "page": "home",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "analyze",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "analyze?case=ca1",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "analyze?case=ca2",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "analyze?case=ca3",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "chat",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "screen",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "risk",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "retina",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "nutrition",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "diary",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "pharmacy",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "agents",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "audit",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "graph",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "search",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "data",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   },
+   {
+    "page": "lab",
+    "console_errors": [],
+    "overflow_px": 0,
+    "clipped": [],
+    "bad_text": [],
+    "low_contrast": []
+   }
+  ]
+ },
+ "summary": {
+  "views": 144,
+  "pages": 18,
+  "with_errors": 0,
+  "with_overflow": 0,
+  "with_clipped": 0,
+  "with_bad_text": 0,
+  "with_low_contrast": 0
+ }
 }

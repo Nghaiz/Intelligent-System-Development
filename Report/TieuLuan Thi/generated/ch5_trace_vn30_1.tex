@@ -1,0 +1,6 @@
+\vetBuoc{cSlate}{CÂU HỎI}{Tháng 8 năm 2019, lợi suất của cổ phiếu HPG là bao nhiêu phần trăm?}
+\vetBuoc{cPurple}{THOUGHT}{Cần tìm cổ phiếu HPG có liên kết HAS\_MONTH với tháng 8/2019 và lấy giá trị ret\_pct.}
+\vetBuoc{cOrange}{ACTION}{cypher(MATCH (c:Company \{ticker:'HPG'\})-[:HAS\_MONTH]->(m:MonthStat \{month:'2019-08'\}) RETURN m.ret\_pct)}
+\vetBuoc{cTeal}{OBSERV.}{[\{``m.ret\_pct'': -1.77\}]}
+\vetBuoc{cPurple}{THOUGHT}{Đã tìm được lợi suất của cổ phiếu HPG vào tháng 8/2019.}
+\vetBuoc{cGreen}{FINAL}{-1.77}

@@ -124,7 +124,7 @@ def _rows(triples):
             continue
         seen.add(c["chunk_id"])
         out.append({"chunk_id": c["chunk_id"], "text": c["text"], "title": c["title"], "source": c["source"], "url": c["url"],
-                    "lang": c["lang"], "score": round(float(s), 5), "retrievers": who})
+                    "lang": c["lang"], "page": c.get("page"), "score": round(float(s), 5), "retrievers": who})
     return out
 
 
@@ -136,6 +136,16 @@ def _hybrid(query, depth):
     except Exception as e:  # Neo4j tắt: cảnh báo, retrievers không có "graph"
         log.warning("hybrid bỏ nguồn graph: %s", e)
     return _rrf(lists, depth)
+
+
+def rank(query, texts):
+    """Điểm khớp từ 0 đến 1 của từng câu với câu hỏi, chấm bằng cross-encoder; GPU hết bộ nhớ thì dùng cosin e5."""
+    try:
+        return [float(x) for x in store.reranker().predict([(query, t) for t in texts], batch_size=64, show_progress_bar=False)]
+    except RuntimeError as e:
+        log.warning("xếp hạng câu bằng e5: %s", e)
+        vec = store.encoder().encode([f"passage: {t}" for t in texts], normalize_embeddings=True, convert_to_numpy=True, show_progress_bar=False)
+        return [float(x) for x in vec @ store.encode_query(query)]
 
 
 def search(query, k=8, mode="hybrid"):

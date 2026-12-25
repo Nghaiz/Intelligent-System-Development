@@ -1,0 +1,290 @@
+{
+ "file": "clinical_layer.cypher",
+ "bytes": 172605,
+ "statements": 35,
+ "nodes": 240,
+ "rels": 385,
+ "nodes_by_label": {
+  "GuidelineRule": 77,
+  "Device": 9,
+  "Product": 33,
+  "Condition": 17,
+  "Food": 63,
+  "Guideline": 10,
+  "DrugClass": 10,
+  "Drug": 21
+ },
+ "rels_by_type": {
+  "CITED_FROM": 176,
+  "MAPS_TO": 29,
+  "HAS_TARGET": 12,
+  "CAN_BE_REPLACED_BY": 44,
+  "CONTRAINDICATED_IN": 5,
+  "CAUTION_IN": 31,
+  "RECOMMENDED_FOR": 12,
+  "RISK_OF": 3,
+  "IN_CLASS": 21,
+  "SAME_AS": 19,
+  "DISPENSED_AS": 33
+ },
+ "rels_without_source": 0,
+ "load_seconds": 0.13,
+ "checks": {
+  "xoa_sach_truoc_khi_nap": true,
+  "khop_so_dau_tep": true,
+  "nap_lai_khong_trung": true,
+  "do_thi_dang_chay_khong_doi": true,
+  "do_thi_dang_chay_khop_tep": true,
+  "moi_canh_co_nguon": true,
+  "truy_van_mau_co_ket_qua": true
+ },
+ "samples": {
+  "chong_chi_dinh_metformin": {
+   "cypher": "MATCH (d:DrugClass {name:'Metformin'})-[r:CONTRAINDICATED_IN|CAUTION_IN]->(c:Condition) RETURN type(r) AS quan_he, c.name AS dieu_kien, r.max_mg_day AS tran_mg, r.source AS nguon ORDER BY quan_he DESC, dieu_kien",
+   "rows": [
+    {
+     "quan_he": "CONTRAINDICATED_IN",
+     "dieu_kien": "eGFR < 30",
+     "tran_mg": null,
+     "nguon": "QĐ 5481/QĐ-BYT, trang 59"
+    },
+    {
+     "quan_he": "CAUTION_IN",
+     "dieu_kien": "Mang thai",
+     "tran_mg": null,
+     "nguon": "QĐ 5481/QĐ-BYT, trang 53"
+    },
+    {
+     "quan_he": "CAUTION_IN",
+     "dieu_kien": "Suy gan hoặc bệnh gan tiến triển",
+     "tran_mg": null,
+     "nguon": "Nhãn thuốc FDA, metformin hydrochloride"
+    },
+    {
+     "quan_he": "CAUTION_IN",
+     "dieu_kien": "Suy tim",
+     "tran_mg": null,
+     "nguon": "QĐ 5481/QĐ-BYT, trang 59"
+    },
+    {
+     "quan_he": "CAUTION_IN",
+     "dieu_kien": "Uống rượu thường xuyên",
+     "tran_mg": null,
+     "nguon": "QĐ 5481/QĐ-BYT, trang 59"
+    },
+    {
+     "quan_he": "CAUTION_IN",
+     "dieu_kien": "eGFR 30 đến < 45",
+     "tran_mg": 1000,
+     "nguon": "Đồng thuận ADA/KDIGO 2022 về đái tháo đường và bệnh thận mạn"
+    }
+   ]
+  },
+  "thuoc_loi_than": {
+   "cypher": "MATCH (d:DrugClass)-[r:RECOMMENDED_FOR]->(c:Condition {name:'Bệnh thận mạn'}) RETURN d.name AS nhom_thuoc, r.text AS ly_do, r.page AS trang",
+   "rows": [
+    {
+     "nhom_thuoc": "Ức chế SGLT2",
+     "ly_do": "Giảm tiến triển bệnh thận mạn khi eGFR từ 30 trở lên.",
+     "trang": 49
+    },
+    {
+     "nhom_thuoc": "Đồng vận thụ thể GLP-1",
+     "ly_do": "Giảm tiến triển albumin niệu, dùng khi không dùng được SGLT2.",
+     "trang": 49
+    }
+   ]
+  },
+  "duong_san_pham_toi_gen": {
+   "cypher": "MATCH (p:Product)<-[:DISPENSED_AS]-(d:Drug)-[:SAME_AS]->(:Compound)-[:BINDS]->(g:Gene) RETURN p.name AS san_pham, d.name AS hoat_chat, collect(DISTINCT g.name)[..4] AS gen_dich LIMIT 5",
+   "rows": [
+    {
+     "san_pham": "Viên nén Onglyza 5mg",
+     "hoat_chat": "Saxagliptin",
+     "gen_dich": [
+      "CYP3A5",
+      "DPP4",
+      "CYP3A4",
+      "ABCC1"
+     ]
+    },
+    {
+     "san_pham": "Thuốc Forxiga 10mg",
+     "hoat_chat": "Dapagliflozin",
+     "gen_dich": [
+      "ABCB1",
+      "SLC5A4",
+      "CYP1A1",
+      "CYP3A4"
+     ]
+    },
+    {
+     "san_pham": "Thuốc Dapagliflozin Tablet 10mg",
+     "hoat_chat": "Dapagliflozin",
+     "gen_dich": [
+      "ABCB1",
+      "SLC5A4",
+      "CYP1A1",
+      "CYP3A4"
+     ]
+    },
+    {
+     "san_pham": "Thuốc Forxiga 5mg",
+     "hoat_chat": "Dapagliflozin",
+     "gen_dich": [
+      "ABCB1",
+      "SLC5A4",
+      "CYP1A1",
+      "CYP3A4"
+     ]
+    },
+    {
+     "san_pham": "Viên nén Januvia 100mg",
+     "hoat_chat": "Sitagliptin",
+     "gen_dich": [
+      "CYP2C8",
+      "ABCB1",
+      "CYP3A4",
+      "DPP4"
+     ]
+    }
+   ]
+  },
+  "doi_mon": {
+   "cypher": "MATCH (a:Food)-[:CAN_BE_REPLACED_BY]->(b:Food) WHERE a.gi >= 70 RETURN a.name AS mon, a.gi AS gi, b.name AS doi_sang, b.gi AS gi_moi ORDER BY gi DESC LIMIT 6",
+   "rows": [
+    {
+     "mon": "Xôi nếp",
+     "gi": 94,
+     "doi_sang": "Bún tươi",
+     "gi_moi": 51.2
+    },
+    {
+     "mon": "Xôi nếp",
+     "gi": 94,
+     "doi_sang": "Xôi nếp ngỗng lứt",
+     "gi_moi": 63
+    },
+    {
+     "mon": "Khoai tây nghiền",
+     "gi": 87,
+     "doi_sang": "Khoai sọ luộc",
+     "gi_moi": 55
+    },
+    {
+     "mon": "Cơm tấm (gạo tấm)",
+     "gi": 86,
+     "doi_sang": "Cơm gạo lứt",
+     "gi_moi": 58
+    },
+    {
+     "mon": "Cơm tấm (gạo tấm)",
+     "gi": 86,
+     "doi_sang": "Bún tươi",
+     "gi_moi": 51.2
+    },
+    {
+     "mon": "Khoai lang nướng",
+     "gi": 82,
+     "doi_sang": "Khoai lang luộc",
+     "gi_moi": 63
+    }
+   ]
+  },
+  "muc_tieu": {
+   "cypher": "MATCH (t:GuidelineRule {kind:'target'})-[r:HAS_TARGET]->(x:Test {id:'T:hba1c'}) RETURN t.name AS nhom, r.text AS hba1c, t.page AS trang ORDER BY r.max",
+   "rows": [
+    {
+     "nhom": "Đái tháo đường trong thai kỳ",
+     "hba1c": "< 6,0 %",
+     "trang": 52
+    },
+    {
+     "nhom": "Trẻ, mới chẩn đoán, không có bệnh tim mạch, ít nguy cơ hạ đường huyết",
+     "hba1c": "< 6,5 %",
+     "trang": 19
+    },
+    {
+     "nhom": "Người trưởng thành, không mang thai",
+     "hba1c": "< 7,0 %",
+     "trang": 19
+    },
+    {
+     "nhom": "Người cao tuổi khỏe mạnh",
+     "hba1c": "< 7,5 %",
+     "trang": 19
+    },
+    {
+     "nhom": "Người cao tuổi nhiều bệnh, sức khỏe trung bình",
+     "hba1c": "< 8,0 %",
+     "trang": 19
+    },
+    {
+     "nhom": "Người cao tuổi nhiều bệnh phức tạp, sức khỏe kém",
+     "hba1c": "< 8,5 %",
+     "trang": 19
+    }
+   ]
+  },
+  "gia_ke_khai": {
+   "cypher": "MATCH (d:Drug)-[:DISPENSED_AS]->(p:Product) WHERE p.declared_price_vnd IS NOT NULL AND p.declared_unit = 'viên' RETURN d.name AS hoat_chat, min(p.declared_price_vnd) AS thap_nhat, max(p.declared_price_vnd) AS cao_nhat ORDER BY hoat_chat LIMIT 6",
+   "rows": [
+    {
+     "hoat_chat": "Acarbose",
+     "thap_nhat": 2761,
+     "cao_nhat": 4738
+    },
+    {
+     "hoat_chat": "Dapagliflozin",
+     "thap_nhat": 10125,
+     "cao_nhat": 20063
+    },
+    {
+     "hoat_chat": "Empagliflozin",
+     "thap_nhat": 23072,
+     "cao_nhat": 28656
+    },
+    {
+     "hoat_chat": "Gliclazid",
+     "thap_nhat": 3583,
+     "cao_nhat": 6889
+    },
+    {
+     "hoat_chat": "Glimepirid",
+     "thap_nhat": 1700,
+     "cao_nhat": 5942
+    },
+    {
+     "hoat_chat": "Linagliptin",
+     "thap_nhat": 8500,
+     "cao_nhat": 18700
+    }
+   ]
+  },
+  "xu_tri_ha_duong_huyet": {
+   "cypher": "MATCH (r:GuidelineRule {topic:'hypo_step'})-[c:CITED_FROM]->(g:Guideline) RETURN r.text AS buoc, c.page AS trang ORDER BY r.rank",
+   "rows": [
+    {
+     "buoc": "Có máy thì đo ngay. Dưới 70 mg/dL (3,9 mmol/L) là hạ đường huyết.",
+     "trang": 40
+    },
+    {
+     "buoc": "Còn tỉnh và tự uống được: uống 15 đến 20 g đường glucose pha nước, hoặc ăn uống thứ có đường thay thế.",
+     "trang": 40
+    },
+    {
+     "buoc": "Đo lại sau 15 phút; vẫn thấp thì uống thêm một lần như trên.",
+     "trang": 40
+    },
+    {
+     "buoc": "Đường huyết về bình thường thì ăn nhẹ ngay để không bị hạ lại.",
+     "trang": 40
+    },
+    {
+     "buoc": "Lú lẫn, co giật hoặc không tự uống được: phải cấp cứu, gọi 115.",
+     "trang": 40
+    }
+   ]
+  }
+ }
+}

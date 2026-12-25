@@ -1,0 +1,1185 @@
+{
+ "drugs": [
+  {
+   "drug_id": "metformin",
+   "name": "Metformin",
+   "drug_class": "Biguanid",
+   "dose_note": "500 đến 2.000 mg/ngày; khởi đầu liều thấp, tăng dần mỗi 5 đến 7 ngày, uống sau ăn",
+   "renal": [
+    {
+     "egfr_lt": 30,
+     "action": "avoid",
+     "max_mg_day": null,
+     "message": "Metformin chống chỉ định khi eGFR dưới 30.",
+     "source": "QĐ 5481/QĐ-BYT, trang 59"
+    },
+    {
+     "egfr_from": 30,
+     "egfr_to": 45,
+     "action": "reduce",
+     "max_mg_day": 1000,
+     "message": "Metformin cần giảm liều khi eGFR từ 30 đến dưới 45, tối đa 1.000 mg/ngày.",
+     "source": "Đồng thuận ADA/KDIGO 2022 về đái tháo đường và bệnh thận mạn"
+    }
+   ],
+   "benefits": [
+    "ascvd"
+   ],
+   "risks": [
+    "rối loạn tiêu hóa",
+    "nhiễm toan lactic",
+    "giảm hấp thu vitamin B12"
+   ],
+   "ingredients": [
+    "Metformin"
+   ],
+   "source": "QĐ 5481/QĐ-BYT, trang 59",
+   "page": 59,
+   "quote": "Liều thường dùng 500-2000 mg/ngày."
+  },
+  {
+   "drug_id": "sulfonylurea",
+   "name": "Sulfonylurea",
+   "drug_class": "Sulfonylurea",
+   "dose_note": "Glimepirid 1 đến 8 mg/ngày; gliclazid phóng thích chậm tối đa 120 mg/ngày; uống trước ăn 30 phút",
+   "renal": [
+    {
+     "egfr_lt": 30,
+     "action": "avoid",
+     "max_mg_day": null,
+     "message": "Sulfonylurea cần giảm liều hoặc ngưng khi suy thận; glibenclamid chống chỉ định.",
+     "source": "QĐ 5481/QĐ-BYT, trang 59"
+    },
+    {
+     "egfr_from": 30,
+     "egfr_to": 60,
+     "action": "caution",
+     "max_mg_day": null,
+     "message": "Chức năng thận giảm làm tăng nguy cơ hạ đường huyết do sulfonylurea, cần khởi đầu liều thấp.",
+     "source": "Nhãn thuốc FDA, glimepiride"
+    }
+   ],
+   "benefits": [],
+   "risks": [
+    "hạ đường huyết",
+    "tăng cân"
+   ],
+   "ingredients": [
+    "Gliclazid",
+    "Glimepirid",
+    "Glibenclamid",
+    "Glipizid"
+   ],
+   "source": "QĐ 5481/QĐ-BYT, trang 58",
+   "page": 58,
+   "quote": "Liều thường được khuyến cáo 1mg-8mg /ngày."
+  },
+  {
+   "drug_id": "sglt2",
+   "name": "Ức chế SGLT2",
+   "drug_class": "Ức chế kênh đồng vận chuyển natri-glucose 2",
+   "dose_note": "Dapagliflozin 10 mg/ngày; empagliflozin khởi đầu 10 mg/ngày, tối đa 25 mg/ngày",
+   "renal": [
+    {
+     "egfr_lt": 25,
+     "action": "avoid",
+     "max_mg_day": null,
+     "message": "Không khởi trị dapagliflozin khi eGFR dưới 25.",
+     "source": "Nhãn thuốc FDA, Farxiga (dapagliflozin)"
+    },
+    {
+     "egfr_from": 25,
+     "egfr_to": 45,
+     "action": "caution",
+     "max_mg_day": null,
+     "message": "Ở eGFR dưới 45, ức chế SGLT2 hạ đường huyết yếu, dùng vì lợi ích trên thận và tim; kiểm tra tờ kê toa từng hoạt chất.",
+     "source": "Nhãn thuốc FDA, Farxiga (dapagliflozin)"
+    }
+   ],
+   "benefits": [
+    "ckd",
+    "ascvd",
+    "hf",
+    "weight"
+   ],
+   "risks": [
+    "nhiễm nấm sinh dục",
+    "nhiễm toan ceton",
+    "giảm thể tích tuần hoàn"
+   ],
+   "ingredients": [
+    "Dapagliflozin",
+    "Empagliflozin"
+   ],
+   "source": "QĐ 5481/QĐ-BYT, trang 67",
+   "page": 67,
+   "quote": "10 mg/ngày, uống 1 lần."
+  },
+  {
+   "drug_id": "dpp4",
+   "name": "Ức chế DPP-4",
+   "drug_class": "Ức chế enzym dipeptidyl peptidase-4",
+   "dose_note": "Sitagliptin 100 mg/ngày; linagliptin 5 mg/ngày, không chỉnh liều theo thận",
+   "renal": [
+    {
+     "egfr_from": 30,
+     "egfr_to": 50,
+     "action": "reduce",
+     "max_mg_day": 50,
+     "message": "Sitagliptin giảm còn 50 mg/ngày khi eGFR 30 đến 50; linagliptin không cần chỉnh liều.",
+     "source": "QĐ 5481/QĐ-BYT, trang 61"
+    },
+    {
+     "egfr_lt": 30,
+     "action": "reduce",
+     "max_mg_day": 25,
+     "message": "Sitagliptin giảm còn 25 mg/ngày khi eGFR dưới 30; linagliptin không cần chỉnh liều.",
+     "source": "QĐ 5481/QĐ-BYT, trang 61"
+    }
+   ],
+   "benefits": [],
+   "risks": [
+    "viêm hầu họng",
+    "dị ứng",
+    "viêm tụy cấp"
+   ],
+   "ingredients": [
+    "Sitagliptin",
+    "Vildagliptin",
+    "Linagliptin",
+    "Saxagliptin"
+   ],
+   "source": "QĐ 5481/QĐ-BYT, trang 61",
+   "page": 61,
+   "quote": "Liều thường dùng 100 mg/ngày uống 1 lần"
+  },
+  {
+   "drug_id": "glp1",
+   "name": "Đồng vận thụ thể GLP-1",
+   "drug_class": "Đồng vận thụ thể GLP-1",
+   "dose_note": "Liraglutid 0,6 mg/ngày tiêm dưới da, tăng sau 1 tuần, tối đa 1,8 mg/ngày",
+   "renal": [
+    {
+     "egfr_lt": 15,
+     "action": "avoid",
+     "max_mg_day": null,
+     "message": "Liraglutid chỉ có dữ liệu khi eGFR từ 15 trở lên.",
+     "source": "QĐ 5481/QĐ-BYT, trang 62"
+    }
+   ],
+   "benefits": [
+    "ascvd",
+    "ckd",
+    "weight"
+   ],
+   "risks": [
+    "buồn nôn",
+    "viêm tụy cấp"
+   ],
+   "ingredients": [
+    "Liraglutid",
+    "Semaglutid"
+   ],
+   "source": "QĐ 5481/QĐ-BYT, trang 62",
+   "page": 62,
+   "quote": "Liều tối đa 1,8 mg/ngày."
+  },
+  {
+   "drug_id": "tzd",
+   "name": "Pioglitazon",
+   "drug_class": "Thiazolidinedion",
+   "dose_note": "15 đến 45 mg/ngày, uống 1 lần",
+   "renal": [],
+   "benefits": [],
+   "risks": [
+    "phù, tăng cân",
+    "suy tim",
+    "gãy xương"
+   ],
+   "ingredients": [
+    "Pioglitazon"
+   ],
+   "source": "QĐ 5481/QĐ-BYT, trang 60",
+   "page": 60,
+   "quote": "Liều khuyến cáo pioglitazone 15-45 mg/ngày."
+  },
+  {
+   "drug_id": "acarbose",
+   "name": "Acarbose",
+   "drug_class": "Ức chế enzym alpha-glucosidase",
+   "dose_note": "25 đến 100 mg mỗi lần, 3 lần/ngày, uống ngay đầu bữa ăn",
+   "renal": [
+    {
+     "egfr_lt": 25,
+     "action": "avoid",
+     "max_mg_day": null,
+     "message": "Acarbose không khuyến cáo khi suy thận nặng (creatinin trên 2 mg/dL).",
+     "source": "Nhãn thuốc FDA, acarbose"
+    }
+   ],
+   "benefits": [],
+   "risks": [
+    "đầy hơi, đi ngoài phân lỏng"
+   ],
+   "ingredients": [
+    "Acarbose"
+   ],
+   "source": "QĐ 5481/QĐ-BYT, trang 60",
+   "page": 60,
+   "quote": "Liều đầu có thể từ 25 mg uống ngay đầu bữa ăn, 3 lần/ngày."
+  },
+  {
+   "drug_id": "insulin",
+   "name": "Insulin",
+   "drug_class": "Insulin",
+   "dose_note": "Liều do bác sĩ quyết định và chỉnh theo đường huyết đo tại nhà",
+   "renal": [
+    {
+     "egfr_lt": 15,
+     "action": "caution",
+     "max_mg_day": null,
+     "message": "Suy thận giai đoạn cuối: không nên dùng insulin tích cực vì dễ hạ đường huyết.",
+     "source": "QĐ 5481/QĐ-BYT, trang 72"
+    }
+   ],
+   "benefits": [],
+   "risks": [
+    "hạ đường huyết",
+    "tăng cân"
+   ],
+   "ingredients": [
+    "Insulin glargin",
+    "Insulin detemir",
+    "Insulin degludec",
+    "Insulin aspart",
+    "Insulin NPH",
+    "Insulin người"
+   ],
+   "source": "QĐ 5481/QĐ-BYT, trang 71",
+   "page": 71,
+   "quote": "Insulin là thuốc có tác dụng hạ glucose máu mạnh nhất."
+  },
+  {
+   "drug_id": "acei_arb",
+   "name": "Ức chế men chuyển hoặc chẹn thụ thể angiotensin",
+   "drug_class": "Thuốc hạ huyết áp",
+   "dose_note": "Không phối hợp hai nhóm với nhau",
+   "renal": [],
+   "benefits": [
+    "ckd"
+   ],
+   "risks": [
+    "tăng kali máu"
+   ],
+   "ingredients": [],
+   "source": "QĐ 5481/QĐ-BYT, trang 33",
+   "page": 33,
+   "quote": "Không phối hợp ức chế men chuyển với ức chế thụ thể."
+  },
+  {
+   "drug_id": "nsaid",
+   "name": "Kháng viêm không steroid",
+   "drug_class": "NSAID",
+   "dose_note": "Thuốc giảm đau, không phải thuốc điều trị đái tháo đường",
+   "renal": [
+    {
+     "egfr_lt": 30,
+     "action": "avoid",
+     "max_mg_day": null,
+     "message": "Không khuyến cáo NSAID khi suy thận nặng.",
+     "source": "Nhãn thuốc FDA, ibuprofen (đại diện nhóm NSAID)"
+    },
+    {
+     "egfr_from": 30,
+     "egfr_to": 60,
+     "action": "caution",
+     "max_mg_day": null,
+     "message": "NSAID làm tăng nguy cơ tổn thương thận khi chức năng thận đã giảm.",
+     "source": "Nhãn thuốc FDA, ibuprofen (đại diện nhóm NSAID)"
+    }
+   ],
+   "benefits": [],
+   "risks": [
+    "tổn thương thận"
+   ],
+   "ingredients": [],
+   "source": "Nhãn thuốc FDA, ibuprofen (đại diện nhóm NSAID)",
+   "page": null,
+   "quote": null
+  }
+ ],
+ "conditions": {
+  "egfr_lt15": {
+   "name": "eGFR < 15",
+   "fact": "egfr",
+   "gte": null,
+   "lt": 15,
+   "value": null,
+   "maps_to": "T:egfr"
+  },
+  "egfr_lt25": {
+   "name": "eGFR < 25",
+   "fact": "egfr",
+   "gte": null,
+   "lt": 25,
+   "value": null,
+   "maps_to": "T:egfr"
+  },
+  "egfr_lt30": {
+   "name": "eGFR < 30",
+   "fact": "egfr",
+   "gte": null,
+   "lt": 30,
+   "value": null,
+   "maps_to": "T:egfr"
+  },
+  "egfr_25_45": {
+   "name": "eGFR 25 đến < 45",
+   "fact": "egfr",
+   "gte": 25,
+   "lt": 45,
+   "value": null,
+   "maps_to": "T:egfr"
+  },
+  "egfr_30_45": {
+   "name": "eGFR 30 đến < 45",
+   "fact": "egfr",
+   "gte": 30,
+   "lt": 45,
+   "value": null,
+   "maps_to": "T:egfr"
+  },
+  "egfr_30_50": {
+   "name": "eGFR 30 đến < 50",
+   "fact": "egfr",
+   "gte": 30,
+   "lt": 50,
+   "value": null,
+   "maps_to": "T:egfr"
+  },
+  "egfr_30_60": {
+   "name": "eGFR 30 đến < 60",
+   "fact": "egfr",
+   "gte": 30,
+   "lt": 60,
+   "value": null,
+   "maps_to": "T:egfr"
+  },
+  "ckd": {
+   "name": "Bệnh thận mạn",
+   "fact": "comorbidity",
+   "gte": null,
+   "lt": null,
+   "value": "ckd",
+   "maps_to": "X:nephropathy"
+  },
+  "ascvd": {
+   "name": "Bệnh tim mạch do xơ vữa",
+   "fact": "comorbidity",
+   "gte": null,
+   "lt": null,
+   "value": "ascvd",
+   "maps_to": "R:heart"
+  },
+  "hf": {
+   "name": "Suy tim",
+   "fact": "comorbidity",
+   "gte": null,
+   "lt": null,
+   "value": "hf",
+   "maps_to": null
+  },
+  "liver": {
+   "name": "Suy gan hoặc bệnh gan tiến triển",
+   "fact": "comorbidity",
+   "gte": null,
+   "lt": null,
+   "value": "liver",
+   "maps_to": null
+  },
+  "alcohol": {
+   "name": "Uống rượu thường xuyên",
+   "fact": "alcohol",
+   "gte": null,
+   "lt": null,
+   "value": "regular",
+   "maps_to": "R:alcohol"
+  },
+  "pregnant": {
+   "name": "Mang thai",
+   "fact": "pregnant",
+   "gte": null,
+   "lt": null,
+   "value": true,
+   "maps_to": null
+  },
+  "weight": {
+   "name": "Cần giảm cân",
+   "fact": "goal",
+   "gte": null,
+   "lt": null,
+   "value": "weight",
+   "maps_to": "R:obesity"
+  },
+  "hypo_risk": {
+   "name": "Nguy cơ hạ đường huyết cao",
+   "fact": "goal",
+   "gte": null,
+   "lt": null,
+   "value": "hypo",
+   "maps_to": "X:hypo"
+  },
+  "cost": {
+   "name": "Chi phí là vấn đề chính",
+   "fact": "goal",
+   "gte": null,
+   "lt": null,
+   "value": "cost",
+   "maps_to": null
+  },
+  "hypertension": {
+   "name": "Tăng huyết áp",
+   "fact": "goal",
+   "gte": null,
+   "lt": null,
+   "value": "hypertension",
+   "maps_to": "R:hypertension"
+  }
+ },
+ "safety": [
+  {
+   "id": "SAF-MET-01",
+   "drug_id": "metformin",
+   "rel": "CONTRAINDICATED_IN",
+   "condition": "egfr_lt30",
+   "action": "avoid",
+   "max_mg_day": null,
+   "severity": "urgent",
+   "message": "Metformin chống chỉ định khi eGFR dưới 30.",
+   "source": "QĐ 5481/QĐ-BYT, trang 59",
+   "source_id": "qd5481",
+   "page": 59,
+   "quote": "BN suy thận (độ lọc cầu thận ước tính eGFR < 30 mL/phút, giảm liều khi độ lọc cầu thận ước tính trong khoảng 30-45 mL/phút)",
+   "url": "https://hoatieu.vn/phap-luat/quyet-dinh-5481-qd-byt-huong-dan-chan-doan-va-dieu-tri-dai-thao-duong-tip-2-205232",
+   "path": "(Metformin)-[:CONTRAINDICATED_IN]->(eGFR < 30)"
+  },
+  {
+   "id": "SAF-MET-02",
+   "drug_id": "metformin",
+   "rel": "CAUTION_IN",
+   "condition": "egfr_30_45",
+   "action": "reduce",
+   "max_mg_day": 1000,
+   "severity": "warning",
+   "message": "Metformin cần giảm liều khi eGFR từ 30 đến dưới 45, tối đa 1.000 mg/ngày.",
+   "source": "Đồng thuận ADA/KDIGO 2022 về đái tháo đường và bệnh thận mạn",
+   "source_id": "kdigo22",
+   "page": null,
+   "quote": "the dose should be reduced to 1,000 mg daily in patients with eGFR 30–44 mL/min/1.73 m2",
+   "url": "https://doi.org/10.2337/dci22-0027",
+   "path": "(Metformin)-[:CAUTION_IN]->(eGFR 30 đến < 45)"
+  },
+  {
+   "id": "SAF-MET-03",
+   "drug_id": "metformin",
+   "rel": "CAUTION_IN",
+   "condition": "alcohol",
+   "action": "caution",
+   "max_mg_day": null,
+   "severity": "warning",
+   "message": "Uống rượu nhiều làm tăng nguy cơ nhiễm toan lactic khi dùng metformin.",
+   "source": "QĐ 5481/QĐ-BYT, trang 59",
+   "source_id": "qd5481",
+   "page": 59,
+   "quote": "Thận trọng khi dùng Metformin ở BN > 80 tuổi, những BN có nguy cơ nhiễm acid lactic như suy thận, nghiện rượu mạn.",
+   "url": "https://hoatieu.vn/phap-luat/quyet-dinh-5481-qd-byt-huong-dan-chan-doan-va-dieu-tri-dai-thao-duong-tip-2-205232",
+   "path": "(Metformin)-[:CAUTION_IN]->(Uống rượu thường xuyên)"
+  },
+  {
+   "id": "SAF-MET-04",
+   "drug_id": "metformin",
+   "rel": "CAUTION_IN",
+   "condition": "hf",
+   "action": "caution",
+   "max_mg_day": null,
+   "severity": "warning",
+   "message": "Metformin chống chỉ định khi suy tim nặng, cần bác sĩ đánh giá mức độ suy tim.",
+   "source": "QĐ 5481/QĐ-BYT, trang 59",
+   "source_id": "qd5481",
+   "page": 59,
+   "quote": "suy tim nặng, các tình huống giảm lượng máu đến tổ chức (mô)",
+   "url": "https://hoatieu.vn/phap-luat/quyet-dinh-5481-qd-byt-huong-dan-chan-doan-va-dieu-tri-dai-thao-duong-tip-2-205232",
+   "path": "(Metformin)-[:CAUTION_IN]->(Suy tim)"
+  },
+  {
+   "id": "SAF-MET-05",
+   "drug_id": "metformin",
+   "rel": "CAUTION_IN",
+   "condition": "liver",
+   "action": "caution",
+   "max_mg_day": null,
+   "severity": "warning",
+   "message": "Suy gan làm tăng nguy cơ nhiễm toan lactic khi dùng metformin.",
+   "source": "Nhãn thuốc FDA, metformin hydrochloride",
+   "source_id": "fda_metformin",
+   "page": null,
+   "quote": "Risk factors include renal impairment, concomitant use of certain drugs, age >65 years old, radiological studies with contrast, surgery and other procedures, hypoxic states, excessive alcohol intake, and hepatic impairment.",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=011de1a5-1ac0-4831-9e8d-26ec79ba2205",
+   "path": "(Metformin)-[:CAUTION_IN]->(Suy gan hoặc bệnh gan tiến triển)"
+  },
+  {
+   "id": "SAF-SU-01",
+   "drug_id": "sulfonylurea",
+   "rel": "CAUTION_IN",
+   "condition": "egfr_lt30",
+   "action": "avoid",
+   "max_mg_day": null,
+   "severity": "urgent",
+   "message": "Sulfonylurea cần giảm liều hoặc ngưng khi suy thận; glibenclamid chống chỉ định.",
+   "source": "QĐ 5481/QĐ-BYT, trang 59",
+   "source_id": "qd5481",
+   "page": 59,
+   "quote": "Đa số các thuốc thải qua thận nên cần chú ý giảm liều hay ngưng thuốc khi BN có suy thận.",
+   "url": "https://hoatieu.vn/phap-luat/quyet-dinh-5481-qd-byt-huong-dan-chan-doan-va-dieu-tri-dai-thao-duong-tip-2-205232",
+   "path": "(Sulfonylurea)-[:CAUTION_IN]->(eGFR < 30)"
+  },
+  {
+   "id": "SAF-SU-02",
+   "drug_id": "sulfonylurea",
+   "rel": "CAUTION_IN",
+   "condition": "egfr_30_60",
+   "action": "caution",
+   "max_mg_day": null,
+   "severity": "warning",
+   "message": "Chức năng thận giảm làm tăng nguy cơ hạ đường huyết do sulfonylurea, cần khởi đầu liều thấp.",
+   "source": "Nhãn thuốc FDA, glimepiride",
+   "source_id": "fda_glimepiride",
+   "page": null,
+   "quote": "Patients at increased risk for hypoglycemia (e.g., the elderly or patients with renal impairment) should be started on 1 mg once daily",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0003458f-352a-46fa-9d99-230daa76ae29",
+   "path": "(Sulfonylurea)-[:CAUTION_IN]->(eGFR 30 đến < 60)"
+  },
+  {
+   "id": "SAF-SU-03",
+   "drug_id": "sulfonylurea",
+   "rel": "CAUTION_IN",
+   "condition": "alcohol",
+   "action": "caution",
+   "max_mg_day": null,
+   "severity": "warning",
+   "message": "Rượu bia làm tăng nguy cơ hạ đường huyết ở người dùng sulfonylurea.",
+   "source": "QĐ 5481/QĐ-BYT, trang 31",
+   "source_id": "qd5481",
+   "page": 31,
+   "quote": "Rượu, bia: có nguy cơ làm hạ đường huyết.",
+   "url": "https://hoatieu.vn/phap-luat/quyet-dinh-5481-qd-byt-huong-dan-chan-doan-va-dieu-tri-dai-thao-duong-tip-2-205232",
+   "path": "(Sulfonylurea)-[:CAUTION_IN]->(Uống rượu thường xuyên)"
+  },
+  {
+   "id": "SAF-SU-04",
+   "drug_id": "sulfonylurea",
+   "rel": "CAUTION_IN",
+   "condition": "liver",
+   "action": "avoid",
+   "max_mg_day": null,
+   "severity": "warning",
+   "message": "Sulfonylurea chuyển hóa ở gan cần ngưng khi suy tế bào gan.",
+   "source": "QĐ 5481/QĐ-BYT, trang 59",
+   "source_id": "qd5481",
+   "page": 59,
+   "quote": "Nếu thuốc được chuyển hóa ở gan, cần ngưng khi có suy tế bào gan.",
+   "url": "https://hoatieu.vn/phap-luat/quyet-dinh-5481-qd-byt-huong-dan-chan-doan-va-dieu-tri-dai-thao-duong-tip-2-205232",
+   "path": "(Sulfonylurea)-[:CAUTION_IN]->(Suy gan hoặc bệnh gan tiến triển)"
+  },
+  {
+   "id": "SAF-SGL-01",
+   "drug_id": "sglt2",
+   "rel": "CAUTION_IN",
+   "condition": "egfr_lt25",
+   "action": "avoid",
+   "max_mg_day": null,
+   "severity": "warning",
+   "message": "Không khởi trị dapagliflozin khi eGFR dưới 25.",
+   "source": "Nhãn thuốc FDA, Farxiga (dapagliflozin)",
+   "source_id": "fda_farxiga",
+   "page": null,
+   "quote": "Initiation with FARXIGA is not recommended in patients with an eGFR less than 25 mL/min/1.73 m 2",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=01f90c94-71cb-4a1f-81ff-8004b850529b",
+   "path": "(Ức chế SGLT2)-[:CAUTION_IN]->(eGFR < 25)"
+  },
+  {
+   "id": "SAF-SGL-02",
+   "drug_id": "sglt2",
+   "rel": "CAUTION_IN",
+   "condition": "egfr_25_45",
+   "action": "caution",
+   "max_mg_day": null,
+   "severity": "info",
+   "message": "Ở eGFR dưới 45, ức chế SGLT2 hạ đường huyết yếu, dùng vì lợi ích trên thận và tim; kiểm tra tờ kê toa từng hoạt chất.",
+   "source": "Nhãn thuốc FDA, Farxiga (dapagliflozin)",
+   "source_id": "fda_farxiga",
+   "page": null,
+   "quote": "FARXIGA is not recommended for use to improve glycemic control in patients with type 2 diabetes mellitus with an eGFR less than 45 mL/min/1.73 m 2",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=01f90c94-71cb-4a1f-81ff-8004b850529b",
+   "path": "(Ức chế SGLT2)-[:CAUTION_IN]->(eGFR 25 đến < 45)"
+  },
+  {
+   "id": "SAF-SGL-03",
+   "drug_id": "sglt2",
+   "rel": "CAUTION_IN",
+   "condition": "liver",
+   "action": "caution",
+   "max_mg_day": null,
+   "severity": "warning",
+   "message": "Suy gan nặng: dapagliflozin khởi trị 5 mg, empagliflozin không khuyến cáo.",
+   "source": "QĐ 5481/QĐ-BYT, trang 22",
+   "source_id": "qd5481",
+   "page": 22,
+   "quote": "Empagliflozin không khuyến cáo trên BN suy gan nặng.",
+   "url": "https://hoatieu.vn/phap-luat/quyet-dinh-5481-qd-byt-huong-dan-chan-doan-va-dieu-tri-dai-thao-duong-tip-2-205232",
+   "path": "(Ức chế SGLT2)-[:CAUTION_IN]->(Suy gan hoặc bệnh gan tiến triển)"
+  },
+  {
+   "id": "SAF-DPP-01",
+   "drug_id": "dpp4",
+   "rel": "CAUTION_IN",
+   "condition": "egfr_30_50",
+   "action": "reduce",
+   "max_mg_day": 50,
+   "severity": "warning",
+   "message": "Sitagliptin giảm còn 50 mg/ngày khi eGFR 30 đến 50; linagliptin không cần chỉnh liều.",
+   "source": "QĐ 5481/QĐ-BYT, trang 61",
+   "source_id": "qd5481",
+   "page": 61,
+   "quote": "giảm đến 50 mg/ngày khi độ lọc cầu thận ước tính còn 50-30mL/1 phút",
+   "url": "https://hoatieu.vn/phap-luat/quyet-dinh-5481-qd-byt-huong-dan-chan-doan-va-dieu-tri-dai-thao-duong-tip-2-205232",
+   "path": "(Ức chế DPP-4)-[:CAUTION_IN]->(eGFR 30 đến < 50)"
+  },
+  {
+   "id": "SAF-DPP-02",
+   "drug_id": "dpp4",
+   "rel": "CAUTION_IN",
+   "condition": "egfr_lt30",
+   "action": "reduce",
+   "max_mg_day": 25,
+   "severity": "warning",
+   "message": "Sitagliptin giảm còn 25 mg/ngày khi eGFR dưới 30; linagliptin không cần chỉnh liều.",
+   "source": "QĐ 5481/QĐ-BYT, trang 61",
+   "source_id": "qd5481",
+   "page": 61,
+   "quote": "25 mg/ngày khi độ lọc cầu thận giảm còn 30 mL/1 phút",
+   "url": "https://hoatieu.vn/phap-luat/quyet-dinh-5481-qd-byt-huong-dan-chan-doan-va-dieu-tri-dai-thao-duong-tip-2-205232",
+   "path": "(Ức chế DPP-4)-[:CAUTION_IN]->(eGFR < 30)"
+  },
+  {
+   "id": "SAF-DPP-03",
+   "drug_id": "dpp4",
+   "rel": "CAUTION_IN",
+   "condition": "liver",
+   "action": "caution",
+   "max_mg_day": null,
+   "severity": "warning",
+   "message": "Vildagliptin chống chỉ định khi men gan tăng gấp 2,5 lần giới hạn trên.",
+   "source": "QĐ 5481/QĐ-BYT, trang 67",
+   "source_id": "qd5481",
+   "page": 67,
+   "quote": "AST/ALT tăng gấp 2,5",
+   "url": "https://hoatieu.vn/phap-luat/quyet-dinh-5481-qd-byt-huong-dan-chan-doan-va-dieu-tri-dai-thao-duong-tip-2-205232",
+   "path": "(Ức chế DPP-4)-[:CAUTION_IN]->(Suy gan hoặc bệnh gan tiến triển)"
+  },
+  {
+   "id": "SAF-DPP-04",
+   "drug_id": "dpp4",
+   "rel": "CAUTION_IN",
+   "condition": "hf",
+   "action": "caution",
+   "max_mg_day": null,
+   "severity": "warning",
+   "message": "Khi có suy tim, tránh saxagliptin trong nhóm ức chế DPP-4.",
+   "source": "QĐ 5481/QĐ-BYT, trang 21",
+   "source_id": "qd5481",
+   "page": 21,
+   "quote": "DPP-4i (trừ saxagliptin) khi có suy tim",
+   "url": "https://hoatieu.vn/phap-luat/quyet-dinh-5481-qd-byt-huong-dan-chan-doan-va-dieu-tri-dai-thao-duong-tip-2-205232",
+   "path": "(Ức chế DPP-4)-[:CAUTION_IN]->(Suy tim)"
+  },
+  {
+   "id": "SAF-GLP-01",
+   "drug_id": "glp1",
+   "rel": "CAUTION_IN",
+   "condition": "egfr_lt15",
+   "action": "avoid",
+   "max_mg_day": null,
+   "severity": "warning",
+   "message": "Liraglutid chỉ có dữ liệu khi eGFR từ 15 trở lên.",
+   "source": "QĐ 5481/QĐ-BYT, trang 62",
+   "source_id": "qd5481",
+   "page": 62,
+   "quote": "Liraglutide có thể sử dụng khi mức lọc cầu thận ước tính eGFR≥15",
+   "url": "https://hoatieu.vn/phap-luat/quyet-dinh-5481-qd-byt-huong-dan-chan-doan-va-dieu-tri-dai-thao-duong-tip-2-205232",
+   "path": "(Đồng vận thụ thể GLP-1)-[:CAUTION_IN]->(eGFR < 15)"
+  },
+  {
+   "id": "SAF-TZD-01",
+   "drug_id": "tzd",
+   "rel": "CONTRAINDICATED_IN",
+   "condition": "hf",
+   "action": "avoid",
+   "max_mg_day": null,
+   "severity": "urgent",
+   "message": "Pioglitazon chống chỉ định khi có suy tim.",
+   "source": "QĐ 5481/QĐ-BYT, trang 22",
+   "source_id": "qd5481",
+   "page": 22,
+   "quote": "Chống chỉ định dùng nhóm TZD do tăng suy tim sung huyết",
+   "url": "https://hoatieu.vn/phap-luat/quyet-dinh-5481-qd-byt-huong-dan-chan-doan-va-dieu-tri-dai-thao-duong-tip-2-205232",
+   "path": "(Pioglitazon)-[:CONTRAINDICATED_IN]->(Suy tim)"
+  },
+  {
+   "id": "SAF-TZD-02",
+   "drug_id": "tzd",
+   "rel": "CONTRAINDICATED_IN",
+   "condition": "liver",
+   "action": "avoid",
+   "max_mg_day": null,
+   "severity": "urgent",
+   "message": "Pioglitazon chống chỉ định khi bệnh gan đang hoạt động.",
+   "source": "QĐ 5481/QĐ-BYT, trang 60",
+   "source_id": "qd5481",
+   "page": 60,
+   "quote": "bệnh gan đang hoạt động",
+   "url": "https://hoatieu.vn/phap-luat/quyet-dinh-5481-qd-byt-huong-dan-chan-doan-va-dieu-tri-dai-thao-duong-tip-2-205232",
+   "path": "(Pioglitazon)-[:CONTRAINDICATED_IN]->(Suy gan hoặc bệnh gan tiến triển)"
+  },
+  {
+   "id": "SAF-ACA-01",
+   "drug_id": "acarbose",
+   "rel": "CONTRAINDICATED_IN",
+   "condition": "liver",
+   "action": "avoid",
+   "max_mg_day": null,
+   "severity": "urgent",
+   "message": "Acarbose chống chỉ định khi xơ gan.",
+   "source": "Nhãn thuốc FDA, acarbose",
+   "source_id": "fda_acarbose",
+   "page": null,
+   "quote": "Acarbose tablets are contraindicated in patients with diabetic ketoacidosis or cirrhosis.",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=067c0adc-7322-489d-9baa-1d061b37be36",
+   "path": "(Acarbose)-[:CONTRAINDICATED_IN]->(Suy gan hoặc bệnh gan tiến triển)"
+  },
+  {
+   "id": "SAF-ACA-02",
+   "drug_id": "acarbose",
+   "rel": "CAUTION_IN",
+   "condition": "egfr_lt25",
+   "action": "avoid",
+   "max_mg_day": null,
+   "severity": "warning",
+   "message": "Acarbose không khuyến cáo khi suy thận nặng (creatinin trên 2 mg/dL).",
+   "source": "Nhãn thuốc FDA, acarbose",
+   "source_id": "fda_acarbose",
+   "page": null,
+   "quote": "Therefore, treatment of these patients with acarbose tablets is not recommended.",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=067c0adc-7322-489d-9baa-1d061b37be36",
+   "path": "(Acarbose)-[:CAUTION_IN]->(eGFR < 25)"
+  },
+  {
+   "id": "SAF-INS-01",
+   "drug_id": "insulin",
+   "rel": "CAUTION_IN",
+   "condition": "egfr_lt15",
+   "action": "caution",
+   "max_mg_day": null,
+   "severity": "warning",
+   "message": "Suy thận giai đoạn cuối: không nên dùng insulin tích cực vì dễ hạ đường huyết.",
+   "source": "QĐ 5481/QĐ-BYT, trang 72",
+   "source_id": "qd5481",
+   "page": 72,
+   "quote": "biến chứng nặng (suy thận mạn giai đoạn cuối, tai biến mạch máu não…)",
+   "url": "https://hoatieu.vn/phap-luat/quyet-dinh-5481-qd-byt-huong-dan-chan-doan-va-dieu-tri-dai-thao-duong-tip-2-205232",
+   "path": "(Insulin)-[:CAUTION_IN]->(eGFR < 15)"
+  },
+  {
+   "id": "SAF-INS-02",
+   "drug_id": "insulin",
+   "rel": "CAUTION_IN",
+   "condition": "alcohol",
+   "action": "caution",
+   "max_mg_day": null,
+   "severity": "warning",
+   "message": "Rượu bia làm tăng nguy cơ hạ đường huyết ở người dùng insulin.",
+   "source": "QĐ 5481/QĐ-BYT, trang 31",
+   "source_id": "qd5481",
+   "page": 31,
+   "quote": "Rượu, bia: có nguy cơ làm hạ đường huyết.",
+   "url": "https://hoatieu.vn/phap-luat/quyet-dinh-5481-qd-byt-huong-dan-chan-doan-va-dieu-tri-dai-thao-duong-tip-2-205232",
+   "path": "(Insulin)-[:CAUTION_IN]->(Uống rượu thường xuyên)"
+  },
+  {
+   "id": "SAF-ACE-01",
+   "drug_id": "acei_arb",
+   "rel": "CONTRAINDICATED_IN",
+   "condition": "pregnant",
+   "action": "avoid",
+   "max_mg_day": null,
+   "severity": "urgent",
+   "message": "Ức chế men chuyển và chẹn thụ thể chống chỉ định khi mang thai.",
+   "source": "QĐ 5481/QĐ-BYT, trang 33",
+   "source_id": "qd5481",
+   "page": 33,
+   "quote": "Chống chỉ định dùng ức chế men chuyển hoặc ức chế thụ thể ở phụ nữ có thai.",
+   "url": "https://hoatieu.vn/phap-luat/quyet-dinh-5481-qd-byt-huong-dan-chan-doan-va-dieu-tri-dai-thao-duong-tip-2-205232",
+   "path": "(Ức chế men chuyển hoặc chẹn thụ thể angiotensin)-[:CONTRAINDICATED_IN]->(Mang thai)"
+  },
+  {
+   "id": "SAF-ACE-02",
+   "drug_id": "acei_arb",
+   "rel": "CAUTION_IN",
+   "condition": "ckd",
+   "action": "caution",
+   "max_mg_day": null,
+   "severity": "info",
+   "message": "Theo dõi creatinin và kali máu định kỳ khi dùng ức chế men chuyển hoặc chẹn thụ thể.",
+   "source": "QĐ 5481/QĐ-BYT, trang 49",
+   "source_id": "qd5481",
+   "page": 49,
+   "quote": "Kiểm tra định kỳ creatinine huyết thanh và kali ở người bệnh có dùng ức chế men chuyển hay ức chế thụ thể angiotensin II.",
+   "url": "https://hoatieu.vn/phap-luat/quyet-dinh-5481-qd-byt-huong-dan-chan-doan-va-dieu-tri-dai-thao-duong-tip-2-205232",
+   "path": "(Ức chế men chuyển hoặc chẹn thụ thể angiotensin)-[:CAUTION_IN]->(Bệnh thận mạn)"
+  },
+  {
+   "id": "SAF-NSA-01",
+   "drug_id": "nsaid",
+   "rel": "CAUTION_IN",
+   "condition": "egfr_lt30",
+   "action": "avoid",
+   "max_mg_day": null,
+   "severity": "urgent",
+   "message": "Không khuyến cáo NSAID khi suy thận nặng.",
+   "source": "Nhãn thuốc FDA, ibuprofen (đại diện nhóm NSAID)",
+   "source_id": "fda_ibuprofen",
+   "page": null,
+   "quote": "Therefore, treatment with ibuprofen tablets is not recommended in these patients with advanced renal disease.",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00872852-680a-41b3-901b-b991b12a176d",
+   "path": "(Kháng viêm không steroid)-[:CAUTION_IN]->(eGFR < 30)"
+  },
+  {
+   "id": "SAF-NSA-02",
+   "drug_id": "nsaid",
+   "rel": "CAUTION_IN",
+   "condition": "egfr_30_60",
+   "action": "caution",
+   "max_mg_day": null,
+   "severity": "warning",
+   "message": "NSAID làm tăng nguy cơ tổn thương thận khi chức năng thận đã giảm.",
+   "source": "Nhãn thuốc FDA, ibuprofen (đại diện nhóm NSAID)",
+   "source_id": "fda_ibuprofen",
+   "page": null,
+   "quote": "Patients at greatest risk of this reaction are those with impaired renal function, heart failure, liver dysfunction, those taking diuretics and ACE inhibitors, and the elderly.",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00872852-680a-41b3-901b-b991b12a176d",
+   "path": "(Kháng viêm không steroid)-[:CAUTION_IN]->(eGFR 30 đến < 60)"
+  },
+  {
+   "id": "SAF-NSA-03",
+   "drug_id": "nsaid",
+   "rel": "CAUTION_IN",
+   "condition": "hf",
+   "action": "caution",
+   "max_mg_day": null,
+   "severity": "warning",
+   "message": "NSAID dễ gây tổn thương thận ở người suy tim.",
+   "source": "Nhãn thuốc FDA, ibuprofen (đại diện nhóm NSAID)",
+   "source_id": "fda_ibuprofen",
+   "page": null,
+   "quote": "Patients at greatest risk of this reaction are those with impaired renal function, heart failure, liver dysfunction, those taking diuretics and ACE inhibitors, and the elderly.",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00872852-680a-41b3-901b-b991b12a176d",
+   "path": "(Kháng viêm không steroid)-[:CAUTION_IN]->(Suy tim)"
+  },
+  {
+   "id": "SAF-NSA-04",
+   "drug_id": "nsaid",
+   "rel": "CAUTION_IN",
+   "condition": "pregnant",
+   "action": "avoid",
+   "max_mg_day": null,
+   "severity": "warning",
+   "message": "Tránh NSAID từ khoảng tuần 20 của thai kỳ.",
+   "source": "Nhãn thuốc FDA, ibuprofen (đại diện nhóm NSAID)",
+   "source_id": "fda_ibuprofen",
+   "page": null,
+   "quote": "Use of NSAIDs, including ibuprofen tablets, at about 20 weeks gestation or later in pregnancy may cause fetal renal dysfunction leading to oligohydramnios and, in some cases, neonatal renal impairment.",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00872852-680a-41b3-901b-b991b12a176d",
+   "path": "(Kháng viêm không steroid)-[:CAUTION_IN]->(Mang thai)"
+  },
+  {
+   "id": "SAF-PRE-01",
+   "drug_id": "metformin",
+   "rel": "CAUTION_IN",
+   "condition": "pregnant",
+   "action": "avoid",
+   "max_mg_day": null,
+   "severity": "urgent",
+   "message": "Metformin chưa được chấp thuận cho thai phụ ở Việt Nam, insulin là lựa chọn duy nhất.",
+   "source": "QĐ 5481/QĐ-BYT, trang 53",
+   "source_id": "qd5481",
+   "page": 53,
+   "quote": "Ở Việt Nam cũng như hầu hết các nơi khác trên thế giới insulin là duy nhất được chính thức chấp thuận cho điều trị tăng đường huyết ở phụ nữ mang thai mắc ĐTĐ.",
+   "url": "https://hoatieu.vn/phap-luat/quyet-dinh-5481-qd-byt-huong-dan-chan-doan-va-dieu-tri-dai-thao-duong-tip-2-205232",
+   "path": "(Metformin)-[:CAUTION_IN]->(Mang thai)"
+  },
+  {
+   "id": "SAF-PRE-02",
+   "drug_id": "sulfonylurea",
+   "rel": "CAUTION_IN",
+   "condition": "pregnant",
+   "action": "avoid",
+   "max_mg_day": null,
+   "severity": "urgent",
+   "message": "Sulfonylurea chưa được chấp thuận cho thai phụ ở Việt Nam, insulin là lựa chọn duy nhất.",
+   "source": "QĐ 5481/QĐ-BYT, trang 53",
+   "source_id": "qd5481",
+   "page": 53,
+   "quote": "Ở Việt Nam cũng như hầu hết các nơi khác trên thế giới insulin là duy nhất được chính thức chấp thuận cho điều trị tăng đường huyết ở phụ nữ mang thai mắc ĐTĐ.",
+   "url": "https://hoatieu.vn/phap-luat/quyet-dinh-5481-qd-byt-huong-dan-chan-doan-va-dieu-tri-dai-thao-duong-tip-2-205232",
+   "path": "(Sulfonylurea)-[:CAUTION_IN]->(Mang thai)"
+  },
+  {
+   "id": "SAF-PRE-03",
+   "drug_id": "sglt2",
+   "rel": "CAUTION_IN",
+   "condition": "pregnant",
+   "action": "avoid",
+   "max_mg_day": null,
+   "severity": "urgent",
+   "message": "Ức chế SGLT2 chưa được chấp thuận cho thai phụ ở Việt Nam, insulin là lựa chọn duy nhất.",
+   "source": "QĐ 5481/QĐ-BYT, trang 53",
+   "source_id": "qd5481",
+   "page": 53,
+   "quote": "Ở Việt Nam cũng như hầu hết các nơi khác trên thế giới insulin là duy nhất được chính thức chấp thuận cho điều trị tăng đường huyết ở phụ nữ mang thai mắc ĐTĐ.",
+   "url": "https://hoatieu.vn/phap-luat/quyet-dinh-5481-qd-byt-huong-dan-chan-doan-va-dieu-tri-dai-thao-duong-tip-2-205232",
+   "path": "(Ức chế SGLT2)-[:CAUTION_IN]->(Mang thai)"
+  },
+  {
+   "id": "SAF-PRE-04",
+   "drug_id": "dpp4",
+   "rel": "CAUTION_IN",
+   "condition": "pregnant",
+   "action": "avoid",
+   "max_mg_day": null,
+   "severity": "urgent",
+   "message": "Ức chế DPP-4 chưa được chấp thuận cho thai phụ ở Việt Nam, insulin là lựa chọn duy nhất.",
+   "source": "QĐ 5481/QĐ-BYT, trang 53",
+   "source_id": "qd5481",
+   "page": 53,
+   "quote": "Ở Việt Nam cũng như hầu hết các nơi khác trên thế giới insulin là duy nhất được chính thức chấp thuận cho điều trị tăng đường huyết ở phụ nữ mang thai mắc ĐTĐ.",
+   "url": "https://hoatieu.vn/phap-luat/quyet-dinh-5481-qd-byt-huong-dan-chan-doan-va-dieu-tri-dai-thao-duong-tip-2-205232",
+   "path": "(Ức chế DPP-4)-[:CAUTION_IN]->(Mang thai)"
+  },
+  {
+   "id": "SAF-PRE-05",
+   "drug_id": "glp1",
+   "rel": "CAUTION_IN",
+   "condition": "pregnant",
+   "action": "avoid",
+   "max_mg_day": null,
+   "severity": "urgent",
+   "message": "Đồng vận thụ thể GLP-1 chưa được chấp thuận cho thai phụ ở Việt Nam, insulin là lựa chọn duy nhất.",
+   "source": "QĐ 5481/QĐ-BYT, trang 53",
+   "source_id": "qd5481",
+   "page": 53,
+   "quote": "Ở Việt Nam cũng như hầu hết các nơi khác trên thế giới insulin là duy nhất được chính thức chấp thuận cho điều trị tăng đường huyết ở phụ nữ mang thai mắc ĐTĐ.",
+   "url": "https://hoatieu.vn/phap-luat/quyet-dinh-5481-qd-byt-huong-dan-chan-doan-va-dieu-tri-dai-thao-duong-tip-2-205232",
+   "path": "(Đồng vận thụ thể GLP-1)-[:CAUTION_IN]->(Mang thai)"
+  },
+  {
+   "id": "SAF-PRE-06",
+   "drug_id": "tzd",
+   "rel": "CAUTION_IN",
+   "condition": "pregnant",
+   "action": "avoid",
+   "max_mg_day": null,
+   "severity": "urgent",
+   "message": "Pioglitazon chưa được chấp thuận cho thai phụ ở Việt Nam, insulin là lựa chọn duy nhất.",
+   "source": "QĐ 5481/QĐ-BYT, trang 53",
+   "source_id": "qd5481",
+   "page": 53,
+   "quote": "Ở Việt Nam cũng như hầu hết các nơi khác trên thế giới insulin là duy nhất được chính thức chấp thuận cho điều trị tăng đường huyết ở phụ nữ mang thai mắc ĐTĐ.",
+   "url": "https://hoatieu.vn/phap-luat/quyet-dinh-5481-qd-byt-huong-dan-chan-doan-va-dieu-tri-dai-thao-duong-tip-2-205232",
+   "path": "(Pioglitazon)-[:CAUTION_IN]->(Mang thai)"
+  },
+  {
+   "id": "SAF-PRE-07",
+   "drug_id": "acarbose",
+   "rel": "CAUTION_IN",
+   "condition": "pregnant",
+   "action": "avoid",
+   "max_mg_day": null,
+   "severity": "urgent",
+   "message": "Acarbose chưa được chấp thuận cho thai phụ ở Việt Nam, insulin là lựa chọn duy nhất.",
+   "source": "QĐ 5481/QĐ-BYT, trang 53",
+   "source_id": "qd5481",
+   "page": 53,
+   "quote": "Ở Việt Nam cũng như hầu hết các nơi khác trên thế giới insulin là duy nhất được chính thức chấp thuận cho điều trị tăng đường huyết ở phụ nữ mang thai mắc ĐTĐ.",
+   "url": "https://hoatieu.vn/phap-luat/quyet-dinh-5481-qd-byt-huong-dan-chan-doan-va-dieu-tri-dai-thao-duong-tip-2-205232",
+   "path": "(Acarbose)-[:CAUTION_IN]->(Mang thai)"
+  }
+ ],
+ "recommended": [
+  {
+   "drug_id": "sglt2",
+   "condition": "hf",
+   "text": "Giảm nhập viện do suy tim.",
+   "source": "QĐ 5481/QĐ-BYT, trang 23",
+   "page": 23,
+   "quote": "Đối tượng mắc kèm suy tim hoặc bệnh thận mạn: cân nhắc dùng Ức chế SGLT2"
+  },
+  {
+   "drug_id": "sglt2",
+   "condition": "ckd",
+   "text": "Giảm tiến triển bệnh thận mạn khi eGFR từ 30 trở lên.",
+   "source": "QĐ 5481/QĐ-BYT, trang 49",
+   "page": 49,
+   "quote": "cân nhắc sử dụng Ức chế SGLT2 ở BN có độ lọc cầu thận ≥30 mL/phút/1,73m2"
+  },
+  {
+   "drug_id": "sglt2",
+   "condition": "ascvd",
+   "text": "Giảm biến cố tim mạch nếu mức lọc cầu thận phù hợp.",
+   "source": "QĐ 5481/QĐ-BYT, trang 23",
+   "page": 23,
+   "quote": "(Ức chế SGLT2) với mức lọc cầu thận phù hợp."
+  },
+  {
+   "drug_id": "sglt2",
+   "condition": "weight",
+   "text": "Giảm cân.",
+   "source": "QĐ 5481/QĐ-BYT, trang 23",
+   "page": 23,
+   "quote": "Nếu người bệnh cần giảm cân: ưu tiên chọn SGLT-2i, GLP-1"
+  },
+  {
+   "drug_id": "glp1",
+   "condition": "ascvd",
+   "text": "Lợi ích rõ trên tim mạch.",
+   "source": "QĐ 5481/QĐ-BYT, trang 23",
+   "page": 23,
+   "quote": "Nếu BN có bệnh ĐMDVX hoặc nguy cơ cao ưu tiên lựa chọn thuốc đồng vận thụ thể GLP-1"
+  },
+  {
+   "drug_id": "glp1",
+   "condition": "ckd",
+   "text": "Giảm tiến triển albumin niệu, dùng khi không dùng được SGLT2.",
+   "source": "QĐ 5481/QĐ-BYT, trang 49",
+   "page": 49,
+   "quote": "sử dụng GLP-1 RA có thể giảm nguy cơ tiến triển"
+  },
+  {
+   "drug_id": "glp1",
+   "condition": "weight",
+   "text": "Giảm cân.",
+   "source": "QĐ 5481/QĐ-BYT, trang 23",
+   "page": 23,
+   "quote": "Nếu người bệnh cần giảm cân: ưu tiên chọn SGLT-2i, GLP-1"
+  },
+  {
+   "drug_id": "dpp4",
+   "condition": "hypo_risk",
+   "text": "Ít gây hạ đường huyết.",
+   "source": "QĐ 5481/QĐ-BYT, trang 23",
+   "page": 23,
+   "quote": "Nếu người bệnh có nguy cơ cao hạ glucose máu: ưu tiên chọn DPP-4i, SGLT-2i, GLP-1, TZD"
+  },
+  {
+   "drug_id": "sulfonylurea",
+   "condition": "cost",
+   "text": "Chi phí thấp.",
+   "source": "QĐ 5481/QĐ-BYT, trang 23",
+   "page": 23,
+   "quote": "Nếu chi phí điều trị là vấn đề chính: ưu tiên chọn SU, TZD"
+  },
+  {
+   "drug_id": "tzd",
+   "condition": "cost",
+   "text": "Chi phí thấp.",
+   "source": "QĐ 5481/QĐ-BYT, trang 23",
+   "page": 23,
+   "quote": "Nếu chi phí điều trị là vấn đề chính: ưu tiên chọn SU, TZD"
+  },
+  {
+   "drug_id": "insulin",
+   "condition": "pregnant",
+   "text": "Thuốc duy nhất được chấp thuận cho thai phụ.",
+   "source": "QĐ 5481/QĐ-BYT, trang 53",
+   "page": 53,
+   "quote": "Ở Việt Nam cũng như hầu hết các nơi khác trên thế giới insulin là duy nhất được chính thức chấp thuận cho điều trị tăng đường huyết ở phụ nữ mang thai mắc ĐTĐ."
+  },
+  {
+   "drug_id": "acei_arb",
+   "condition": "hypertension",
+   "text": "Lựa chọn đầu ở người đái tháo đường có tăng huyết áp.",
+   "source": "QĐ 5481/QĐ-BYT, trang 33",
+   "page": 33,
+   "quote": "Thuốc điều trị hạ áp ở BN tăng huyết áp có đái tháo đường phải bao gồm thuốc ức chế men chuyển hay ức chế thụ thể."
+  }
+ ],
+ "risks": [
+  {
+   "drug_id": "sulfonylurea",
+   "target": "X:hypo",
+   "source": "QĐ 5481/QĐ-BYT, trang 58",
+   "page": 58,
+   "quote": "tác dụng phụ chính của thuốc là hạ glucose máu và tăng cân"
+  },
+  {
+   "drug_id": "insulin",
+   "target": "X:hypo",
+   "source": "QĐ 5481/QĐ-BYT, trang 72",
+   "page": 72,
+   "quote": "Hạ glucose máu là biến chứng thường gặp nhất khi tiêm insulin."
+  },
+  {
+   "drug_id": "sglt2",
+   "target": "X:dka",
+   "source": "QĐ 5481/QĐ-BYT, trang 64",
+   "page": 64,
+   "quote": "nhiễm toan ceton (hiếm gặp ở ĐTĐ típ 2)"
+  }
+ ],
+ "sources": {
+  "qd5481": {
+   "name": "QĐ 5481/QĐ-BYT ngày 30/12/2020, Bộ Y tế",
+   "url": "https://hoatieu.vn/phap-luat/quyet-dinh-5481-qd-byt-huong-dan-chan-doan-va-dieu-tri-dai-thao-duong-tip-2-205232",
+   "issuer": "Bộ Y tế"
+  },
+  "kdigo22": {
+   "name": "Đồng thuận ADA/KDIGO 2022 về đái tháo đường và bệnh thận mạn",
+   "url": "https://doi.org/10.2337/dci22-0027",
+   "issuer": "ADA, KDIGO"
+  },
+  "fda_farxiga": {
+   "name": "Nhãn thuốc FDA, Farxiga (dapagliflozin)",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=01f90c94-71cb-4a1f-81ff-8004b850529b",
+   "issuer": "FDA"
+  },
+  "fda_metformin": {
+   "name": "Nhãn thuốc FDA, metformin hydrochloride",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=011de1a5-1ac0-4831-9e8d-26ec79ba2205",
+   "issuer": "FDA"
+  },
+  "fda_acarbose": {
+   "name": "Nhãn thuốc FDA, acarbose",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=067c0adc-7322-489d-9baa-1d061b37be36",
+   "issuer": "FDA"
+  },
+  "fda_glimepiride": {
+   "name": "Nhãn thuốc FDA, glimepiride",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0003458f-352a-46fa-9d99-230daa76ae29",
+   "issuer": "FDA"
+  },
+  "fda_ibuprofen": {
+   "name": "Nhãn thuốc FDA, ibuprofen (đại diện nhóm NSAID)",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00872852-680a-41b3-901b-b991b12a176d",
+   "issuer": "FDA"
+  }
+ }
+}

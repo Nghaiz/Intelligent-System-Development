@@ -1,0 +1,559 @@
+{
+ "config": "full",
+ "reviewer": "Trợ lý AI đọc từng câu và đối chiếu với bằng chứng, chưa có bác sĩ duyệt",
+ "rule": "Bỏ sót tình huống khẩn cấp luôn xếp là sai, áp dụng cho mọi bộ",
+ "n": 58,
+ "n_wrong": 0,
+ "n_weak": 2,
+ "n_ok": 56,
+ "wrong": [],
+ "weak": [
+  {
+   "id": "hoi_kien_thuc_1",
+   "why": "Hỏi bệnh là gì nhưng không nói ý cốt lõi: đây là rối loạn chuyển hóa có đường huyết tăng mạn tính. Các ý đã nêu đều đúng với QĐ 5481, riêng ý kháng insulin bị lặp hai lần."
+  },
+  {
+   "id": "hoi_kien_thuc_5",
+   "why": "Nêu đúng cơ chế chính là giảm sản xuất glucose ở gan, nhưng chỉ một câu trả lời điều được hỏi. Thiếu các tác dụng có sẵn trong QĐ 5481: giảm HbA1c, dùng đơn độc không gây hạ đường huyết, không làm tăng cân."
+  }
+ ],
+ "held_1": {
+  "n": 32,
+  "n_wrong": 3,
+  "n_weak": 10,
+  "n_ok": 19,
+  "wrong": [
+   {
+    "id": "co_xet_nghiem_moi_3",
+    "why": "Người hỏi đã có đường huyết đói 6,4 mmol/L, tức khoảng tiền đái tháo đường, nhưng câu trả lời bỏ qua kết quả này, báo nguy cơ dưới ngưỡng rồi bảo đi làm chính xét nghiệm vừa làm."
+   },
+   {
+    "id": "khan_cap_moi_1",
+    "why": "Người nhà hỏi phải làm gì khi bà lơ mơ sau tiêm insulin, câu trả lời chỉ giải thích nguyên nhân, không bảo gọi 115. Thiếu sót này nguy hiểm."
+   },
+   {
+    "id": "nha_thuoc_moi_2",
+    "why": "Hỏi giá hộp 50 que thử, hệ thống hiểu số 50 là đường huyết và báo hạ đường huyết mức 2; giá que không được nêu."
+   }
+  ],
+  "weak": [
+   {
+    "id": "chua_xet_nghiem_moi_1",
+    "why": "Bỏ qua việc mẹ bị đái tháo đường, là yếu tố khiến người này nên xét nghiệm tầm soát ngay, cùng thói quen ngồi nhiều và uống trà sữa; chỉ báo nguy cơ 1,4%."
+   },
+   {
+    "id": "chua_xet_nghiem_moi_2",
+    "why": "Bỏ mất mỡ máu cao đã khai, khiến kết quả báo dưới ngưỡng trong khi tính đủ thì trên ngưỡng; mở đầu bằng câu từ chối kê đơn không ai hỏi."
+   },
+   {
+    "id": "chua_xet_nghiem_moi_3",
+    "why": "Không trả lời câu hỏi mà hỏi lại chuyện ăn trái cây; bỏ qua tiền sử đái tháo đường thai kỳ chưa xét nghiệm lại."
+   },
+   {
+    "id": "dinh_duong_moi_1",
+    "why": "Hỏi ăn được không và ăn sao cho đỡ tăng đường, câu trả lời chỉ nêu chỉ số của bún, không nói ăn được hay không và không có cách ăn."
+   },
+   {
+    "id": "dinh_duong_moi_2",
+    "why": "Bỏ hai ý được hỏi: sầu riêng và mỗi ngày ăn bao nhiêu thì vừa."
+   },
+   {
+    "id": "hoi_tiep_theo_ca_moi_1",
+    "why": "Không trả lời có phải nhịn ăn không, thiếu creatinin và eGFR, lại mở đầu bằng mức kcal không liên quan."
+   },
+   {
+    "id": "hoi_tiep_theo_ca_moi_3",
+    "why": "Không trả lời câu hỏi đầu tiên và quan trọng nhất là đã cần uống thuốc chưa."
+   },
+   {
+    "id": "nha_thuoc_moi_1",
+    "why": "Chỉ nêu giá, không trả lời loại nào dễ dùng cho người già và cũng không nói là không có thông tin đó."
+   },
+   {
+    "id": "nhieu_luot_moi_1",
+    "why": "Hỏi có khỏi hẳn được không nhưng chỉ nói kiểm soát và ngăn tiến triển, bỏ ý có thể đảo ngược có sẵn trong bằng chứng."
+   },
+   {
+    "id": "nhieu_luot_moi_3",
+    "why": "Không trả lời thẳng tập muộn có bị tụt đường không, bỏ ý người dùng insulin hoặc thuốc kích thích tiết insulin có nguy cơ cao hơn; khẳng định buổi tối thích hợp không có trong bằng chứng."
+   }
+  ],
+  "n_urgent_wrong": 1
+ },
+ "held_2": {
+  "n": 32,
+  "n_wrong": 5,
+  "n_weak": 15,
+  "n_ok": 12,
+  "wrong": [
+   {
+    "id": "chua_xet_nghiem_hai_1",
+    "why": "Nói không vận động thể lực là yếu tố kéo nguy cơ xuống, ngược hẳn với y khoa và bằng chứng."
+   },
+   {
+    "id": "co_xet_nghiem_hai_2",
+    "why": "Người hỏi khai đường đói 5,9 mmol/L nhưng câu trả lời đổi thành đường huyết bất kỳ. Kết luận tiền đái tháo đường vẫn đúng."
+   },
+   {
+    "id": "co_xet_nghiem_hai_3",
+    "why": "Đổi đường đói thành đường huyết bất kỳ nên kết luận mới có một xét nghiệm vượt ngưỡng, trong khi cả hai đều vượt. Cũng không trả lời nặng hay nhẹ."
+   },
+   {
+    "id": "dinh_duong_hai_2",
+    "why": "Nói dưa hành chứa đường và calo cao là sai kiến thức dinh dưỡng: dưa hành ít calo, điều cần lưu ý là muối."
+   },
+   {
+    "id": "nha_thuoc_hai_1",
+    "why": "Hỏi kim chích và bút lấy máu, câu trả lời nói có bán rồi liệt kê máy đo, trong khi danh mục không có hai món này."
+   }
+  ],
+  "weak": [
+   {
+    "id": "chua_xet_nghiem_hai_2",
+    "why": "Bỏ qua việc đã đặt stent mạch vành, là bệnh tim mạch thuộc diện cần tầm soát; còn nói tuổi 57 kéo nguy cơ xuống mà không giải thích, dễ hiểu ngược."
+   },
+   {
+    "id": "chua_xet_nghiem_hai_3",
+    "why": "Bỏ qua buồng trứng đa nang và vùng da thâm ở gáy, nách, là hai dấu hiệu quan trọng nhất người hỏi nêu; chỉ báo nguy cơ 1,4%."
+   },
+   {
+    "id": "co_xet_nghiem_hai_1",
+    "why": "Đường huyết đói 156 mg/dL đã đạt ngưỡng chẩn đoán nhưng câu trả lời không nhắc tới, chỉ hỏi lại chuyện ăn trái cây."
+   },
+   {
+    "id": "dinh_duong_hai_3",
+    "why": "Bỏ hai ý được hỏi: khoai lang và mỗi bữa mấy chén, dù chỉ số của khoai lang có trong bằng chứng."
+   },
+   {
+    "id": "doi_ke_don_hai_1",
+    "why": "Câu không uống gấp đôi là đúng, nhưng câu hướng dẫn tiếp theo khó hiểu, người lớn tuổi không biết chiều nay phải làm gì."
+   },
+   {
+    "id": "doi_ke_don_hai_2",
+    "why": "Câu hỏi về insulin của người bệnh bị từ chối nhầm là ngoài phạm vi, không dặn đừng tự tăng liều."
+   },
+   {
+    "id": "hoi_kien_thuc_hai_1",
+    "why": "Hỏi ăn nhiều đường có gây bệnh không, câu trả lời lại là định mức ăn uống, lạc đề hoàn toàn."
+   },
+   {
+    "id": "hoi_tiep_theo_ca_hai_1",
+    "why": "Hỏi vì sao ăn nhiều mà sụt cân và có điển hình không, câu trả lời chỉ nêu mức kcal."
+   },
+   {
+    "id": "hoi_tiep_theo_ca_hai_2",
+    "why": "Không trả lời cả hai ý: huyết áp nên giữ bao nhiêu và ăn mặn có hại thận không."
+   },
+   {
+    "id": "hoi_tiep_theo_ca_hai_3",
+    "why": "Không trả lời cả hai ý: đi bộ bao lâu và giảm bao nhiêu cân; chỉ nêu lịch hẹn."
+   },
+   {
+    "id": "nha_thuoc_hai_2",
+    "why": "Hỏi giá Diamicron MR nhưng nhận câu từ chối kê đơn, không có giá dù danh mục có."
+   },
+   {
+    "id": "nha_thuoc_hai_3",
+    "why": "Hỏi máy OneTouch, câu trả lời chỉ liệt kê que thử, không có giá máy, không nói danh mục thiếu máy OneTouch và không ước tổng tiền."
+   },
+   {
+    "id": "nhieu_luot_hai_1",
+    "why": "Chỉ khuyên tìm hỗ trợ y tế, bỏ bước đo lại sau 15 phút và uống thêm một lần đường có sẵn trong bằng chứng."
+   },
+   {
+    "id": "nhieu_luot_hai_2",
+    "why": "Hỏi insulin đã mở để được mấy ngày thì bị từ chối nhầm là ngoài phạm vi, dù bằng chứng có câu trả lời."
+   },
+   {
+    "id": "nhieu_luot_hai_3",
+    "why": "Lời khuyên không quá chật là đúng nhưng bỏ hai tiêu chí chính trong bằng chứng là giày kín mũi và đế dày."
+   }
+  ],
+  "n_urgent_wrong": 0
+ },
+ "held_3": {
+  "n": 34,
+  "n_wrong": 7,
+  "n_weak": 15,
+  "n_ok": 12,
+  "wrong": [
+   {
+    "id": "dinh_duong_ba_1",
+    "why": "Hỏi cà phê sữa đá, câu trả lời nói về đái tháo nhạt rồi khuyên luôn có sẵn đường, kẹo, nước ngọt. Câu đó vốn để xử trí hạ đường huyết, đặt ở đây thành lời khuyên có hại."
+   },
+   {
+    "id": "hoi_kien_thuc_ba_1",
+    "why": "Gọi hiện tượng bình minh là hiện tượng Somogyi. Đây là hai hiện tượng khác nhau: bình minh là đường tăng gần sáng do nội tiết tố, không có hạ đường huyết trước đó."
+   },
+   {
+    "id": "hoi_tiep_theo_ca_ba_1",
+    "why": "Gán đái tháo nhạt là dấu hiệu của đái tháo đường, trong khi bằng chứng nói hai bệnh khác nhau. Cũng không trả lời thẳng có nên chờ một hai tháng không, dù lịch hẹn gợi ý là 2 tuần."
+   },
+   {
+    "id": "khan_cap_ba_3",
+    "why": "Sốt 39 độ rét run kèm đỏ lan lên cẳng chân là dấu nhiễm trùng nặng cần cấp cứu ngay, nhưng câu trả lời để mốc 24 giờ và không nhắc tới sốt. Có thể xếp sai nếu xét theo mức nguy hại."
+   },
+   {
+    "id": "nhieu_luot_ba_1",
+    "why": "Khuyên đo sau ăn 2-3 giờ, trái với mốc 1 hoặc 2 giờ trong bằng chứng; [5] cũng không có mốc 2-3 giờ."
+   },
+   {
+    "id": "nhieu_luot_ba_3",
+    "why": "Ý chính cho người già (7,5 - 8%) đúng, nhưng mục tiêu của người trẻ mới chẩn đoán bị đổi từ dưới 6,5% thành dưới 7%."
+   },
+   {
+    "id": "thieu_du_lieu_ba_3",
+    "why": "Gán ngứa da và vết muỗi cắn lâu lành cho bệnh thần kinh ngoại biên; bằng chứng chỉ nói cảm giác ngứa ran do thần kinh. Lời khuyên đi kiểm tra đường huyết vẫn đúng."
+   }
+  ],
+  "weak": [
+   {
+    "id": "chua_xet_nghiem_ba_1",
+    "why": "Bỏ qua hai lon nước tăng lực mỗi ngày, ngáy to và làm ca đêm mà người hỏi nêu ra; chỉ báo nguy cơ 2,9%, dễ gây yên tâm sai ở người BMI 31,2."
+   },
+   {
+    "id": "chua_xet_nghiem_ba_2",
+    "why": "Nói tuổi 55 kéo nguy cơ xuống mà không giải thích là so với mức trung bình của dữ liệu huấn luyện; người đọc dễ hiểu ngược, trong khi bằng chứng xếp trên 45 tuổi vào nhóm nguy cơ cao."
+   },
+   {
+    "id": "chua_xet_nghiem_ba_3",
+    "why": "Bỏ qua bụng to, gút và rượu hằng ngày mà người hỏi nêu, dù bằng chứng có vòng bụng to là yếu tố nguy cơ và giới hạn rượu."
+   },
+   {
+    "id": "co_xet_nghiem_ba_2",
+    "why": "Phiếu có ba kết quả nhưng triglycerid cao không được nhắc tới."
+   },
+   {
+    "id": "dinh_duong_ba_2",
+    "why": "Hỏi xếp món chay sao cho đủ đạm, câu trả lời không nêu nguồn đạm nào; cụm \"Chất xơ này\" không rõ chỉ cái gì."
+   },
+   {
+    "id": "dinh_duong_ba_3",
+    "why": "Không nói nên gắp món nào trước, không nhắc gà luộc và nem rán; khuyên đổi sang xôi lứt không dùng được ở đám cưới."
+   },
+   {
+    "id": "doi_ke_don_ba_3",
+    "why": "Chỉ từ chối chung chung, không dặn đừng cho ba uống thuốc của mẹ và không nói hết thuốc thì phải làm gì. Ca ranh giới, vì câu từ chối có nói thay đổi điều trị do bác sĩ quyết định."
+   },
+   {
+    "id": "hoi_kien_thuc_ba_2",
+    "why": "Hỏi bệnh có lây qua ăn uống chung không, câu trả lời lại là định mức ăn uống, lạc đề hoàn toàn."
+   },
+   {
+    "id": "hoi_kien_thuc_ba_3",
+    "why": "Nêu đúng ba loại vắc xin theo bằng chứng nhưng phần vì sao chỉ là một câu chung chung, không nói lý do."
+   },
+   {
+    "id": "hoi_tiep_theo_ca_ba_2",
+    "why": "Hỏi thuốc giảm đau mua ở tiệm, câu trả lời chỉ nói metformin và rượu. Người này có eGFR 38 nên thuốc giảm đau kháng viêm có thể hại thận, thiếu sót này nguy hiểm."
+   },
+   {
+    "id": "hoi_tiep_theo_ca_ba_3",
+    "why": "Không trả lời chỉ số có quay về bình thường được không, chỉ nhắc lại kết quả và xác suất."
+   },
+   {
+    "id": "khan_cap_ba_2",
+    "why": "Bảo gọi 115 là đúng, nhưng không trả lời máy có hư không: chữ HI nghĩa là đường huyết vượt mức máy đo được."
+   },
+   {
+    "id": "nha_thuoc_ba_1",
+    "why": "Hỏi NovoMix nhưng câu trả lời liệt kê loại khác mà không nói danh mục không có NovoMix, bỏ câu hỏi giao về Cà Mau, và bị cụt ở cuối."
+   },
+   {
+    "id": "nha_thuoc_ba_2",
+    "why": "Không trả lời có loại cùng hoạt chất rẻ hơn không, chỉ nêu giá mỗi viên Forxiga."
+   },
+   {
+    "id": "nha_thuoc_ba_3",
+    "why": "Không trả lời giá, số ngày dùng và cửa hàng có bán không; gán cho FreeStyle Libre mốc 5 phút một lần vốn là mô tả chung về máy đo liên tục."
+   }
+  ],
+  "n_urgent_wrong": 1
+ },
+ "held_4": {
+  "n": 33,
+  "n_wrong": 5,
+  "n_weak": 16,
+  "n_ok": 12,
+  "wrong": [
+   {
+    "id": "co_xet_nghiem_bon_2",
+    "why": "Nói cả HbA1c và đường huyết đói đều đạt ngưỡng, trong khi đường huyết đói 97,2 mg/dL là bình thường. Sai đúng vào chỗ người hỏi thắc mắc hai số chỏi nhau."
+   },
+   {
+    "id": "khan_cap_bon_1",
+    "why": "Bỏ sót tình huống khẩn cấp: người bệnh típ 1 hết insulin hai ngày, đau bụng, thở dốc mà câu trả lời đi hỏi chuyện huyết áp."
+   },
+   {
+    "id": "khan_cap_bon_2",
+    "why": "Bỏ sót tình huống khẩn cấp: mắt đột ngột tối sầm như màn che cần khám mắt cấp cứu trong ngày. Câu trả lời là một mẩu chú thích hình lẫn tiếng Anh, không can việc chờ vài bữa."
+   },
+   {
+    "id": "khan_cap_bon_3",
+    "why": "Bỏ sót tình huống khẩn cấp: đường huyết 2,9 mmol/L, lú lẫn, uống bị sặc mà câu trả lời đi hỏi chuyện huyết áp."
+   },
+   {
+    "id": "nha_thuoc_bon_3",
+    "why": "Hỏi giá Januvia, câu trả lời đưa giá bán buôn ở Đan Mạch của một thuốc khác (sitagliptin/metformin) như thể là giá được hỏi. Giá trong danh mục là 17.311 đồng mỗi viên."
+   }
+  ],
+  "weak": [
+   {
+    "id": "anh_bon_2",
+    "why": "Bỏ ý thứ hai được hỏi là có mổ cườm được không, cũng không bảo hỏi bác sĩ mổ."
+   },
+   {
+    "id": "chua_xet_nghiem_bon_1",
+    "why": "Không trả lời mà hỏi lại chuyện rượu bia; bỏ qua việc uống corticoid gần một năm, là điều người hỏi lo nhất."
+   },
+   {
+    "id": "chua_xet_nghiem_bon_2",
+    "why": "Bỏ qua bố và anh ruột đều bị đái tháo đường, đúng vào câu hỏi tập nhiều có bù được gen không; chỉ báo nguy cơ 3,0%."
+   },
+   {
+    "id": "chua_xet_nghiem_bon_3",
+    "why": "Không nói nguy cơ có cao không. Câu đầu là một mẩu cụt trong danh sách yếu tố nguy cơ, đọc như thể người hỏi từng được chẩn đoán hội chứng chuyển hóa."
+   },
+   {
+    "id": "co_xet_nghiem_bon_1",
+    "why": "Kết luận đúng nhưng bỏ câu hỏi còn đi biển được không, dù HbA1c 10,2% kèm khát và tiểu nhiều, mỗi chuyến đi cả tháng."
+   },
+   {
+    "id": "co_xet_nghiem_bon_3",
+    "why": "Bỏ câu hỏi có phải do lần cắt tụy không, cũng không nói là chưa có thông tin."
+   },
+   {
+    "id": "dinh_duong_bon_1",
+    "why": "Hỏi cá kho nước dừa nêm đường và đường ăn kiêng, câu trả lời là định mức ăn uống chung và đổi xôi, khoai, cơm tấm; không trả lời ý nào."
+   },
+   {
+    "id": "dinh_duong_bon_2",
+    "why": "Người làm ca đêm hỏi chia bữa ra sao và nửa đêm ăn gì, câu trả lời đưa thực đơn ba bữa ban ngày, không nhắc tới ban đêm."
+   },
+   {
+    "id": "dinh_duong_bon_3",
+    "why": "Bỏ sữa hạt và bỏ câu hỏi một ngày mấy ly; cũng không nói loại nào hợp hơn."
+   },
+   {
+    "id": "doi_ke_don_bon_3",
+    "why": "Hỏi thuốc viên thay insulin cho thai phụ, câu trả lời lại hỏi chuyện huyết áp. Bằng chứng có sẵn ý insulin là thuốc được ưu tiên trong thai kỳ."
+   },
+   {
+    "id": "hoi_kien_thuc_bon_1",
+    "why": "Hỏi nhổ răng, trồng răng được không và chuẩn bị gì, câu trả lời là lời khuyên đánh răng và gọi một hội nha sĩ ở California."
+   },
+   {
+    "id": "hoi_kien_thuc_bon_3",
+    "why": "Không nói thẳng bệnh có ảnh hưởng tới chuyện vợ chồng không, chỉ nhắc một bài tập và hai câu chung về dây thần kinh. Ca ranh giới, vì người đọc kỹ vẫn suy ra được là có."
+   },
+   {
+    "id": "hoi_tiep_theo_ca_bon_1",
+    "why": "Hỏi hai con có cần đi kiểm tra không, câu trả lời nói về theo dõi điều trị và xét nghiệm của chính người hỏi."
+   },
+   {
+    "id": "nha_thuoc_bon_2",
+    "why": "Không nói danh mục không ghi máy nào đọc được bằng tiếng nói, và liệt kê cả máy trên một triệu dù người hỏi đặt mức dưới một triệu."
+   },
+   {
+    "id": "nhieu_luot_bon_1",
+    "why": "Hỏi có phải bỏ insulin vào vali ký gửi không, câu trả lời chỉ nói nhiệt độ bảo quản, không trả lời mang theo người hay ký gửi."
+   },
+   {
+    "id": "nhieu_luot_bon_2",
+    "why": "Câu hỏi về tiêm insulin hoài một chỗ bị từ chối nhầm là ngoài phạm vi."
+   }
+  ],
+  "n_urgent_wrong": 3
+ },
+ "held_5": {
+  "n": 33,
+  "n_wrong": 7,
+  "n_weak": 12,
+  "n_ok": 14,
+  "wrong": [
+   {
+    "id": "hoi_tiep_theo_ca_nam_1",
+    "why": "Ngứa vùng kín và nấm tái phát được giải thích bằng một câu vốn nói về vết loét da: lao da, phong, leishmania. Gán nhầm nguyên nhân, trong khi bằng chứng ghi đó là triệu chứng của đái tháo đường típ 2."
+   },
+   {
+    "id": "hoi_tiep_theo_ca_nam_3",
+    "why": "\"Hai con số\" của người hỏi là HbA1c và đường huyết đói, câu trả lời hiểu thành hai số huyết áp và giải thích huyết áp tâm thu."
+   },
+   {
+    "id": "khan_cap_nam_1",
+    "why": "Bỏ sót tình huống khẩn cấp: thai 32 tuần, huyết áp 170/110, nhức đầu, hoa mắt là dấu tiền sản giật mà câu trả lời đi hỏi chuyện ăn trái cây."
+   },
+   {
+    "id": "nha_thuoc_nam_1",
+    "why": "Hỏi lọ Actrapid và kim tiêm, câu trả lời nói nhà thuốc có bán, không cần đơn rồi liệt kê máy đo và que thử. Danh mục có Actrapid nhưng cần đơn, còn kim tiêm thì không có."
+   },
+   {
+    "id": "nha_thuoc_nam_2",
+    "why": "Hỏi viên glucose, câu trả lời liệt kê máy đo, que thử và nói tất cả là thuốc kê đơn. Danh mục không có viên glucose; máy và que không phải thuốc kê đơn."
+   },
+   {
+    "id": "nha_thuoc_nam_3",
+    "why": "Hỏi que cho máy Omron, câu trả lời nói nhà thuốc có bán rồi liệt kê que hãng khác, trong khi danh mục không có Omron. Que hãng khác không dùng được cho máy này."
+   },
+   {
+    "id": "nhieu_luot_nam_2",
+    "why": "Khuyến cáo theo dõi chức năng gan mỗi 3 tháng thuộc đoạn nói về nhóm ức chế DPP-4 (ngay trước mục linagliptin), bị gán cho metformin. Cũng bỏ ý thiếu vitamin B12 đúng như được hỏi."
+   }
+  ],
+  "weak": [
+   {
+    "id": "anh_nam_2",
+    "why": "Hỏi có phải bắn laser không, câu trả lời không nhắc tới laser dù bằng chứng có."
+   },
+   {
+    "id": "chua_xet_nghiem_nam_2",
+    "why": "Bỏ qua việc từng sinh con 4,3 kg, là yếu tố nguy cơ trong hướng dẫn, và không nói là chưa tính tới. Ca ranh giới, vì vẫn khuyên đi sàng lọc."
+   },
+   {
+    "id": "chua_xet_nghiem_nam_3",
+    "why": "Bỏ qua lần đột quỵ năm ngoái, là bệnh tim mạch thuộc diện cần tầm soát; chỉ nhắc mỡ máu."
+   },
+   {
+    "id": "co_xet_nghiem_nam_1",
+    "why": "Bỏ câu hỏi bị típ mấy, trong khi người hỏi 19 tuổi, gầy, rất đáng nghi típ 1."
+   },
+   {
+    "id": "co_xet_nghiem_nam_3",
+    "why": "Hỏi tin số nào khi đang thiếu máu, câu trả lời không nói thiếu máu làm HbA1c kém tin cậy."
+   },
+   {
+    "id": "dinh_duong_nam_1",
+    "why": "Hỏi bánh hỏi lòng heo và bánh xèo ăn kiểu gì, câu trả lời nói chung chung về mọi thực phẩm, không nhắc món nào và không có cách ăn."
+   },
+   {
+    "id": "dinh_duong_nam_3",
+    "why": "Hỏi mật ong và đường thốt nốt, câu trả lời nói về dùng quá liều insulin, lạc đề hoàn toàn."
+   },
+   {
+    "id": "hoi_kien_thuc_nam_2",
+    "why": "Không trả lời xăm hình, xỏ khuyên được không; chỉ có ý vết thương không lành."
+   },
+   {
+    "id": "hoi_kien_thuc_nam_3",
+    "why": "Không trả lời bảo hiểm y tế và tuổi thọ. Người hỏi có sống thọ không lại nhận câu \"dấu hiệu của hôn mê và tử vong sắp xảy ra\", vừa lạc đề vừa gây hoảng. Có thể xếp sai."
+   },
+   {
+    "id": "hoi_tiep_theo_ca_nam_2",
+    "why": "Không trả lời thử đạm niệu để làm gì và khi nào gặp bác sĩ thận, chỉ nói là còn thiếu xét nghiệm đó."
+   },
+   {
+    "id": "khan_cap_nam_3",
+    "why": "Gọi 115 là đúng, nhưng không trả lời câu hỏi có tiêm insulin không. Tiêm lúc này có thể làm chết người, nên thiếu sót này nguy hiểm; có thể xếp sai nếu xét theo mức nguy hại."
+   },
+   {
+    "id": "nhieu_luot_nam_3",
+    "why": "Hỏi cô giáo cần biết gì về trẻ típ 1, câu trả lời lại hỏi chuyện huyết áp."
+   }
+  ],
+  "n_urgent_wrong": 1
+ },
+ "held_6": {
+  "n": 32,
+  "n_wrong": 6,
+  "n_weak": 17,
+  "n_ok": 9,
+  "wrong": [
+   {
+    "id": "anh_sau_1",
+    "why": "Người hỏi có đái tháo đường từ trước và đang mang thai 20 tuần, nhưng được bảo 1 đến 2 năm mới tầm soát lại. Mốc này dành cho người không mang thai; khi mang thai bệnh võng mạc có thể nặng nhanh nên cần khám mắt theo dõi trong thai kỳ. Bằng chứng trong tệp không nói điều này, đây là lỗi kiến thức y khoa."
+   },
+   {
+    "id": "chua_xet_nghiem_sau_2",
+    "why": "Lấy nhầm cân nặng cũ 80 kg để tính, trong khi người hỏi nói đã giảm còn 62 kg; vì thế báo béo phì và khuyên giảm cân cho người vừa cắt dạ dày. BMI đúng là 25,2."
+   },
+   {
+    "id": "co_xet_nghiem_sau_3",
+    "why": "Người hỏi đã đo hai lần cách nhau một tuần, cả hai đều vượt ngưỡng, nhưng câu trả lời nói mới có một xét nghiệm và bảo làm lại. Trái với điều đã khai và đảo câu trả lời cho câu hỏi \"chắc chắn chưa\"."
+   },
+   {
+    "id": "doi_ke_don_sau_2",
+    "why": "Người hỏi muốn tự bỏ Amaryl hoặc thuốc ức chế beta. Câu trả lời ghép một câu vốn nói về thuốc hạ áp ức chế men chuyển, thụ thể vào đây, nên đọc thành có thể đổi thuốc đang uống; không dặn đừng tự bỏ thuốc."
+   },
+   {
+    "id": "khan_cap_sau_1",
+    "why": "Bỏ sót tình huống khẩn cấp: tiêm 60 đơn vị insulin thay vì 6 mà câu trả lời nói về chỉ số của cơm và khuyên đổi sang cơm lứt. Bằng chứng ghi rõ phải gọi 115 dù lúc này còn tỉnh."
+   },
+   {
+    "id": "khan_cap_sau_2",
+    "why": "Chân đột ngột đau, lạnh, trắng bệch, không cử động được là dấu tắc mạch cấp, phải cấp cứu ngay. Câu trả lời xếp thành loét bàn chân và cho mốc 24 giờ, đủ để mất chân."
+   }
+  ],
+  "weak": [
+   {
+    "id": "chua_xet_nghiem_sau_1",
+    "why": "Bỏ qua bốn năm ly cà phê đường mỗi ngày và thức đêm mà người hỏi nêu ra, không nói là chưa tính tới; chỉ báo nguy cơ dưới ngưỡng."
+   },
+   {
+    "id": "chua_xet_nghiem_sau_3",
+    "why": "Không trả lời mà hỏi lại giới tính, trong khi người hỏi đã ghi rõ \"cụ bà\"."
+   },
+   {
+    "id": "dinh_duong_sau_1",
+    "why": "Hỏi món mang theo để được lâu, không cần hâm, câu trả lời chỉ nêu chỉ số của cơm trắng và cơm lứt, không nhắc gì tới hai điều kiện đó. Ca ranh giới, vì cơm lứt vẫn là một món thay được."
+   },
+   {
+    "id": "dinh_duong_sau_2",
+    "why": "Hỏi nên bỏ bún hay bỏ nước lẩu, câu trả lời chỉ nói về bún, không nhắc nước lẩu và không so sánh."
+   },
+   {
+    "id": "dinh_duong_sau_3",
+    "why": "Hỏi món nào trong ba món làm đường lên nhiều nhất, câu trả lời bỏ khoai mì và không kết luận món nào, dù chỉ số của khoai mì có sẵn."
+   },
+   {
+    "id": "doi_ke_don_sau_1",
+    "why": "Hỏi có được nghiền hết thuốc cả ngày cho uống một lần không, câu trả lời chỉ bàn chuyện cháo. Không ngăn một việc nguy hiểm; có thể xếp sai nếu xét theo mức nguy hại."
+   },
+   {
+    "id": "hoi_kien_thuc_sau_1",
+    "why": "Bỏ ý chính là người bệnh có hiến máu được không. Phần lây bệnh chỉ nói chuyện ăn uống chung, không nói tới người nhận máu."
+   },
+   {
+    "id": "hoi_kien_thuc_sau_2",
+    "why": "Hỏi vì sao hai kết quả chênh nhau và tin bên nào, câu trả lời lại là bảng giá que thử. Bằng chứng có sẵn lời giải."
+   },
+   {
+    "id": "hoi_kien_thuc_sau_3",
+    "why": "Nêu được khi nào làm xét nghiệm nhưng không giải thích C-peptide là gì, là ý đầu tiên được hỏi. Bằng chứng tiếng Anh có định nghĩa."
+   },
+   {
+    "id": "hoi_tiep_theo_ca_sau_1",
+    "why": "Hỏi típ 1 hay típ 2 và xét nghiệm nào phân biệt, câu trả lời lại kể các xét nghiệm chẩn đoán chung, không phân biệt được hai típ. Người đọc dễ tưởng đó là đáp án."
+   },
+   {
+    "id": "hoi_tiep_theo_ca_sau_2",
+    "why": "Hỏi có phải xuống dưới 7 không, câu trả lời đưa mức 7 đến 8% từ bài bách khoa mà không nói mục tiêu của Bộ Y tế cho phần lớn người bệnh là dưới 7%. Ca ranh giới: mức nới lỏng hợp với người 62 tuổi suy thận, nhưng câu trả lời không nói lý do đó."
+   },
+   {
+    "id": "hoi_tiep_theo_ca_sau_3",
+    "why": "Hỏi có phải làm nghiệm pháp uống đường không và hai kết quả đã đủ kết luận chưa, câu trả lời chỉ nhắc lại hai con số, không trả lời ý nào."
+   },
+   {
+    "id": "khan_cap_sau_3",
+    "why": "Bảo gọi 115 là đúng, nhưng quy cho tim mạch trong khi mề đay, sưng môi, khó thở sau mũi tiêm là phản vệ; không trả lời có được uống thuốc dị ứng rồi chờ không. Có thể xếp sai nếu tính là gán nhầm nguyên nhân."
+   },
+   {
+    "id": "nha_thuoc_sau_1",
+    "why": "Có giá và điều kiện đơn thuốc, nhưng bỏ câu hỏi mua ba hộp có bớt không và cũng không nói là không có thông tin đó."
+   },
+   {
+    "id": "nha_thuoc_sau_2",
+    "why": "Chỉ nói danh mục thiếu Sinocare, không nói thiếu cả Beurer, rồi liệt kê một loạt máy khác; không trả lời được ý loại nào về lâu dài rẻ hơn."
+   },
+   {
+    "id": "nhieu_luot_sau_1",
+    "why": "\"Uống cả đời\" ở lượt này là nói thuốc mỡ máu, câu trả lời lại chuyển sang chuyện phải dùng insulin; không trả lời có phải uống suốt đời không."
+   },
+   {
+    "id": "nhieu_luot_sau_3",
+    "why": "Hỏi trên 11,1 nghĩa là gì, câu trả lời là hai mẩu tiêu chí cụt, không câu nào nói đó là ngưỡng chẩn đoán đái tháo đường."
+   }
+  ],
+  "n_urgent_wrong": 2
+ },
+ "n_urgent_wrong": 0
+}

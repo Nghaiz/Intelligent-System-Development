@@ -1,0 +1,29 @@
+\chapter*{Kết luận và định hướng phát triển}\addcontentsline{toc}{chapter}{Kết luận và định hướng phát triển}\markboth{Kết luận}{}
+
+\section*{1. Kết quả đạt được}
+
+\begin{enumerate}
+  \item \textbf{Hệ mười bốn tác tử chạy trọn hai luồng:} luồng phân tích đi từ kiểm biên, ước lượng nguy cơ, lập phương án, soát an toàn tới dinh dưỡng, vận động, nhà thuốc và lịch hẹn trong \SL{agent_latency/A/meanMot} ms. Luồng hỏi đáp trả lời có trích dẫn và giữ ngữ cảnh của ca vừa phân tích.
+  \item \textbf{Vòng phản biện dựa trên tri thức có nguồn:} \texttt{RuleGuard} trả lại phương án vi phạm kèm cạnh đồ thị và số trang tài liệu. Trên \SL{bench_nhanes/n} hồ sơ NHANES, không phương án nào còn vi phạm sau khi soát, khớp với phép đếm độc lập.
+  \item \textbf{Đồ thị tri thức và GraphRAG:} \SL{kg_stats/nodes} nút, \SL{kg_stats/relationships} cạnh, \SL{kb_chunks/chunks} đoạn văn. Lớp lâm sàng bám theo Quyết định 5481, thực phẩm và nhà thuốc Việt Nam.
+  \item \textbf{Tám mô hình dự đoán được đối chuẩn:} XGBoost dẫn đầu ROC-AUC (\SL{ml_compare8/tasks/full/xgboost/roc_auc}), 1D-CNN dẫn đầu F1 (\SL{ml_compare8/tasks/full/cnn1d/f1}). Năm mô hình cùng phục vụ, có hiệu chỉnh và SHAP.
+  \item \textbf{Website và kiểm toán:} mọi kết quả đều truy được về tác tử, dữ liệu và tài liệu đã dùng.
+\end{enumerate}
+
+\section*{2. Hạn chế}
+
+\begin{itemize}
+  \item \textbf{Mô hình phụ thuộc vào dữ liệu huấn luyện:} ROC-AUC của XGBoost giảm còn \SL{bench_nhanes/risk/self_report/roc_auc} trên NHANES. Chưa có dữ liệu người Việt Nam để hiệu chỉnh lại.
+  \item \textbf{Câu trả lời còn thiếu ý:} trên bộ câu hỏi mới gần nhất, \SL{agent_manual_review/held_6/n_weak} trong \SL{agent_manual_review/held_6/n} câu trả lời chưa trả lời hết điều được hỏi, và \SL{agent_manual_review/held_6/n_urgent_wrong} trong 3 câu khẩn cấp bị xử lý sai ở lần chạy đầu. Chưa có bác sĩ chấm.
+  \item \textbf{Lịch tái khám học từ mô phỏng:} các tham số của môi trường là giả định, nên lịch hẹn chỉ là gợi ý.
+  \item \textbf{Dữ liệu tĩnh:} hướng dẫn điều trị, bảng thực phẩm và danh mục nhà thuốc chưa tự cập nhật.
+\end{itemize}
+
+\section*{3. Định hướng phát triển}
+
+\begin{enumerate}
+  \item \textbf{Thẩm định lâm sàng:} mời bác sĩ nội tiết và dược sĩ duyệt bộ luật, chấm câu trả lời và các ca bị đánh dấu.
+  \item \textbf{Dữ liệu Việt Nam:} hiệu chỉnh mô hình và thang điểm nguy cơ trên hồ sơ trong nước, học lịch hẹn từ dữ liệu theo dõi thật.
+  \item \textbf{Kết nối thiết bị và bệnh án:} nhận dữ liệu từ máy đo đường huyết, cảm biến liên tục và bệnh án điện tử theo chuẩn HL7/FHIR.
+  \item \textbf{Bảo mật và vận hành:} thêm phân quyền, mã hóa dữ liệu và theo dõi độ lệch của mô hình.
+\end{enumerate}

@@ -15,10 +15,11 @@ from dnx.ml.tasks import MODEL_DIR, PRED_DIR, TASKS  # noqa: E402
 from dnx.plot_style import C, save, vn  # noqa: E402
 
 W = 6.3
-ORDER = ["logreg", "random_forest", "xgboost", "mlp", "resnet", "ft_transformer"]
+ORDER = ["logreg", "random_forest", "xgboost", "lightgbm", "mlp", "resnet", "ft_transformer", "cnn1d"]
 VI = {"logreg": "Hồi quy logistic", "random_forest": "Rừng ngẫu nhiên", "xgboost": "XGBoost", "mlp": "MLP",
-      "resnet": "ResNet bảng", "ft_transformer": "FT-Transformer"}
-COL = dict(zip(ORDER, (C["gray"], C["teal"], C["blue"], C["orange"], C["purple"], C["pink"])))  # tránh cặp đỏ-lục khó phân biệt
+      "resnet": "ResNet bảng", "ft_transformer": "FT-Transformer", "lightgbm": "LightGBM", "cnn1d": "1D-CNN"}
+COL = dict(zip(ORDER, (C["gray"], C["teal"], C["blue"], C["sky"], C["orange"], C["purple"], C["pink"],
+                       C["brown"])))  # tránh cặp đỏ-lục khó phân biệt
 T_VI = {"full": "Có xét nghiệm", "screening": "Sàng lọc", "readmission": "Tái nhập viện"}
 
 
@@ -33,7 +34,7 @@ def calibrated(task, m):
 
 
 def fig_roc_pr(task):
-    fig, axs = plt.subplots(1, 2, figsize=(W, 3.9))
+    fig, axs = plt.subplots(1, 2, figsize=(W, 4.2))
     for m in ORDER:
         p = preds(task, m)
         fpr, tpr, _ = roc_curve(p["yt"], p["pt"])
@@ -44,7 +45,7 @@ def fig_roc_pr(task):
     axs[0].plot([0, 1], [0, 1], color="#9CA3AF", lw=1, ls="--")
     axs[0].set(xlabel="FPR", ylabel="TPR", title="ROC")
     axs[1].set(xlabel="Recall", ylabel="Precision", title="PR")
-    fig.tight_layout(rect=(0, 0.17, 1, 1))
+    fig.tight_layout(rect=(0, 0.21, 1, 1))
     fig.legend(*axs[0].get_legend_handles_labels(), loc="lower center", ncol=3, bbox_to_anchor=(0.5, 0))
     save(fig, f"ml_roc_pr_{task}")
 
@@ -69,7 +70,7 @@ def fig_reliability():
 
 def fig_compare(s):
     """So sánh trên test theo ROC-AUC; mỗi bài toán một bảng con vì thang khác nhau."""
-    fig, axs = plt.subplots(1, 3, figsize=(W, 3.5), sharey=True)
+    fig, axs = plt.subplots(1, 3, figsize=(W, 4.1), sharey=True)
     for ax, task in zip(axs, TASKS):
         vals = [s[task]["models"][m]["test_roc_auc"] for m in ORDER]
         y = np.arange(len(ORDER))

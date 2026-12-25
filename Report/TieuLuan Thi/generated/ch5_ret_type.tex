@@ -1,0 +1,16 @@
+\begin{tabular}{llrrrrr}
+\toprule
+Miền & \makecell[l]{Loại\\câu hỏi} & n & BM25 & Dense & GraphRAG & Hybrid \\
+\midrule
+Hetionet & Đếm 1 bước & 43 & 0{,}977 & 0{,}953 & \textbf{1{,}000} & 0{,}977 \\
+Hetionet & Lọc 2 bước & 43 & 0{,}163 & 0{,}430 & \textbf{0{,}500} & 0{,}465 \\
+Hetionet & Giao 2 bước & 48 & 0{,}361 & 0{,}104 & \textbf{0{,}684} & 0{,}219 \\
+Hetionet & Tra 1 bước & 19 & \textbf{1{,}000} & 0{,}947 & \textbf{1{,}000} & \textbf{1{,}000} \\
+VN30 & Tổng hợp 2 bước & 27 & 0{,}333 & 0{,}389 & 0{,}407 & \textbf{0{,}426} \\
+VN30 & So sánh 2 bước & 31 & \textbf{1{,}000} & 0{,}758 & \textbf{1{,}000} & \textbf{1{,}000} \\
+VN30 & Tra 1 bước & 58 & 0{,}448 & 0{,}983 & \textbf{1{,}000} & \textbf{1{,}000} \\
+VN30 & Số liệu kỳ & 92 & \textbf{1{,}000} & \textbf{1{,}000} & \textbf{1{,}000} & \textbf{1{,}000} \\
+HotpotQA & Cầu nối (bridge) & 807 & 0{,}685 & \textbf{0{,}800} & 0{,}587 & 0{,}755 \\
+HotpotQA & So sánh (comparison) & 193 & 0{,}777 & \textbf{0{,}948} & 0{,}850 & 0{,}925 \\
+\bottomrule
+\end{tabular}

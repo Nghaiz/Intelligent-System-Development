@@ -1,0 +1,19 @@
+def build_finance_kg():
+    kg = KnowledgeGraph("VietnamFinanceKG", finance_ontology())
+    # ...
+    E("USD_VND", "MacroFactor", "Tỷ giá USD/VND", ["tỷ giá", "usd/vnd", "usdvnd", "đô la", "usd"], series="USDVND")
+    E("Vang_SJC", "GoldAsset", "Vàng miếng SJC", ["vàng sjc", "sjc", "vàng miếng", "vàng"])
+    E("FPT", "Stock", "FPT (Tập đoàn FPT)", ["fpt"], series="FPT")
+    # ...
+    def up(s, o, src, why):
+        kg.add_fact(s, "TAC_DONG_CUNG_CHIEU", o, source=src, mechanism=why)
+
+    def down(s, o, src, why):
+        kg.add_fact(s, "TAC_DONG_NGUOC_CHIEU", o, source=src, mechanism=why)
+    # ...
+    up("USD_VND", "FPT", "f05-fpt", "doanh thu xuất khẩu phần mềm bằng ngoại tệ, chi phí bằng VND")
+    down("USD_VND", "HPG", "f06-hpg", "nhập quặng sắt, than cốc bằng USD; lỗ tỷ giá nợ vay")
+    up("ND_24_2012", "Chenh_Lech_SJC", "f01-vang-mieng-sjc", "độc quyền, không nhập vàng nguyên liệu, cung giới hạn")
+    up("Chenh_Lech_SJC", "Vang_SJC", "f01-vang-mieng-sjc", "giá trong nước = quy đổi + phần bù")
+    # ...
+    return kg

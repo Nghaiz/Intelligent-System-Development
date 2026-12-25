@@ -1,4 +1,4 @@
-"""Ba mô hình sâu cho dữ liệu bảng: MLP, ResNet bảng, FT-Transformer; chung lớp nhúng đặc trưng và vòng huấn luyện."""
+"""Bốn mô hình sâu cho dữ liệu bảng: MLP, ResNet bảng, FT-Transformer, 1D-CNN; chung lớp nhúng đặc trưng và vòng huấn luyện."""
 import copy
 
 import numpy as np
@@ -8,16 +8,17 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OrdinalEncoder, StandardScaler
 from torch import nn
 
-from .tasks import TASKS
+from .tasks import SPEC
 
 CFG = {"mlp": {"lr": 1e-3, "wd": 1e-4, "epochs": 30}, "resnet": {"lr": 1e-3, "wd": 1e-4, "epochs": 30},
-       "ft_transformer": {"lr": 3e-4, "wd": 1e-5, "epochs": 20}}
+       "ft_transformer": {"lr": 3e-4, "wd": 1e-5, "epochs": 20},
+       "cnn1d": {"lr": 1e-3, "wd": 1e-4, "epochs": 30}}
 BATCH, PATIENCE = 1024, 4
 
 
 def prepare(d, masks, task):
     """Số: điền trung vị + chuẩn hóa; loại: mã nguyên, 0 dành cho giá trị lạ. Fit trên train."""
-    t = TASKS[task]
+    t = SPEC[task]
     y = d[t["target"]].values.astype(np.float32)
     num = make_pipeline(SimpleImputer(strategy="median"), StandardScaler()).fit(d.loc[masks["train"], t["num"]])
     out, cards, enc, cats = {}, [], None, None
@@ -29,6 +30,12 @@ def prepare(d, masks, task):
         c = (enc.transform(cats[m]) + 1).astype(np.int64) if enc else np.zeros((m.sum(), 0), dtype=np.int64)
         out[s] = (num.transform(d.loc[m, t["num"]]).astype(np.float32), c, y[m])
     return out, len(t["num"]), cards
+
+
+def cat_levels(d, masks, task):
+    """Các mức của từng cột loại theo thứ tự mã 1, 2, ... mà prepare() dùng; lưu lại cho lúc phục vụ."""
+    return [sorted(d.loc[masks["train"], c].astype(object).where(lambda v: v.notna(), "missing").astype(str).unique())
+            for c in SPEC[task]["cat"]]
 
 
 class Flat(nn.Module):
@@ -101,7 +108,36 @@ class FTTransformer(nn.Module):
         return self.head(self.enc(x)[:, 0])[:, 0]
 
 
-BUILD = {"mlp": MLP, "resnet": ResNetTab, "ft_transformer": FTTransformer}
+class ConvBlock(nn.Module):
+    def __init__(self, ch, kernel, drop):
+        super().__init__()
+        self.f = nn.Sequential(nn.Conv1d(ch, ch, kernel, padding=kernel // 2), nn.BatchNorm1d(ch), nn.GELU(),
+                               nn.Dropout(drop))
+
+    def forward(self, x):
+        return x + self.f(x)
+
+
+class CNN1D(nn.Module):
+    """Mỗi đặc trưng là một vị trí trên chuỗi, có vectơ kênh riêng; Conv1d trượt dọc chuỗi rồi gộp trung bình và cực đại."""
+
+    def __init__(self, n_num, cards, ch=64, blocks=3, kernel=3, drop=0.1):
+        super().__init__()
+        self.w = nn.Parameter(torch.randn(n_num, ch) * 0.1)
+        self.b = nn.Parameter(torch.randn(n_num, ch) * 0.1)
+        self.emb = nn.ModuleList(nn.Embedding(c, ch) for c in cards)
+        self.conv = nn.Sequential(*[ConvBlock(ch, kernel, drop) for _ in range(blocks)])
+        self.head = nn.Sequential(nn.Linear(2 * ch, ch), nn.GELU(), nn.Dropout(drop), nn.Linear(ch, 1))
+
+    def forward(self, xn, xc):
+        toks = [xn[:, :, None] * self.w + self.b]
+        if len(self.emb):
+            toks.append(torch.stack([e(xc[:, i]) for i, e in enumerate(self.emb)], 1))
+        x = self.conv(torch.cat(toks, 1).transpose(1, 2))
+        return self.head(torch.cat([x.mean(2), x.amax(2)], 1))[:, 0]
+
+
+BUILD = {"mlp": MLP, "resnet": ResNetTab, "ft_transformer": FTTransformer, "cnn1d": CNN1D}
 
 
 @torch.no_grad()

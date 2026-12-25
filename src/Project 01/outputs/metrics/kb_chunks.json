@@ -1,7 +1,7 @@
 {
- "chunks": 51164,
+ "chunks": 51363,
  "by_source": {
-  "bo_y_te": 84,
+  "bo_y_te": 283,
   "cdc": 391,
   "europepmc": 43690,
   "medlineplus": 2296,
@@ -11,14 +11,24 @@
   "wikipedia_vi": 3173
  },
  "by_lang": {
-  "vi": 3358,
+  "vi": 3557,
   "en": 47806
  },
- "docs": 23064,
- "words_mean": 128.74210382300055,
- "words_median": 149.0,
+ "docs": 23065,
+ "words_mean": 128.84062457410977,
+ "words_median": 149,
  "words_max": 210,
  "words_min": 15,
  "path": "D:\\Python\\Intelligent-System-Development\\src\\Project 01\\data\\kb\\chunks.jsonl",
- "chunking": "theo câu, ≤180 từ, chồng lấn ≤30 từ"
+ "chunking": "theo câu, ≤180 từ, chồng lấn ≤30 từ",
+ "docs_by_source": {
+  "bo_y_te": 3,
+  "cdc": 56,
+  "europepmc": 22496,
+  "medlineplus": 222,
+  "medlineplus_vi": 12,
+  "niddk": 67,
+  "who": 13,
+  "wikipedia_vi": 196
+ }
 }

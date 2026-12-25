@@ -1,0 +1,22 @@
+\begin{tikzpicture}[x=1cm,y=1cm, n/.style={hop=#1, minimum width=30mm, minimum height=11mm, font=\small\bfseries}, r/.style={font=\footnotesize\ttfamily, text=black!85}]
+  \node[n=cPink] (prod) at (1.4,6.2) {Product\\{\normalfont Glucophage 850\,mg}};
+  \node[n=cRed] (drug) at (8.4,6.2) {Drug\\{\normalfont hoạt chất metformin}};
+  \node[n=cPurple, minimum height=13mm] (cls) at (8.4,3.6) {DrugClass\\{\normalfont nhóm metformin}};
+  \node[n=cOrange] (cond) at (15.4,3.6) {Condition\\{\normalfont eGFR < 30}};
+  \node[n=cNavy] (g) at (8.4,1.0) {Guideline\\{\normalfont QĐ 5481/QĐ-BYT}};
+  \node[n=cTeal] (feat) at (8.4,-1.4) {Feature\\{\normalfont cột HbA1c}};
+  \node[n=cBlue] (test) at (15.4,-1.4) {Test\\{\normalfont HbA1c}};
+  \node[n=cGreen] (food) at (1.4,1.0) {Food\\{\normalfont món đang ăn}};
+  \node[n=cLime] (food2) at (1.4,-1.4) {Food\\{\normalfont món thay thế}};
+  \node[n=cIndigo] (th) at (15.4,1.0) {Threshold\\{\normalfont $\geq$ 6,5\%}};
+  \draw[mui] (drug) -- node[r, above] {DISPENSED\_AS} (prod);
+  \draw[mui] (drug) -- node[r, right] {IN\_CLASS} (cls);
+  \draw[muiM=cRed] (cls) -- node[r, above, font=\scriptsize\ttfamily] {CONTRAINDICATED\_IN} (cond);
+  \draw[mui] (cls) -- node[r, right] {CITED\_FROM} (g);
+  \draw[mui] (food) -- node[r, right] {CAN\_BE\_REPLACED\_BY} (food2);
+  \draw[mui] (feat) -- node[r, above] {MAPS\_TO} (test);
+  \draw[mui] (test) -- node[r, left] {HAS\_THRESHOLD} (th);
+  \begin{scope}[on background layer]
+    \node[vung=cRed, fit=(prod)(drug)(cond)(cls)] {};
+  \end{scope}
+\end{tikzpicture}

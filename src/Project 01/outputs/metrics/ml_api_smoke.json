@@ -1,50 +1,110 @@
 {
- "load_and_first_predict_s": 1.4279053000000204,
+ "load_and_first_predict_s": 0.49712840000029246,
  "predict_full": {
   "mode": "full",
+  "variant": "full",
   "prob": 0.995,
   "label": 1,
   "threshold": 0.36,
   "model": "xgboost",
   "calibrated": true,
-  "raw_prob": 0.9962784647941589,
-  "base_value": -2.3858306407928467,
+  "raw_prob": 0.9963679313659668,
+  "base_value": -2.386195421218872,
+  "models": [
+   {
+    "name": "XGBoost",
+    "label": 1,
+    "prob": 0.995
+   },
+   {
+    "name": "LightGBM",
+    "label": 1,
+    "prob": 0.995
+   },
+   {
+    "name": "MLP",
+    "label": 1,
+    "prob": 0.995
+   },
+   {
+    "name": "FT-Transformer",
+    "label": 1,
+    "prob": 0.995
+   },
+   {
+    "name": "1D-CNN",
+    "label": 1,
+    "prob": 0.995
+   }
+  ],
+  "ensemble_prob": 0.995,
+  "agreement": 1.0,
   "imputed": [],
   "top3": [
    {
     "feature": "hba1c",
     "label_vi": "HbA1c",
     "value": 6.9,
-    "contribution": 6.811931133270264
+    "contribution": 6.813471794128418
    },
    {
     "feature": "hypertension",
     "label_vi": "Tăng huyết áp",
     "value": 1,
-    "contribution": 0.4640727639198303
+    "contribution": 0.46518129110336304
    },
    {
     "feature": "glucose",
     "label_vi": "Đường huyết",
     "value": 170,
-    "contribution": 0.28326794505119324
+    "contribution": 0.2814578711986542
    }
   ]
  },
- "predict_ms": 47.54940000020724,
+ "predict_ms": 17.528300000776653,
  "predict_full_low": {
   "prob": 0.005,
   "label": 0
  },
  "predict_screening": {
   "mode": "screening",
-  "prob": 0.45454543828964233,
+  "variant": "screening",
+  "prob": 0.4372182786464691,
   "label": 1,
   "threshold": 0.23,
   "model": "xgboost",
   "calibrated": true,
-  "raw_prob": 0.49127575755119324,
-  "base_value": -1.7263625860214233,
+  "raw_prob": 0.48232343792915344,
+  "base_value": -1.724891185760498,
+  "models": [
+   {
+    "name": "XGBoost",
+    "label": 1,
+    "prob": 0.4372182786464691
+   },
+   {
+    "name": "LightGBM",
+    "label": 1,
+    "prob": 0.5035211267605633
+   },
+   {
+    "name": "MLP",
+    "label": 1,
+    "prob": 0.5200000000000001
+   },
+   {
+    "name": "FT-Transformer",
+    "label": 1,
+    "prob": 0.5186915887850467
+   },
+   {
+    "name": "1D-CNN",
+    "label": 1,
+    "prob": 0.5190839694656488
+   }
+  ],
+  "ensemble_prob": 0.5188679245283019,
+  "agreement": 1.0,
   "imputed": [
    "chol_check",
    "stroke",
@@ -65,19 +125,19 @@
     "feature": "gen_hlth",
     "label_vi": "Sức khỏe tự đánh giá",
     "value": 4,
-    "contribution": 0.6304883360862732
+    "contribution": 0.6230542659759521
    },
    {
     "feature": "high_bp",
     "label_vi": "Huyết áp cao",
     "value": 1,
-    "contribution": 0.41048815846443176
+    "contribution": 0.4100879728794098
    },
    {
     "feature": "bmi",
     "label_vi": "Chỉ số khối cơ thể (BMI)",
     "value": 33.0,
-    "contribution": 0.3190619647502899
+    "contribution": 0.30823472142219543
    }
   ]
  },
@@ -87,23 +147,23 @@
   "delta": -0.99
  },
  "what_if_bmi_screening": {
-  "before": 0.45454543828964233,
+  "before": 0.4372182786464691,
   "after": 0.33984607458114624,
-  "delta": -0.1146993637084961
+  "delta": -0.09737220406532288
  },
  "readmission_high": {
-  "prob": 0.2083333283662796,
+  "prob": 0.2442244291305542,
   "label": 1,
   "threshold": 0.14
  },
  "readmission_low": {
-  "prob": 0.020270269364118576,
+  "prob": 0.02559415064752102,
   "label": 0,
   "threshold": 0.14
  },
  "errors": {
   "sex": "sex không hợp lệ: 'x'; cho phép ['female', 'male']",
-  "full_missing": "Chế độ full cần cả hba1c và glucose"
+  "full_missing": "Chế độ full cần ít nhất một trong hai xét nghiệm hba1c, glucose"
  },
  "model_card_tasks": [
   "full",
@@ -115,62 +175,62 @@
    "grade": 0,
    "label_vi": "Không có dấu hiệu bệnh võng mạc",
    "p": 0.73,
-   "ms": 15942
+   "ms": 3571
   },
   "grade0_2.jpg": {
    "grade": 0,
    "label_vi": "Không có dấu hiệu bệnh võng mạc",
    "p": 0.96,
-   "ms": 496
+   "ms": 98
   },
   "grade1_1.jpg": {
    "grade": 2,
    "label_vi": "Bệnh võng mạc không tăng sinh mức trung bình",
    "p": 0.478,
-   "ms": 573
+   "ms": 107
   },
   "grade1_2.jpg": {
    "grade": 0,
    "label_vi": "Không có dấu hiệu bệnh võng mạc",
    "p": 0.78,
-   "ms": 496
+   "ms": 104
   },
   "grade2_1.jpg": {
    "grade": 0,
    "label_vi": "Không có dấu hiệu bệnh võng mạc",
    "p": 0.617,
-   "ms": 505
+   "ms": 99
   },
   "grade2_2.jpg": {
    "grade": 2,
    "label_vi": "Bệnh võng mạc không tăng sinh mức trung bình",
    "p": 0.601,
-   "ms": 583
+   "ms": 113
   },
   "grade3_1.jpg": {
    "grade": 4,
    "label_vi": "Bệnh võng mạc tăng sinh",
    "p": 0.522,
-   "ms": 572
+   "ms": 102
   },
   "grade3_2.jpg": {
    "grade": 3,
    "label_vi": "Bệnh võng mạc không tăng sinh mức nặng",
    "p": 0.826,
-   "ms": 550
+   "ms": 104
   },
   "grade4_1.jpg": {
    "grade": 4,
    "label_vi": "Bệnh võng mạc tăng sinh",
    "p": 0.98,
-   "ms": 580
+   "ms": 110
   },
   "grade4_2.jpg": {
    "grade": 4,
    "label_vi": "Bệnh võng mạc tăng sinh",
    "p": 0.977,
-   "ms": 540
+   "ms": 102
   }
  },
- "retina_bad_input": "Tệp không phải ảnh hợp lệ: cannot identify image file <_io.BytesIO object at 0x0000028C49971EE0>"
+ "retina_bad_input": "Tệp không phải ảnh hợp lệ: cannot identify image file <_io.BytesIO object at 0x00000280AC0562A0>"
 }

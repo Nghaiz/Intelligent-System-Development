@@ -1,0 +1,147 @@
+% Examination chương 2: câu 1-10, 39, 40, 42
+\needspace{8\baselineskip}
+\section{Examination}
+
+\cauhoi{1}
+\begin{traloi}
+\textbf{Học máy (Machine Learning)} là lĩnh vực của trí tuệ nhân tạo trong đó chương trình rút ra quy luật từ dữ liệu để dự báo hoặc ra quyết định, thay vì được viết sẵn từng luật \texttt{if-else}. Theo Mitchell \cite{ch2:mitchell1997}, một chương trình có học khi hiệu năng $P$ ở nhiệm vụ $T$ tăng lên nhờ kinh nghiệm $E$. Tùy vào phản hồi mà mô hình nhận được khi học, có ba nhánh chính:
+\begin{itemize}
+  \item \textbf{Học có giám sát (Supervised Learning):} mỗi mẫu $\mathbf{x}_i$ đi kèm nhãn đúng $y_i$, mô hình học hàm $\hat y = f(\mathbf{x})$ sao cho gần nhãn nhất. \emph{Ví dụ thực tế:} phân loại nguy cơ tiểu đường từ \SL{th_ex2/q2/n_train} hồ sơ CDC có nhãn 0/1, ước lượng giá nhà từ các tin rao đã ghi giá trong Chương 2.
+  \item \textbf{Học không giám sát (Unsupervised Learning):} chỉ có $\mathbf{x}_i$, mô hình tự phát hiện cấu trúc như cụm dữ liệu hoặc không gian ít chiều hơn (PCA). \emph{Ví dụ thực tế:} K-means phân các hồ sơ CDC thành ba cụm; đối chiếu với nhãn, tỷ lệ mắc bệnh của ba cụm là \SL{th_ex2/q1/cluster_rate/0Pct}\,\%, \SL{th_ex2/q1/cluster_rate/1Pct}\,\% và \SL{th_ex2/q1/cluster_rate/2Pct}\,\%, tức thuật toán tách được nhóm nguy cơ cao.
+  \item \textbf{Học tăng cường (Reinforcement Learning):} tác tử ở trạng thái $s_t$ chọn hành động $a_t$, môi trường trả phần thưởng $r_t$, và chính sách $\pi(a\mid s)$ được điều chỉnh để tổng thưởng dài hạn lớn nhất. \emph{Ví dụ thực tế:} tác tử Q-learning ở Chương~\ref{chap:rl} học khi nào giữ giá, khi nào giảm giá để cửa hàng có lợi nhuận cao.
+\end{itemize}
+\end{traloi}
+
+\cauhoi{2}
+\begin{traloi}
+Một mô hình dự đoán được phát triển qua sáu bước nối tiếp:
+\begin{enumerate}
+  \item \textbf{Thu thập dữ liệu (Data Collection):} phát biểu bài toán, chọn biến mục tiêu và lấy dữ liệu đại diện cho tình huống sử dụng, như \SL{ch2_datasets/cdc/n_raw} hồ sơ CDC, \SL{ch2_datasets/housing/n} tin rao bán nhà và \SL{ch2_datasets/datasets/2/n_samples} câu phản hồi UIT-VSFC.
+  \item \textbf{Tiền xử lý (Preprocessing):} bỏ mẫu trùng, điền giá trị khuyết, giảm ảnh hưởng của ngoại lai, làm sạch văn bản và chia ba tập Train, Validation, Test. Trung bình và độ lệch chuẩn chỉ tính trên Train để không rò rỉ dữ liệu (Data Leakage).
+  \item \textbf{Kỹ nghệ đặc trưng (Feature Engineering):} chuyển dữ liệu thô thành đại lượng giàu thông tin: tách địa chỉ thành tỉnh, quận, phường, đường; lấy log diện tích; thêm cờ báo ô thiếu; mã hóa one-hot biến phân loại; vectơ hóa câu bằng TF-IDF.
+  \item \textbf{Huấn luyện mô hình (Model Training):} tối thiểu hóa hàm mất mát trên Train cho từng họ thuật toán, từ Ridge, logistic, SVM đến Random Forest, XGBoost và MLP.
+  \item \textbf{Kiểm định (Validation):} so sánh các cấu hình trên Validation hoặc bằng kiểm định chéo $K$ phần (K-Fold) để chọn learning rate, độ sâu cây, ngưỡng phân loại và phát hiện quá khớp. Ngưỡng \SL{ch2_summary/cdc/threshold} của bài toán CDC được chọn ở bước này.
+  \item \textbf{Kiểm thử (Testing):} chấm điểm một lần trên Test, dùng Accuracy, Recall, F1, ROC-AUC cho phân loại và MAE, RMSE, $R^2$ cho hồi quy, rồi mới đóng gói triển khai. XGBoost đạt F1 macro \SL{ch2_summary/cdc/xgb/f1_macro} trên \SL{th_ex2/q2/n_test} hồ sơ kiểm thử CDC.
+\end{enumerate}
+\end{traloi}
+
+\cauhoi{3}
+\begin{traloi}
+\textbf{Phân loại (Classification)} trả về một nhãn trong tập hữu hạn $\{0, 1, \dots, C-1\}$; tầng ra dùng sigmoid hoặc softmax, mất mát là entropy chéo. \textbf{Hồi quy (Regression)} trả về một số thực; tầng ra tuyến tính, mất mát là MSE, MAE hoặc Huber. Sự khác nhau thể hiện qua ba bài toán:
+\begin{itemize}
+  \item \textbf{Dự đoán tiểu đường (Classification):} nhãn $y \in \{0, 1\}$ cho biết có mắc bệnh hay không, suy ra bằng cách so $P(y=1\mid\mathbf{x})$ với một ngưỡng; thước đo là Precision, Recall, F1 và ROC-AUC. \emph{Ví dụ:} một hồ sơ CDC có xác suất \SL{th_ex2/q3/p_diab}, dưới ngưỡng \SL{ch2_summary/cdc/threshold}, được xếp vào nhóm nguy cơ thấp.
+  \item \textbf{Dự đoán giá cổ phiếu (Regression trên chuỗi thời gian):} từ giá của các phiên trước, mô hình ước lượng giá đóng cửa phiên sau; thước đo là RMSE, MAE và $R^2$. \emph{Ví dụ:} FPT đóng cửa \SL{th_ex2/q3/fpt_last} đồng, LSTM ở Chương~\ref{chap:rnn} dự báo phiên sau \SL{th_ex2/q3/fpt_next} đồng. Khi câu hỏi đổi thành giá tăng hay giảm, đây lại là bài toán phân loại.
+  \item \textbf{Dự đoán giá nhà (Regression):} đầu ra là giá bán tính bằng tỷ đồng, suy từ diện tích, vị trí, đường vào, số tầng. XGBoost đạt MAE \SL{ch2_summary/housing/xgb/mae} tỷ, RMSE \SL{ch2_summary/housing/xgb/rmse} tỷ và $R^2$ \SL{ch2_summary/housing/xgb/r2}. \emph{Ví dụ:} căn nhà 60\,m² ở Gò Vấp được định giá \SL{th_ex2/q3/house} tỷ.
+\end{itemize}
+\end{traloi}
+
+\cauhoi{4}
+\begin{traloi}
+\textbf{Mạng nơ-ron nhân tạo (Artificial Neural Network)} xếp các tầng nơ-ron nối tiếp, trong đó mỗi nơ-ron của tầng sau nhận tín hiệu từ mọi nơ-ron của tầng trước (Fully Connected). Vai trò từng thành phần, minh họa bằng MLP $15 \to 128 \to 64 \to 1$ của ứng dụng tiểu đường:
+\begin{itemize}
+  \item \textbf{Tầng đầu vào (Input Layer):} đưa vectơ đặc trưng $\mathbf{x} \in \mathbb{R}^{D}$ vào mạng và không chứa tham số học. Tám thông tin của bệnh nhân sau chuẩn hóa và one-hot thành $D = \SL{th_ex2/q4/n_in}$ số.
+  \item \textbf{Các tầng ẩn (Hidden Layers):} kết hợp tuyến tính các đầu vào rồi áp dụng ReLU, $\mathbf{h}^{(l)} = \mathrm{ReLU}\big(\mathbf{W}^{(l)}\mathbf{h}^{(l-1)} + \mathbf{b}^{(l)}\big)$, nhờ đó tạo ra đặc trưng mới mô tả tương tác giữa các chỉ số. Thiếu hàm phi tuyến, mạng nhiều tầng chỉ tương đương một mô hình tuyến tính.
+  \item \textbf{Tầng đầu ra (Output Layer):} chuyển biểu diễn ẩn thành dự báo theo loại bài toán: sigmoid khi có hai lớp, softmax khi có nhiều lớp, tuyến tính khi hồi quy.
+  \item \textbf{Trọng số (Weights $\mathbf{W}$):} độ lớn cho biết một đầu vào tác động mạnh hay yếu, dấu cho biết nó kéo nơ-ron lên hay xuống.
+  \item \textbf{Độ lệch (Biases $\mathbf{b}$):} dời điểm kích hoạt của nơ-ron mà không phụ thuộc đầu vào, giúp mô hình khớp cả những quan hệ không đi qua gốc tọa độ. Tính cả $\mathbf{W}$ và $\mathbf{b}$, mạng có $(15\cdot128+128) + (128\cdot64+64) + (64+1) = \SL{th_ex2/q4/params}$ tham số.
+\end{itemize}
+\end{traloi}
+
+\cauhoi{5}
+\begin{traloi}
+\begin{itemize}
+  \item \textbf{Lan truyền tiến (Forward Propagation):} mạng lần lượt tính $\mathbf{z}^{(l)} = \mathbf{W}^{(l)}\mathbf{h}^{(l-1)} + \mathbf{b}^{(l)}$ và $\mathbf{h}^{(l)} = \phi(\mathbf{z}^{(l)})$ từ tầng đầu đến tầng cuối, thu được $\hat y$ và mất mát $L(\hat y, y)$. \emph{Ví dụ} với mạng 2-2-1 ở Hình~\ref{fig:ex2-backprop}: $z = 0{,}6$, $\hat y = \sigma(0{,}6) = \SL{th_ex2/q5/p}$, $L = -\ln\hat y = \SL{th_ex2/q5/loss}$.
+  \item \textbf{Lan truyền ngược (Backpropagation):} quy tắc dây chuyền (Chain Rule) đưa sai số từ đầu ra trở về từng tầng. Đặt $\boldsymbol\delta^{(l)} = \partial L/\partial\mathbf{z}^{(l)}$. Khi đầu ra là sigmoid và mất mát là BCE, $\delta^{(L)} = \hat y - y$; các tầng ẩn dùng $\boldsymbol\delta^{(l)} = \big(\mathbf{W}^{(l+1)\top}\boldsymbol\delta^{(l+1)}\big)\odot\phi'(\mathbf{z}^{(l)})$. \emph{Ví dụ:} $\delta = \SL{th_ex2/q5/p} - 1 = \SL{th_ex2/q5/d2}$, $\delta_1 = 0{,}8\,\delta = \SL{th_ex2/q5/d1a}$.
+  \item \textbf{Tính gradient và cập nhật tham số (Parameter Update):} trên lô $m$ mẫu, $\nabla_{\mathbf{W}^{(l)}}L = \frac1m\sum\boldsymbol\delta^{(l)}\mathbf{h}^{(l-1)\top}$ và $\nabla_{\mathbf{b}^{(l)}}L = \frac1m\sum\boldsymbol\delta^{(l)}$. Gradient Descent dùng trực tiếp $\theta \leftarrow \theta - \eta\nabla_\theta L$, còn Adam điều chỉnh bước đi riêng cho từng tham số. \emph{Ví dụ:} với $\eta = 0{,}5$, sau một lần cập nhật mọi tham số, $\hat y$ tăng lên \SL{th_ex2/q5/p_new} và $L$ giảm còn \SL{th_ex2/q5/loss_new}.
+\end{itemize}
+\taicho{\hinhtikz{ex2_backprop}{Lan truyền tiến và lan truyền ngược trên mạng 2-2-1 với $\mathbf{x}=(1;2)$, $y=1$\phu{; số đỏ là $\delta$.}}{ex2-backprop}}
+\end{traloi}
+
+\cauhoi{6}
+\begin{traloi}
+\textbf{Hàm mất mát (Loss Function)} quy khoảng cách giữa dự báo $\hat y$ và nhãn $y$ về một con số; thuật toán tối ưu dựa vào gradient của nó để biết phải sửa tham số theo hướng nào. Ba hàm dưới đây ứng với ba loại đầu ra:
+\begin{enumerate}
+  \item \textbf{Mean Squared Error (MSE):} $\mathcal{L}_{\mathrm{MSE}} = \frac{1}{N}\sum_{i} (y_i - \hat y_i)^2$, dùng cho đầu ra liên tục. Bình phương làm sai số lớn bị phạt nặng, vì vậy MSE nhạy với ngoại lai. \emph{Ví dụ:} hai căn nhà giá 5 và 7 tỷ được dự báo 5,5 và 6 tỷ, MSE là \SL{th_ex2/q6/mse}. \emph{Ứng dụng:} ước lượng giá nhà, giá cổ phiếu FPT.
+  \item \textbf{Binary Cross-Entropy (BCE):} $\mathcal{L}_{\mathrm{BCE}} = -\frac{1}{N}\sum_{i} [y_i\ln\hat y_i + (1-y_i)\ln(1-\hat y_i)]$, dùng khi có hai lớp và $\hat y_i$ là xác suất do sigmoid sinh ra. \emph{Ví dụ:} người bệnh được dự báo 0,9 và người khỏe được dự báo 0,2, BCE là \SL{th_ex2/q6/bce}. \emph{Ứng dụng:} sàng lọc tiểu đường, dự báo khách hàng rời bỏ.
+  \item \textbf{Categorical Cross-Entropy (CCE):} $\mathcal{L}_{\mathrm{CCE}} = -\frac{1}{N}\sum_{i}\sum_{c=1}^{C} y_{i,c}\ln\hat y_{i,c}$, dùng khi có $C$ lớp loại trừ nhau, nhãn ở dạng one-hot và xác suất do softmax sinh ra. \emph{Ví dụ:} lớp đúng có xác suất 0,7 thì mất mát là $-\ln 0{,}7 = \SL{th_ex2/q6/cce}$. \emph{Ứng dụng:} cảm xúc UIT-VSFC 3 lớp, ảnh vệ tinh EuroSAT 10 lớp.
+\end{enumerate}
+\textbf{Vì sao phân loại dùng entropy chéo thay cho MSE?} Gradient của MSE theo logit bị nhân thêm $2\hat y(1-\hat y)$ nên rất nhỏ khi mô hình sai nặng. Với một bệnh nhân bị MLP dự báo xác suất \SL{th_ex2b/q6/p}, gradient của BCE có độ lớn \SL{th_ex2b/q6/g_bce}, của MSE chỉ \SL{th_ex2b/q6/g_mse}.
+\end{traloi}
+
+\cauhoi{7}
+\begin{traloi}
+\textbf{Gradient Descent} giảm dần mất mát $J(\theta)$ bằng cách lặp lại bước đi ngược hướng dốc: $\theta_{t+1} = \theta_t - \eta\nabla_\theta J(\theta_t)$. Ba biến thể khác nhau ở số mẫu $B$ dùng để ước lượng gradient. Số đo dưới đây lấy trên cùng một mạng 21-32-1, 10.000 hồ sơ CDC, 5 epoch, $\eta = 0{,}05$:
+\begin{itemize}
+  \item \textbf{Batch Gradient Descent ($B = N$):} gradient chính xác nên mất mát giảm đều, nhưng mỗi epoch chỉ có một bước và phải giữ cả tập dữ liệu trong bộ nhớ. Sau \SL{th_ex2/q7/batch/steps} bước, mất mát kiểm định còn \SL{th_ex2/q7/batch/val}.
+  \item \textbf{Stochastic Gradient Descent ($B = 1$):} mỗi mẫu cho một lần cập nhật. Nhiễu của gradient có thể giúp vượt qua cực tiểu nông, đổi lại mất mát dao động: tốt nhất \SL{th_ex2/q7/sgd/best}, kết thúc ở \SL{th_ex2/q7/sgd/val} sau \SL{th_ex2/q7/sgd/steps} bước và \SL{th_ex2/q7/sgd/seconds} giây.
+  \item \textbf{Mini-Batch Gradient Descent ($B$ thường từ 32 đến 512):} dung hòa hai cách trên, vì một lô đủ lớn để tính song song trên GPU và đủ nhỏ để cập nhật nhiều lần mỗi epoch. Với $B = 64$, mất mát đạt \SL{th_ex2/q7/mini/val} chỉ sau \SL{th_ex2/q7/mini/seconds} giây. Các mạng Keras và PyTorch trong báo cáo đều dùng cách này.
+\end{itemize}
+\textbf{Vai trò của Learning Rate ($\eta$):} quyết định bước đi dài hay ngắn. Bước quá ngắn làm huấn luyện kéo dài hoặc dừng lại quanh điểm yên ngựa: với $\eta = 0{,}001$, mất mát sau 5 epoch còn \SL{th_ex2/q7/lr_0_001}. Bước quá dài làm tham số nhảy qua lại hai bên đáy, thậm chí phân kỳ: với $\eta = 20$, mất mát tăng tới \SL{th_ex2/q7/lr_20_0}.
+\end{traloi}
+
+\cauhoi{8}
+\begin{traloi}
+\begin{itemize}
+  \item \textbf{Underfitting (Thiếu khớp):} mô hình không đủ sức biểu diễn dữ liệu (bias cao) nên kém cả trên Train lẫn Test, như Ridge chỉ đạt $R^2 = \SL{ch2_summary/housing/linear/r2}$ khi ước lượng giá nhà.
+  \item \textbf{Overfitting (Quá khớp):} mô hình ghi nhớ cả nhiễu (variance cao) nên tốt trên Train mà kém trên mẫu chưa gặp. \emph{Ví dụ:} MLP hai tầng 256 nơ-ron học trên 1.500 hồ sơ CDC có mất mát Train \SL{th_ex2/q8/none/train_end} nhưng mất mát Validation \SL{th_ex2/q8/none/val_end} sau 60 epoch.
+  \item \textbf{Vai trò của ba tập dữ liệu:} \emph{Training set} để học $\mathbf{W}$ và $\mathbf{b}$; \emph{Validation set} để so sánh cấu hình và quyết định lúc dừng; \emph{Testing set} để đo một lần sau cùng, khi mọi lựa chọn đã chốt, nên cho ước lượng khách quan.
+  \item \textbf{Các kỹ thuật chống Overfitting:} (1) \emph{Regularization} cộng $\lambda\lVert\mathbf{W}\rVert_1$ (L1) hoặc $\lambda\lVert\mathbf{W}\rVert_2^2$ (L2) vào mất mát để kìm trọng số, riêng L1 đưa nhiều trọng số về 0; (2) \emph{Dropout} tắt ngẫu nhiên một phần $p$ nơ-ron ở từng bước huấn luyện, buộc thông tin được phân tán trên nhiều nơ-ron, và không áp dụng khi suy luận; (3) \emph{Early Stopping} dừng khi mất mát Validation không cải thiện trong $k$ epoch liên tiếp (patience) và lấy lại bộ trọng số tốt nhất. \emph{Ví dụ:} thêm dropout 0,5 và L2 vào mạng trên, mất mát Validation cuối giảm từ \SL{th_ex2/q8/none/val_end} xuống \SL{th_ex2/q8/reg/val_end}; dừng sớm ở epoch \SL{th_ex2/q8/none/epoch_best} cho \SL{th_ex2/q8/none/val_best}.
+\end{itemize}
+\end{traloi}
+
+\cauhoi{9}
+\begin{traloi}
+Đánh giá mô hình phân loại bắt đầu từ \textbf{ma trận nhầm lẫn (Confusion Matrix)}, bảng đếm bốn trường hợp: $TP$ (người bệnh được phát hiện), $TN$ (người khỏe được xác nhận), $FP$ (người khỏe bị báo nhầm), $FN$ (người bệnh bị bỏ sót). XGBoost ở ngưỡng \SL{ch2_summary/cdc/threshold} trên \SL{th_ex2/q9/n} hồ sơ kiểm thử CDC có $TP = \SL{th_ex2/q9/best/tp}$, $FP = \SL{th_ex2/q9/best/fp}$, $FN = \SL{th_ex2/q9/best/fn}$, $TN = \SL{th_ex2/q9/best/tn}$. Các chỉ số suy ra là:
+\begin{itemize}
+  \item \textbf{Accuracy} $= \frac{TP+TN}{TP+TN+FP+FN} = \SL{th_ex2/q9/best/acc}$: phần dự đoán đúng trên tất cả hồ sơ.
+  \item \textbf{Precision} $= \frac{TP}{TP+FP} = \SL{th_ex2/q9/best/prec}$: trong những người bị cảnh báo, bao nhiêu phần thật sự có bệnh.
+  \item \textbf{Recall (Độ nhạy)} $= \frac{TP}{TP+FN} = \SL{th_ex2/q9/best/rec}$: trong những người có bệnh, bao nhiêu phần được phát hiện.
+  \item \textbf{F1-Score} $= \frac{2\cdot\text{Precision}\cdot\text{Recall}}{\text{Precision}+\text{Recall}} = \SL{th_ex2/q9/best/f1}$: trung bình điều hòa, chỉ cao khi hai chỉ số trên cùng cao.
+\end{itemize}
+\textbf{Vì sao Accuracy gây hiểu nhầm trên dữ liệu tiểu đường mất cân bằng?} Tập kiểm thử CDC chỉ có \SL{th_ex2/q9/pos} người bệnh trên \SL{th_ex2/q9/n} hồ sơ. Một mô hình lúc nào cũng trả lời ``không bệnh'' đạt Accuracy \SL{th_ex2/q9/dummy/accPct}\,\%, cao hơn XGBoost, trong khi Recall bằng 0\,\% vì không phát hiện được ai. Trên 100.000 hồ sơ có xét nghiệm, cách trả lời đó còn đạt \SL{th_ex2b/q9/dummy/accPct}\,\%. Bài toán y tế vì thế cần xét \textbf{Recall}, \textbf{F1-Score} và \textbf{ROC-AUC} trước Accuracy.
+\end{traloi}
+
+\cauhoi{10}
+\begin{traloi}
+\textbf{Classification} trả lời câu hỏi ``thuộc nhóm nào'' và dẫn tới một hành động: mời bệnh nhân đi xét nghiệm, chuyển phản hồi tiêu cực cho bộ phận chăm sóc. Ngưỡng được chọn theo chi phí của bỏ sót và báo nhầm. \textbf{Regression} trả lời câu hỏi ``bao nhiêu'', như giá nhà hay giá cổ phiếu, và kết quả cần kèm khoảng sai số. Đưa mô hình học sâu lên Web App hoặc API gặp bốn thách thức chính:
+\begin{enumerate}
+  \item \textbf{Đồng bộ tiền xử lý (Training-Serving Skew):} API phải dùng lại nguyên bộ mã hóa, bộ chuẩn hóa, thứ tự cột và đơn vị đo của lúc huấn luyện. Với MLP tiểu đường, đưa đường huyết theo mmol/L thay vì mg/dL làm Recall giảm từ \SL{th_ex2/q10/ok/rec} xuống \SL{th_ex2/q10/unit/rec} trong khi Accuracy vẫn đạt \SL{th_ex2/q10/unit/acc}.
+  \item \textbf{Độ trễ và tài nguyên bộ nhớ (Latency, Memory):} mô hình cần gọn và được nạp một lần lúc khởi động, không nạp lại theo từng yêu cầu. Ứng dụng ở mục~\ref{sec:c2-web} khởi động trong \SL{th_ex2/q40/boot} giây, sau đó mỗi yêu cầu có trung vị \SL{th_ex2/q40/med_ms}\,ms.
+  \item \textbf{Trượt phân phối dữ liệu và ngoại lai (Data Drift, Outliers):} tầng API cần từ chối giá trị vô lý như tuổi âm hay BMI bằng 0. Dữ liệu cũng thay đổi theo thời gian, chẳng hạn mặt bằng giá nhà vượt mức \SL{ch2_datasets/housing/price_max} tỷ của tập huấn luyện, nên mô hình phải được theo dõi và huấn luyện lại.
+  \item \textbf{Khả năng giải thích và an toàn (Explainability, Safety):} mạng nơ-ron khó giải thích vì sao đưa ra một kết quả. Ứng dụng y tế cần hiển thị thêm ngưỡng lâm sàng, mô hình đối chiếu, khuyến nghị thăm khám, và bảo vệ dữ liệu cá nhân.
+\end{enumerate}
+\end{traloi}
+
+\cauhoi{39}
+\begin{traloi}
+Ứng dụng sàng lọc nguy cơ tiểu đường ở mục~\ref{sec:c2-web} nhận chỉ số lâm sàng của một người và trả về xác suất mắc bệnh. Các thành phần gồm:
+\begin{itemize}
+  \item \textbf{Tập dữ liệu (Dataset):} \emph{Diabetes Prediction Dataset} \cite{mustafa2023diabetes} với \SL{t1:eda/diabetes/n} hồ sơ, trong đó \SL{t1:eda/diabetes/n_pos} ca dương tính (\SL{t1:eda/diabetes/pos_ratePct}\,\%). Dữ liệu chia phân tầng 80/20 cho Train và Test, 10\,\% của Train dùng để kiểm định.
+  \item \textbf{Đặc trưng đầu vào và biến mục tiêu (Input Features, Target Variable):} bốn biến số \texttt{age}, \texttt{bmi}, \texttt{HbA1c\_level}, \texttt{blood\_glucose\_level} được chuẩn hóa z-score; hai cờ \texttt{hypertension}, \texttt{heart\_disease} giữ nguyên; \texttt{gender} và \texttt{smoking\_history} mã hóa one-hot thành 3 và 6 cột. Tám thuộc tính này cho vectơ 15 chiều. Biến mục tiêu \texttt{diabetes} bằng 1 khi mắc bệnh, bằng 0 khi không.
+  \item \textbf{Kiến trúc học sâu (Deep Learning Architecture):} MLP PyTorch gồm \texttt{Linear(15,128)}, \texttt{ReLU}, \texttt{Dropout(0.2)}, \texttt{Linear(128,64)}, \texttt{ReLU}, \texttt{Dropout(0.2)}, \texttt{Linear(64,1)} và sigmoid, tổng cộng \SL{th_ex2/q4/params} tham số, huấn luyện bằng BCE và Adam ($\eta = 0{,}001$) với lô 256. Trên \SL{th_ex2/q39/n_test} hồ sơ kiểm thử, mạng đạt Accuracy \SL{th_ex2/q39/accPct}\,\%, Precision \SL{th_ex2/q39/prec}, Recall \SL{th_ex2/q39/rec}, F1 \SL{th_ex2/q39/f1} và ROC-AUC \SL{th_ex2/q39/auc}.
+  \item \textbf{Đầu ra dự báo (Prediction Output):} xác suất $P(y=1\mid\mathbf{x})$ trong khoảng 0 đến 1, mức nguy cơ (dưới 0,2 là thấp, từ 0,2 đến dưới 0,5 là trung bình, từ 0,5 là cao) và khuyến nghị về xét nghiệm HbA1c, đường huyết ứng với mức đó, kèm xác suất của Random Forest để đối chiếu.
+\end{itemize}
+\end{traloi}
+
+\needspace{12\baselineskip}
+\cauhoi{40}
+\begin{traloi}
+Ứng dụng được phát triển qua các bước khảo sát dữ liệu, khớp bộ tiền xử lý, huấn luyện MLP bằng PyTorch và lưu trọng số tốt nhất theo tập kiểm định (\SL{t1:ch2_mlp_torch/diabetes/size_kb} KB), sau đó đưa lên web. Bốn thành phần tương tác như sau:
+\begin{enumerate}
+  \item \textbf{Giao diện người dùng (Frontend UI):} biểu mẫu HTML5/CSS3 có tám ô cho các chỉ số lâm sàng, ô kiểu số chỉ nhận giá trị số. JavaScript gom các ô thành một đối tượng JSON và gửi bằng \texttt{fetch}, trang không phải tải lại.
+  \item \textbf{Tầng Backend (Flask REST API):} endpoint \texttt{/api/diabetes} nhận \texttt{POST}, đọc đủ tám trường bắt buộc và xếp thành một dòng dữ liệu đúng tên cột đã dùng khi huấn luyện (Đoạn mã~\ref{code:t1.app__api_diabetes}).
+  \item \textbf{Mô hình đã huấn luyện (Trained Model):} trọng số MLP, Random Forest và bộ tiền xử lý được nạp vào bộ nhớ khi máy chủ khởi động, vì vậy mỗi yêu cầu chỉ còn chi phí tính toán.
+  \item \textbf{Dịch vụ dự báo (Prediction Service):} bộ tiền xử lý đổi dòng dữ liệu thành vectơ 15 chiều; mạng chạy ở chế độ \texttt{eval()} trong \texttt{torch.no\_grad()} và cho xác suất; ngưỡng 0,2 và 0,5 xác định mức nguy cơ. JSON trả về chứa xác suất, mức nguy cơ và khuyến nghị, giao diện dùng chúng để vẽ thanh xác suất. Mỗi yêu cầu có trung vị \SL{th_ex2/q40/med_ms}\,ms, tính cả Random Forest.
+\end{enumerate}
+\end{traloi}
+
+\cauhoi{42}
+\begin{traloi}
+Xét một bệnh nhân mới trên ứng dụng sàng lọc tiểu đường (Hình~\ref{fig:c2-ui}a), dữ liệu đi qua bốn bước:
+\begin{enumerate}
+  \item \textbf{Nhập liệu trên giao diện (User Input):} nữ, 67 tuổi, không tăng huyết áp, có bệnh tim, chưa từng hút thuốc (\texttt{never}), BMI 33,5, HbA1c 6,2\,\%, đường huyết 145\,mg/dL. Khi bấm ``Đánh giá nguy cơ'', trình duyệt gửi JSON qua \texttt{POST /api/diabetes}.
+  \item \textbf{Tiền xử lý tại Backend (Preprocessing):} bốn biến số được chuẩn hóa theo thống kê của tập Train: tuổi $\frac{67 - \SL{th_ex2/q42/mean/age}}{\SL{th_ex2/q42/sd/age}} = \SL{th_ex2/q42/z/age}$, HbA1c $\frac{6{,}2 - \SL{th_ex2/q42/mean/HbA1c_level}}{\SL{th_ex2/q42/sd/HbA1c_level}} = \SL{th_ex2/q42/z/HbA1c_level}$, BMI \SL{th_ex2/q42/z/bmi}, đường huyết \SL{th_ex2/q42/z/blood_glucose_level}. Hai cờ bệnh nền là $(0, 1)$, giới tính thành $(1, 0, 0)$, tiền sử hút thuốc thành $(0, 0, 0, 0, 1, 0)$. Ghép lại được vectơ 15 chiều.
+  \item \textbf{Suy luận qua mạng MLP (Inference):} ở tầng ẩn thứ nhất có \SL{th_ex2/q42/on1} trên 128 nơ-ron cho giá trị dương sau ReLU, ở tầng thứ hai là \SL{th_ex2/q42/on2} trên 64. Tầng ra cho logit $z = \SL{th_ex2/q42/logit}$, tương ứng xác suất $\hat y = \sigma(z) = \SL{th_ex2/q42/p}$ (\SL{th_ex2/q42/pPct}\,\%).
+  \item \textbf{Hậu xử lý và trả kết quả (Prediction Output):} vì $0{,}2 \le \hat y < 0{,}5$, dịch vụ gán mức \textbf{nguy cơ trung bình} và trả JSON. Trang web hiện con số \SL{th_ex2/q42/pPct}\,\%, thanh xác suất và lời khuyên kiểm tra lại chỉ số sau 6 tháng. Theo ngưỡng của ADA \cite{ch2:ada2023}, HbA1c 6,2\,\% thuộc khoảng tiền tiểu đường (5,7 đến 6,4\,\%), phù hợp với mức cảnh báo này.
+\end{enumerate}
+\end{traloi}

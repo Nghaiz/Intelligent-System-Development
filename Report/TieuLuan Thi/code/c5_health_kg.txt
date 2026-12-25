@@ -1,0 +1,20 @@
+def build_health_kg():
+    kg = KnowledgeGraph("VietnamDiabetesKG", health_ontology())
+    E = kg.add_entity
+    E("DTD_Tip2", "Disease", "Đái tháo đường típ 2", ["đái tháo đường", "tiểu đường", "đtđ", "típ 2", "type 2"], icd10="E11")
+    # ...
+    E("HbA1c_Cao", "Biomarker", "HbA1c ≥ 6,5%", ["hba1c"], threshold=6.5, unit="%")
+    E("Metformin", "Biguanide", "Metformin", ["metformin", "glucophage"], first_line=True)
+    E("Ruou_Bia", "RiskSubstance", "Rượu bia (ethanol)", ["rượu", "bia", "rượu bia", "cồn", "nhậu", "say"], kcal_per_g=7)
+    E("Com_Trang", "ModerateFood", "Cơm trắng", ["cơm", "cơm trắng", "gạo trắng"], gi=73, gl=29)
+    # ...
+    F = kg.add_fact
+    F("HbA1c_Cao", "TIEU_CHUAN_CHAN_DOAN", "DTD_Tip2", source="h01-chan-doan")
+    F("DTD_Tip2", "CHI_DINH_DAU_TAY", "Metformin", source="h02-thuoc-dieu-tri", dose="500 mg x 1-2 lần/ngày")
+    F("Metformin", "CHONG_CHI_DINH_KHI", "Suy_Than_Nang", source="h02-thuoc-dieu-tri", rule="eGFR < 30 mL/phút/1,73 m2")
+    F("Metformin", "TUONG_TAC_NGUY_HIEM", "Ruou_Bia", source="h03-ruou-bia", severity="cao",
+      effect="tăng nguy cơ nhiễm toan lactic; tránh uống quá mức và say rượu")
+    F("DTD_Tip2", "HAN_CHE_AN", "Ga_Ran", source="h04-dinh-duong", reason="nhiều chất béo bão hòa, tăng đề kháng insulin")
+    F("DTD_Tip2", "AN_DINH_LUONG", "Com_Trang", source="h04-dinh-duong", reason="GI 73, GL 29; tối đa ~1 bát con/bữa, ăn rau trước")
+    # ...
+    return kg
