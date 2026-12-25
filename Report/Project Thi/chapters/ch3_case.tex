@@ -1,0 +1,98 @@
+\section{Thực nghiệm trên ba ca lâm sàng tiêu biểu}\label{sec:ca}
+
+Ba hồ sơ giả định dưới đây đi qua ba nhánh khác nhau của luồng phân tích. Số liệu trong mục này là kết quả chạy thật của hệ thống.
+
+\subsection{Ca 1: có triệu chứng nhưng chưa xét nghiệm}
+
+\begin{dinhnghia}{Đầu vào Ca 1}
+Nữ, 47 tuổi, cao 154 cm, nặng 66 kg, vòng eo 90 cm, mẹ bị đái tháo đường.\\
+Ghi chú: \textit{“khát nước, tiểu đêm 2 lần, sụt 3kg trong một tháng”}.
+\end{dinhnghia}
+
+\begin{itemize}
+  \item \textbf{Đọc hồ sơ:} \texttt{Intake} nhận ra khát nước nhiều, tiểu đêm và sụt cân ngoài ý muốn. Cân nặng vẫn là 66 kg, BMI 27,8; con số 3 trong “sụt 3kg” không bị đọc thành cân nặng.
+  \item \textbf{Ước lượng nguy cơ:} mô hình sàng lọc cho xác suất 4,9\%, dưới ngưỡng 23\%. Kết quả này ít giá trị vì 18 trong 21 đặc trưng của mô hình không có trong hồ sơ. Thang FINDRISC cho 12 điểm, mức trung bình, dù còn thiếu bốn mục; điểm thật có thể tới 22.
+  \item \textbf{Phương án:} thuốc kê đơn bị khóa. Hệ thống yêu cầu làm HbA1c, đường huyết lúc đói, creatinin và eGFR, kèm lý do của từng xét nghiệm.
+  \item \textbf{Lịch hẹn:} bảng Q gợi ý 1 tháng, luật rút xuống 2 tuần vì có triệu chứng mà chưa xét nghiệm.
+  \item \textbf{Cần người xem lại:} có, do triệu chứng gợi ý tăng đường huyết nhưng chưa có xét nghiệm.
+\end{itemize}
+
+Ca này cho thấy vì sao không nên chỉ dựa vào mô hình. Nếu dừng ở con số 4,9\%, một người đang khát nhiều, tiểu đêm và sụt cân sẽ được trấn an sai. Giao diện (Hình~\ref{fig:webcaone}) vì vậy mở đầu bằng câu chưa đủ xét nghiệm để kết luận, rồi mới tới ba việc cần làm và lý do nên gặp bác sĩ. Xác suất của mô hình nằm ở phần giải thích bên dưới.
+
+\hinhpdf{web_ca1}{0.92}{Kết quả Ca 1: kết luận, việc cần làm trước và lý do nên gặp bác sĩ}{webcaone}
+
+\subsection{Ca 2: suy giảm chức năng thận và quá liều metformin}
+
+\begin{dinhnghia}{Đầu vào Ca 2}
+Nam, 62 tuổi, cao 165 cm, nặng 71 kg, HbA1c 8,4\%, đường huyết đói 168 mg/dL, eGFR 38, tăng huyết áp, bệnh thận mạn, đang dùng metformin 2.000 mg/ngày, uống rượu thường xuyên.
+\end{dinhnghia}
+
+Bảng~\ref{tab:ca2} ghi lại những gì các tác tử trao đổi; Đoạn mã~\ref{code:msgveto} là nguyên văn thông điệp phủ quyết của \texttt{RuleGuard}. Kết quả trên giao diện nằm ở Hình~\ref{fig:webcatwo}, \ref{fig:webcatwob} và~\ref{fig:webcatwoc}.
+
+\begin{table}[!htbp]\centering
+\caption{Diễn biến của Ca 2 theo thứ tự thông điệp}\label{tab:ca2}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lL{1.7cm}L{11.0cm}@{}}\toprule
+\textbf{Tác tử} & \textbf{Trạng thái} & \textbf{Nội dung}\\\midrule
+Intake & \texttt{ok} & HbA1c 8,4\% và đường huyết đói 168 mg/dL cùng đạt ngưỡng đái tháo đường\\
+Risk & \texttt{ok} & Xác suất 99,5\%, năm trên năm mô hình đồng thuận; HbA1c đóng góp $+6{,}93$\\
+Treatment & \texttt{ok} & Giữ metformin, thêm nhóm ức chế SGLT2 vì có bệnh thận mạn\\
+RuleGuard & \texttt{veto} & Metformin vượt trần ở mức eGFR 30 đến dưới 45\\
+Treatment & \texttt{ok} & Hạ trần metformin còn 1.000 mg/ngày\\
+RuleGuard & \texttt{warning} & Hết vi phạm; còn cảnh báo uống rượu làm tăng nguy cơ nhiễm toan lactic\\
+Nutrition & \texttt{ok} & 1.500 kcal/ngày, đạm giảm còn 13\% năng lượng vì bệnh thận; ba kiểu thực đơn\\
+Lifestyle & \texttt{ok} & Đi bộ 150 phút mỗi tuần; tự đo đường huyết 3 lần mỗi tuần, 13 que mỗi tháng\\
+Pharmacy & \texttt{ok} & 11 sản phẩm chứa metformin, dapagliflozin và empagliflozin; chi phí theo tháng\\
+FollowUp & \texttt{ok} & Khám lại sau 1 tháng; HbA1c mỗi 3 tháng, khám đáy mắt, albumin niệu\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{nenma}
+\begin{minted}{json}
+{"request_id": "req_3932fb9a", "agent": "RuleGuard", "status": "veto",
+ "payload": {"violations": ["SAF-MET-02"],
+             "rules": ["MED-02", "DX-01", "DX-03", "MED-11", "RSK-05",
+                       "RSK-08", "DX-08", "DX-09", "RSK-03"]},
+ "evidence": ["(Metformin)-[:CAUTION_IN]->(eGFR 30 đến < 45)"],
+ "version": "2.0", "latency_ms": 1.464}
+\end{minted}
+\end{nenma}
+\chuthichma{msgveto}{Thông điệp RuleGuard phủ quyết phương án vòng đầu của Ca 2}
+
+Phương án vòng đầu bị phủ quyết vì liều đang dùng gấp đôi trần cho phép theo công thức~(\ref{eq:egfr}). Sau một vòng sửa, phương án đạt. Ca vẫn được đánh dấu cần bác sĩ xem, vì liều người bệnh đang uống thực tế vượt trần. Hình~\ref{fig:shapca2} giải thích xác suất của mô hình: HbA1c chiếm gần hết đóng góp, eGFR không xuất hiện vì mô hình không có cột này. Nguy cơ về thận chỉ được phát hiện nhờ luật và đồ thị tri thức.
+
+\hinhpdf{ml_shap_case}{0.9}{Đóng góp SHAP của từng đặc trưng cho Ca 2}{shapca2}
+
+\hinhpdf{web_ca2_ketluan}{0.92}{Kết quả Ca 2: kết luận theo xét nghiệm, việc cần làm và cảnh báo về liều}{webcatwo}
+
+\hinhpdf{web_ca2_phuongan}{0.92}{Phương án tham khảo của Ca 2 sau vòng soát và giới hạn liều theo chức năng thận}{webcatwob}
+
+Thực đơn của ca này nằm ở Bảng~\ref{tab:menuca2}. Cả ba kiểu đều sát mức 1.500 kcal, đạm giữ ở 13 đến 14\% năng lượng và natri dưới 2.000 mg vì người bệnh có tăng huyết áp.
+
+\bang{p3_menu}{Thực đơn một ngày của Ca 2 theo ba kiểu ăn}{menuca2}
+
+\bang{p3_cost}{Chi phí một tháng của Ca 2 theo công thức~(\ref{eq:cost})}{costca2}
+
+Forxiga chiếm hai phần ba chi phí (Bảng~\ref{tab:costca2}). Khi đổi sang sản phẩm khác cùng hoạt chất, tổng tiền nằm trong khoảng \SL{ca2/range_lo} đến \SL{ca2/range_hi} đồng. Giá thuốc là giá bán buôn công bố nên giá mua lẻ sẽ cao hơn; giá que thử là giá niêm yết.
+
+\hinhpdf{web_ca2_nhathuoc}{0.88}{Sản phẩm cùng hoạt chất và dụng cụ theo dõi cho Ca 2}{webcatwoc}
+
+Phần tự theo dõi (Hình~\ref{fig:webcatwod}b) xếp lịch đo đường huyết trong tuần, năm bước xử trí khi hạ đường huyết và việc kiểm tra bàn chân mỗi ngày. Mỗi thực đơn cho đổi phương án và thay món có chỉ số đường huyết cao (Hình~\ref{fig:webcatwod}a).
+
+\haihinh{web_ca2_thucdon}{Thực đơn}{web_ca2_theodoi}{Tự theo dõi tại nhà}{Phần ăn uống và tự theo dõi của Ca 2}{webcatwod}
+
+\subsection{Ca 3: tiền đái tháo đường}
+
+\begin{dinhnghia}{Đầu vào Ca 3}
+Nữ, 55 tuổi, cao 158 cm, nặng 58 kg, HbA1c 6,1\%, đường huyết đói 112 mg/dL, hay ăn phở và cơm trắng.
+\end{dinhnghia}
+
+\begin{itemize}
+  \item \textbf{Kết luận:} cả hai xét nghiệm nằm trong khoảng tiền đái tháo đường. Mô hình cho xác suất 0,5\% vì nhãn huấn luyện chỉ gồm người đã mắc bệnh, nên con số này không có nghĩa là an toàn. Kết luận theo ngưỡng xét nghiệm.
+  \item \textbf{Phương án:} thay đổi lối sống, không dùng thuốc. Danh mục thuốc kê đơn không mở.
+  \item \textbf{Dinh dưỡng:} 1.350 kcal/ngày. Bánh phở tươi có GI 40 nên giữ món và chỉnh khẩu phần, cơm trắng GI 73 được gợi ý đổi sang cơm gạo lứt GI 58. Hệ thống lập được chín thực đơn 1.350 kcal, mỗi kiểu ăn ba phương án (Hình~\ref{fig:webcathree}).
+  \item \textbf{Tự theo dõi:} chưa cần đo đường huyết hằng tuần; theo dõi bằng xét nghiệm định kỳ.
+  \item \textbf{Lịch hẹn:} khám lại sau 3 tháng, đúng theo bảng Q.
+\end{itemize}
+
+\hinhpdf{web_ca3}{0.88}{Thực đơn 1.350 kcal của Ca 3, kiểu cơm nhà}{webcathree}

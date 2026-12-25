@@ -1,0 +1,55 @@
+\section{Triển khai giao diện}\label{sec:giaodien}
+
+Giao diện là một ứng dụng React và TypeScript gồm mười sáu trang, nói chuyện với hệ tác tử qua FastAPI. Các trang chia thành bốn nhóm theo việc người dùng cần làm: khám, sống khỏe, hỏi đáp và hệ thống. Mỗi nhóm có màu riêng. Trang kết quả mượn lại các màu này cho từng phần, nên phần thuốc luôn mang màu của trang nhà thuốc và phần ăn uống mang màu của trang ăn uống.
+
+Trang chủ (Hình~\ref{fig:webhome}) mở đầu bằng một dòng máu ba chiều. Khi kéo thanh HbA1c, lượng đường bám trên hồng cầu và đường huyết trung bình tương ứng đổi theo. Từ đây người dùng vào thẳng hai việc chính là khám hồ sơ và đặt câu hỏi.
+
+\hinhpdf{web_home}{0.92}{Trang chủ của DiaNexus}{webhome}
+
+\subsection{Khám, đọc kết quả và hỏi đáp}
+
+Biểu mẫu khám có ba bước: cơ thể, xét nghiệm, thói quen (Hình~\ref{fig:webkham}a). BMI và vị trí của từng chỉ số trên thang đánh giá hiện ngay khi nhập. Đường huyết nhận cả mg/dL và mmol/L. Sau khi bấm khám, mạng tác tử chạy theo đúng thông điệp máy chủ gửi về. Hình~\ref{fig:webkham}b là lúc \texttt{RuleGuard} trả phương án của Ca 2 về cho \texttt{Treatment}.
+
+\haihinh{web_form}{Biểu mẫu nhập hồ sơ}{web_run}{\texttt{RuleGuard} trả lại phương án}{Nhập hồ sơ và theo dõi các tác tử làm việc}{webkham}
+
+Trang kết quả đi theo thứ tự người đọc cần: kết luận và cảnh báo, thuốc, nhà thuốc, thực đơn, tự theo dõi, chi phí, lý do và lịch khám. Mục~\ref{sec:ca} trình bày kết quả này trên ba ca cụ thể. Người dùng có thể in kết quả, thêm lịch khám vào ứng dụng lịch, chép bản tóm tắt cho bác sĩ hoặc so với lần khám trước.
+
+Trang hỏi đáp giữ đúng ca đang mở (Hình~\ref{fig:webchat}). Câu trả lời hiện dần theo từng câu đã qua kiểm tra, nguồn nằm ở lề phải, thời gian trả lời ghi dưới câu hỏi.
+
+\hinhpdf{web_chat}{0.92}{Hỏi tiếp về Ca 2: câu trả lời kèm nguồn ở lề}{webchat}
+
+\subsection{Công cụ dùng hằng ngày}
+
+Người bệnh cần quay lại nhiều lần giữa hai lần khám, nên nhóm sống khỏe hoạt động độc lập, không bắt nhập hồ sơ trước. Trang ăn uống lập thực đơn theo chiều cao và cân nặng, cho đổi từng bữa và gợi ý món có chỉ số đường huyết thấp hơn (Hình~\ref{fig:websong}a). Sổ đường huyết ghi số đo tại nhà, tính phần trăm số lần đo nằm trong khoảng mục tiêu, ước tính HbA1c và nhắc cách xử trí khi có số đo dưới 70 mg/dL (Hình~\ref{fig:websong}b). Số đo chỉ lưu trên thiết bị của người dùng.
+
+\haihinh{web_nutrition}{Thực đơn theo thể trạng}{web_diary}{Sổ đường huyết, dữ liệu mẫu}{Hai công cụ dùng hằng ngày}{websong}
+
+Trang nhà thuốc bắt đầu từ hoạt chất. Các sản phẩm cùng hoạt chất xếp theo giá kê khai, giá cũ có ghi rõ ngày (Hình~\ref{fig:webpharm}a). Kéo thước eGFR thì thấy nhóm thuốc nào phải giảm liều hoặc cần thận trọng, kèm nguồn (Hình~\ref{fig:webpharm}b).
+
+\haihinh{web_pharmacy}{Sản phẩm và giá kê khai}{web_pharmacy_than}{Giới hạn khi eGFR là 38}{Trang nhà thuốc khi tra metformin}{webpharm}
+
+Người chưa có xét nghiệm dùng trang sàng lọc nhanh: tác tử học tăng cường chọn câu hỏi tiếp theo cho tới khi đủ chắc chắn để kết luận (Hình~\ref{fig:websang}a). Người đã có xét nghiệm có thể thử thay đổi chỉ số trên mặt nguy cơ và xem yếu tố nào đẩy xác suất lên nhiều nhất (Hình~\ref{fig:websang}b). Trang võng mạc phân cấp ảnh đáy mắt và cho kéo màn so sánh giữa ảnh gốc với vùng mô hình chú ý (Hình~\ref{fig:webmat}).
+
+\haihinh{web_screen}{Sàng lọc nhanh}{web_risk}{Thử thay đổi chỉ số}{Hai cách ước lượng nguy cơ}{websang}
+
+\hinhpdf{web_retina}{0.86}{Phân cấp bệnh võng mạc và vùng ảnh mô hình chú ý}{webmat}
+
+Mọi trang dùng được trên điện thoại (Hình~\ref{fig:webdt}), có chế độ tối, cỡ chữ lớn và đọc to câu trả lời cho người mắt kém.
+
+\hinhpdf{web_mobile}{0.8}{Trang chủ, kết quả khám và sổ đường huyết trên điện thoại}{webdt}
+
+\subsection{Theo dõi bên trong hệ thống}
+
+Trang tác tử vẽ hai luồng xử lý thành mạng ba chiều (Hình~\ref{fig:webflow}). Chọn một tác tử thì thấy đầu vào, đầu ra, công cụ được phép gọi và thời gian chạy trung bình. Một ca đã chạy có thể phát lại từng thông điệp.
+
+\hinhpdf{web_agents_flow}{0.92}{Mạng tác tử của luồng phân tích}{webflow}
+
+Trang đồ thị cho tìm một khái niệm, xem các nút lân cận và tìm đường nối giữa hai khái niệm trên Neo4j (Hình~\ref{fig:webtrithuc}a). Trang tài liệu trả về đoạn trích khớp với câu hỏi, kèm tên văn bản và số trang (Hình~\ref{fig:webtrithuc}b).
+
+\haihinh{web_graph}{Đồ thị tri thức}{web_search}{Tìm trong kho tài liệu}{Tra cứu nguồn tri thức của hệ thống}{webtrithuc}
+
+Trang dữ liệu bày 4.000 hồ sơ lấy ngẫu nhiên từ bộ có xét nghiệm trong không gian ba chiều theo HbA1c, đường huyết và BMI (Hình~\ref{fig:webdulieu}a). Trang mô hình tập hợp kết quả đo của mọi mô hình trong báo cáo (Hình~\ref{fig:webdulieu}b). Trang nhật ký liệt kê các lượt khám gần đây, lượt nào bị soát luật trả lại và lượt nào cần người xem (Hình~\ref{fig:webaudit}).
+
+\haihinh{web_dulieu}{Hồ sơ người bệnh}{web_lab}{Kết quả các mô hình}{Dữ liệu và mô hình phía sau hệ thống}{webdulieu}
+
+\hinhpdf{web_audit}{0.86}{Nhật ký các lượt khám gần đây}{webaudit}

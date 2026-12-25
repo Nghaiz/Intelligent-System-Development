@@ -1,0 +1,27 @@
+\subsection{Đối chuẩn chéo miền}\label{sec:crossdomain}
+
+Để thử độ bền ngoài miền huấn luyện, XGBoost được huấn luyện trên một bộ rồi chấm trên bộ khác, chỉ với ba đặc trưng chung là tuổi, BMI và đường huyết. Theo Hình~\ref{fig:cross}, mô hình học từ bộ 100 nghìn hồ sơ đạt ROC-AUC 0,924 trên chính miền của nó và còn 0,785 khi sang bộ Pima. Xác suất và ngưỡng hỏng nặng hơn: ECE từ 0,0035 lên 0,32 ở Pima và 0,56 ở Frankfurt, F1 từ 0,58 xuống dưới 0,1, vì tỉ lệ bệnh ở hai bộ này cao hơn nhiều. Một mô hình xếp hạng tốt vẫn có thể báo sai mức nguy cơ ở quần thể mới, nên DiaNexus không dùng xác suất làm kết luận chẩn đoán.
+
+\hinhpdf{ml_crossdomain}{0.62}{ROC-AUC của XGBoost khi huấn luyện ở miền nguồn và chấm ở miền đích}{cross}
+
+\subsection{Phân cấp bệnh võng mạc từ ảnh đáy mắt}\label{sec:vongmac}
+
+Hai mạng tiền huấn luyện trên ImageNet, ResNet-34 \cite{resnet} và EfficientNet-B0 \cite{ch3:tan2019}, được tinh chỉnh trên \SL{data_retina/splits/train/n} ảnh bằng AdamW, tốc độ học 0,0002 giảm dần theo hàm cosine, lô 48 ảnh, tối đa 15 epoch. Lớp bệnh nặng rất hiếm (Hình~\ref{fig:retsamples}), nên mỗi epoch lấy mẫu theo trọng số nghịch đảo căn bậc hai của tần suất. Ảnh huấn luyện được lật, xoay tới 25 độ, phóng tới 10\% và đổi độ sáng, tương phản ngẫu nhiên. Nhãn có thứ tự nặng nhẹ, vì vậy mô hình được chọn theo hệ số Kappa bậc hai (Quadratic Weighted Kappa, QWK), chỉ số phạt nặng khi đoán lệch nhiều cấp:
+\begin{equation}
+  \kappa=1-\frac{\sum_{i,j}w_{ij}O_{ij}}{\sum_{i,j}w_{ij}E_{ij}},\qquad w_{ij}=\frac{(i-j)^2}{(K-1)^2}.
+\end{equation}
+
+\hinhpdf{retina_samples}{1.0}{Ảnh đáy mắt của năm cấp bệnh trong tập dữ liệu}{retsamples}
+
+\begin{table}[!htbp]\centering\caption{Kết quả phân cấp võng mạc, chọn mô hình theo QWK trên tập kiểm định}\label{tab:retina}
+\small\begin{tabular}{@{}lcccc@{}}\toprule
+\textbf{Mô hình} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{QWK kiểm định} & \textbf{QWK kiểm tra}\\\midrule
+ResNet-34 & \SL{retina_results/models/resnet34/test/accuracy} & \SL{retina_results/models/resnet34/test/macro_f1} & \SL{retina_results/models/resnet34/val/qwk} & \SL{retina_results/models/resnet34/test/qwk}\\
+EfficientNet-B0 & \SL{retina_results/models/efficientnet_b0/test/accuracy} & \SL{retina_results/models/efficientnet_b0/test/macro_f1} & \SL{retina_results/models/efficientnet_b0/val/qwk} & \SL{retina_results/models/efficientnet_b0/test/qwk}\\\bottomrule
+\end{tabular}\end{table}
+
+EfficientNet-B0 thắng trên tập kiểm định với khoảng cách nhỏ nên được đưa vào phục vụ (Bảng~\ref{tab:retina}). QWK khoảng 0,69 cho thấy mô hình bắt được thứ tự nặng nhẹ. Điểm yếu nằm ở cấp 1: F1 chỉ \SL{retina_results/models/efficientnet_b0/test/per_class_f1/1}, vì vi phình mạch chỉ chiếm vài điểm ảnh ở độ phân giải này (Hình~\ref{fig:retconf}). Grad-CAM ở Hình~\ref{fig:retcam} chỉ ra vùng ảnh mà mô hình dựa vào.
+
+\hinhpdf{retina_confusion}{0.62}{Ma trận nhầm lẫn của EfficientNet-B0 trên tập kiểm tra}{retconf}
+
+\hinhpdf{retina_gradcam}{1.0}{Grad-CAM trên bốn ảnh kiểm tra}{retcam}

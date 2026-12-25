@@ -1,0 +1,373 @@
+% =====================================================================
+%  Báo cáo Project: Phát triển các hệ thống thông minh
+%  Nguyễn Duy Nghĩa, D23CTPM01, B23DCCN600, Nhóm lớp CT, Nhóm 07
+%  Dựng: python build.py --inline   (một chương: python build.py --chapter N)
+% =====================================================================
+\documentclass[a4paper,12pt,oneside]{extreport}
+
+% --------------------------- Ngôn ngữ & font -------------------------
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Segoe UI}
+\directlua{luaotfload.add_fallback("toanhoc", {"Cambria Math:mode=node;"})}
+\setmonofont{Consolas}[Scale=1.0, RawFeature={fallback=toanhoc}]
+\usepackage{polyglossia}
+\setmainlanguage{vietnamese}
+\gappto\captionsvietnamese{%
+  \renewcommand{\listfigurename}{Danh mục Hình vẽ}%
+  \renewcommand{\listtablename}{Danh mục Bảng biểu}%
+  \renewcommand{\contentsname}{Mục lục}}
+
+% --------------------------- Khổ trang -------------------------------
+\usepackage[a4paper,left=3cm,right=2cm,top=2.2cm,bottom=2.2cm,headheight=20pt]{geometry}
+\usepackage{setspace}
+\setstretch{1.11}
+\setlength{\emergencystretch}{3em}
+
+% --------------------------- Toán học --------------------------------
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{bm}
+
+% --------------------------- Hình & bảng -----------------------------
+\usepackage{graphicx}
+\graphicspath{{assets/}{figures/}}
+\usepackage{booktabs,longtable,array,tabularx,multirow}
+\usepackage{float}
+% Hình/bảng của các macro \hinhpdf, \hinhtikz, \bang... thả trôi [!htbp] để không để lại nửa trang trống;
+% placeins chặn chúng trôi sang mục (section) khác.
+\usepackage[section,above,below]{placeins}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{5}
+\setlength{\textfloatsep}{12pt plus 3pt minus 3pt}
+\setlength{\intextsep}{10pt plus 3pt minus 2pt}
+\setlength{\floatsep}{10pt plus 3pt minus 2pt}
+% Trang chỉ chứa hình/bảng/mã: xếp từ đầu trang thay vì căn giữa theo chiều dọc
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{14pt plus 2fil}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\usepackage[table,dvipsnames]{xcolor}
+\usepackage[font=small,labelfont=normalfont,labelsep=colon,skip=6pt]{caption}
+% \phu{...}: phần giải thích của chú thích, in dưới hình hoặc bảng nhưng không đưa vào danh mục
+\DeclareRobustCommand{\phu}[1]{#1}
+\usepackage{subcaption}
+\usepackage{adjustbox}
+\usepackage{makecell}
+\renewcommand{\cellset}{\renewcommand{\arraystretch}{0.95}}
+
+% --------------------------- Danh sách -------------------------------
+\usepackage{enumitem}
+\setlist[itemize]{topsep=4pt,itemsep=4pt,parsep=0pt,leftmargin=2.4em}
+\setlist[enumerate]{topsep=4pt,itemsep=4pt,parsep=0pt,leftmargin=2.4em}
+
+% --------------------------- Màu & tiêu đề ---------------------------
+\definecolor{ptitblue}{HTML}{123A75}
+\definecolor{ptitred}{HTML}{C00000}
+\definecolor{softgray}{HTML}{F2F4F7}
+
+\definecolor{tieude}{HTML}{262626}
+\usepackage{titlesec}
+% Chương: số chương dồn phải, tên chương nằm giữa hai đường kẻ
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{ptitblue}}
+  {\filleft\Large\chaptertitlename\ \thechapter}{4pt}
+  {{\titlerule[0.8pt]}\vspace{7pt}\filright\LARGE}[\vspace{5pt}{\titlerule[0.8pt]}]
+\titleformat{name=\chapter,numberless}[display]
+  {\normalfont\bfseries\color{ptitblue}}{}{0pt}
+  {{\titlerule[0.8pt]}\vspace{7pt}\filright\LARGE}[\vspace{5pt}{\titlerule[0.8pt]}]
+\titlespacing*{\chapter}{0pt}{0pt}{24pt}
+\titleformat{\section}{\normalfont\Large\bfseries\color{ptitblue}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries\color{tieude}}{\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}{\normalfont\bfseries\color{tieude}}{}{0pt}{}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+\makeatletter\renewcommand{\@pnumwidth}{2.1em}\renewcommand{\@tocrmarg}{3em}\makeatother
+
+% --------------------------- Đầu trang / chân trang ------------------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\fancyhead[L]{\footnotesize\itshape Nhóm lớp: CT \textbar{} Nhóm: 07 -- Nguyễn Duy Nghĩa}
+\fancyhead[R]{\footnotesize\itshape Project: Hệ đa tác tử DiaNexus}
+\fancyfoot[C]{\thepage}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}\renewcommand{\footrulewidth}{0pt}}
+
+% --------------------------- Tài liệu tham khảo ----------------------
+\usepackage[backend=biber,style=numeric,sorting=none,maxbibnames=3,doi=false,isbn=false,eprint=false]{biblatex}
+\renewcommand*{\bibfont}{\footnotesize\setstretch{1.0}}
+\setlength{\bibitemsep}{0pt}
+\DeclareLanguageMapping{vietnamese}{english}
+\addbibresource{refs/refs.bib}
+
+% --------------------------- TikZ / pgfplots -------------------------
+\input{preamble/tikzstyle}
+% Lượt kiểm tra (build.py --chapter N) định nghĩa \kiemtranhanh: vẽ hình tại chỗ, không externalize.
+\ifdefined\kiemtranhanh\AtBeginDocument{\tikzexternaldisable\let\tikzexternalenable\relax}\fi
+
+% --------------------------- Mã nguồn --------------------------------
+\usepackage[most]{tcolorbox}
+\tcbuselibrary{external}
+\tcbset{shield externalize}
+\usepackage{minted}
+\setminted{fontsize=\fontsize{9}{10.8}\selectfont,linenos,numbersep=5pt,breaklines,baselinestretch=1.0,tabsize=4}
+\usemintedstyle{friendly}
+\AddToHook{env/MintedVerbatim/begin}{\expandafter\def\csname PYG@tok@err\endcsname{}} % bộ tô màu Cypher không biết $tham_số
+\renewcommand{\listingscaption}{Đoạn mã}
+\renewcommand{\listoflistingscaption}{Danh mục Đoạn mã nguồn}
+\counterwithin{listing}{chapter}
+% \maNguon{bài.module__ten}{chú thích}: đoạn mã trên nền xám, ngắt trang được, chú thích đặt dưới.
+% build.py trích nguyên văn hàm, lớp, phương thức hoặc hằng <ten> từ mã nguồn đã chạy.
+\newtcolorbox{nenma}{breakable, enhanced, colback=softgray, colframe=black!35, boxrule=0.4pt, sharp corners,
+  left=14pt, right=3pt, top=2pt, bottom=2pt, before skip=6pt, after skip=2pt}
+\newcommand{\chuthichma}[2]{\nopagebreak\begingroup\captionsetup{type=listing,position=bottom,skip=3pt}%
+  \caption{#2}\label{code:#1}\endgroup\par\medskip}
+\newcommand{\maNguon}[2]{\begin{nenma}\inputminted{python}{code/#1.py}\end{nenma}\chuthichma{#1}{#2}}
+\let\maDai\maNguon
+% \maTep{ngôn ngữ}{tệp trong code/}{chú thích}{nhãn}: mã không phải Python (cypher, sparql)
+\newcommand{\maTep}[4]{\begin{nenma}\inputminted{#1}{code/#2}\end{nenma}\chuthichma{#4}{#3}}
+\newcommand{\maTruyVan}[2]{\maTep{sparql}{sparql_q#1.rq}{#2}{sparql#1}}
+
+% --------------------------- Liên kết --------------------------------
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true, linkcolor=ptitblue, citecolor=ptitblue,
+  urlcolor=ptitblue, filecolor=ptitblue,
+  pdftitle={Báo cáo Project: Phát triển các hệ thống thông minh},
+  pdfauthor={Nguyễn Duy Nghĩa — B23DCCN600 — Nhóm lớp CT — Nhóm 07},
+  pdfsubject={Phát triển các Hệ thống Thông minh},
+  bookmarksnumbered=true
+}
+\usepackage{bookmark}
+\usepackage{xurl}
+\usepackage{microtype}
+
+% --------------------------- Lệnh riêng ------------------------------
+\usepackage{etoolbox}
+\usepackage{needspace}
+% \needspace gốc luôn chèn \penalty-100 nên TeX hay ngắt trang ngay trước câu hỏi, để trống cuối trang.
+% Bản này chỉ ngắt khi phần còn lại của trang thật sự không đủ chỗ.
+\renewcommand{\needspace}[1]{\par\begingroup\dimen0=#1\relax\dimen2=\pagegoal\advance\dimen2-\pagetotal
+  \ifdim\dimen0>\dimen2 \ifdim\dimen2>0pt \vfil\break\fi\fi\endgroup}
+% đề mục không nằm trơ ở cuối trang
+\AddToHook{cmd/section/before}{\needspace{8\baselineskip}}
+\AddToHook{cmd/subsection/before}{\needspace{6\baselineskip}}
+\newcommand{\nhanxet}[1]{\par\smallskip\noindent\textbf{Nhận xét:} #1\par\smallskip}
+\newtcolorbox{phathien}[1]{
+  breakable,
+  colback=softgray, colframe=ptitblue, boxrule=0.7pt, arc=2pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+  fonttitle=\bfseries\sffamily, title={#1}
+}
+\newtcolorbox{dinhnghia}[1]{
+  breakable, colback=cBlue!5, colframe=cBlue!70!black, boxrule=0.7pt, arc=2pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt, fonttitle=\bfseries\sffamily, title={#1}
+}
+\newtcolorbox{luuy}[1]{
+  breakable, colback=cOrange!7, colframe=cOrange!80!black, boxrule=0.7pt, arc=2pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt, fonttitle=\bfseries\sffamily, title={#1}
+}
+% Hộp kết quả chạy chương trình (đầu ra console) — nội dung là văn bản thô do kịch bản ghi.
+\newtcolorbox{ketqua}[1]{
+  breakable, colback=black!3, colframe=cSlate, boxrule=0.6pt, arc=2pt, fontupper=\small\ttfamily,
+  left=6pt, right=6pt, top=4pt, bottom=4pt, fonttitle=\bfseries\sffamily, title={#1}
+}
+% Vết suy luận tác tử (Ch.5, Ch.7): mỗi bước một nhãn màu và đoạn treo lề.
+\newtcolorbox{vetsuyluan}[1]{
+  breakable, colback=white, colframe=ptitblue, boxrule=0.8pt, arc=3pt,
+  left=6pt, right=6pt, top=5pt, bottom=5pt, fontupper=\small,
+  fonttitle=\bfseries\sffamily, title={#1}
+}
+\newcommand{\vetNhan}[2]{\colorbox{#1}{\makebox[1.9cm][c]{\textcolor{white}{\sffamily\bfseries\footnotesize #2}}}}
+\newcommand{\vetBuoc}[3]{\par\noindent\hangindent=2.45cm\hangafter=1\makebox[2.45cm][l]{\vetNhan{#1}{#2}}#3\par\vspace{2pt}}
+
+\newcommand{\vetCauHoi}[1]{\vetBuoc{ptitblue}{CÂU HỎI}{\textit{#1}}}
+\newcommand{\vetThought}[1]{\vetBuoc{cIndigo}{THOUGHT}{#1}}
+\newcommand{\vetAction}[4]{\vetBuoc{cOrange!90!black}{ACTION}{\texttt{#1}(\,#4\,)}}
+\newcommand{\vetObs}[1]{\vetBuoc{cTeal!85!black}{OBSERV.}{{\footnotesize #1}}}
+\newcommand{\vetVerify}[4]{\vetBuoc{cRed}{VERIFY}{trích dẫn hợp lệ: #1; trung thực số học: #2; dùng \textbf{#3}}}
+\newcommand{\vetDong}[1]{\par\noindent #1\par}
+% \taicho{\hinhpdf...}: ghim hình tại chỗ thay vì thả trôi, dùng khi hình trôi thành trang riêng gần trống.
+\newcommand{\vitri}{!htbp}
+\newcommand{\taicho}[1]{{\renewcommand{\vitri}{H}#1}}
+\newcommand{\mohinh}{\edef\lenhmo{\noexpand\begin{figure}[\vitri]}\lenhmo\centering}
+% \hinhpdf{tệp}{rộng}{chú thích}{nhãn}: hình dữ liệu trong figures/ (.pdf hoặc .png).
+\newcommand{\hinhpdf}[4]{%
+  \mohinh
+  \IfFileExists{figures/#1.pdf}{\includegraphics[width=#2\linewidth]{#1.pdf}}%
+    {\IfFileExists{figures/#1.png}{\includegraphics[width=#2\linewidth]{#1.png}}%
+    {\fbox{\parbox[c][3cm][c]{0.8\linewidth}{\centering chưa vẽ: \detokenize{#1}}}\PackageWarning{solieu}{Thieu so lieu 'fig/#1'}}}
+  \caption{#3}\label{fig:#4}
+  \end{figure}}
+\newcommand{\ronghai}{0.49}
+% \haihinh{tệp1}{chú thích 1}{tệp2}{chú thích 2}{chú thích chung}{nhãn}: hai hình nửa trang cạnh nhau (a), (b).
+\newcommand{\haihinh}[6]{%
+  \mohinh
+  \begin{subfigure}[t]{\ronghai\linewidth}\centering\includegraphics[width=\linewidth]{#1}\caption{#2}\end{subfigure}\hfil
+  \begin{subfigure}[t]{\ronghai\linewidth}\centering\includegraphics[width=\linewidth]{#3}\caption{#4}\end{subfigure}
+  \caption{#5}\label{fig:#6}
+  \end{figure}}
+% \hinhtikz{tệp}{chú thích}{nhãn}: sơ đồ TikZ trong tikz/, co theo bề rộng trang nếu cần.
+\newcommand{\rongtikz}{1}
+\newcommand{\hinhtikz}[3]{%
+  \mohinh
+  \begin{adjustbox}{max width=\rongtikz\linewidth}\hinh{#1}\end{adjustbox}
+  \caption{#2}\label{fig:#3}
+  \end{figure}}
+% \anhUI{tệp}{chú thích}{nhãn}: ảnh chụp Web App khung desktop (assets/ui/<tệp>.png).
+\newcommand{\anhUI}[3]{%
+  \mohinh
+  \IfFileExists{assets/ui/#1.png}{\fbox{\includegraphics[width=0.97\linewidth,height=0.36\textheight,keepaspectratio]{ui/#1.png}}}%
+    {\fbox{\parbox[c][4cm][c]{0.9\linewidth}{\centering chưa chụp: \detokenize{#1}}}\PackageWarning{solieu}{Thieu so lieu 'ui/#1'}}
+  \caption{#2}\label{fig:#3}
+  \end{figure}}
+% \haiUI{tệp1}{chú thích 1}{tệp2}{chú thích 2}{chú thích chung}{nhãn}: hai ảnh Web App cạnh nhau.
+\newcommand{\haiUI}[6]{%
+  \mohinh
+  \begin{subfigure}[t]{0.49\linewidth}\centering\fbox{\includegraphics[width=0.97\linewidth]{ui/#1.png}}\caption{#2}\end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\linewidth}\centering\fbox{\includegraphics[width=0.97\linewidth]{ui/#3.png}}\caption{#4}\end{subfigure}
+  \caption{#5}\label{fig:#6}
+  \end{figure}}
+% \anhMobile{tệp}{chú thích}{nhãn}: ảnh chụp khung điện thoại 390 px, đặt trong khung máy vẽ bằng TikZ.
+\newcommand{\khungdienthoai}[1]{%
+  \begin{tikzpicture}
+    \node[inner sep=0pt] (s) {\includegraphics[height=6.6cm]{ui/#1.png}};
+    \begin{scope}[on background layer]
+      \draw[line width=5pt, rounded corners=18pt, draw=black!85, fill=black!85]
+        ([shift={(-0.35,-0.75)}]s.south west) rectangle ([shift={(0.35,0.75)}]s.north east);
+    \end{scope}
+    \fill[black!60, rounded corners=2pt] ([yshift=0.38cm]s.north) ++(-0.9,-0.07) rectangle ++(1.8,0.14);
+    \draw[black!50, line width=1.2pt] ([yshift=-0.38cm]s.south) circle (0.22);
+  \end{tikzpicture}}
+\newcommand{\anhMobile}[3]{%
+  \mohinh
+  \IfFileExists{assets/ui/#1.png}{\tikzexternaldisable\khungdienthoai{#1}\tikzexternalenable}%
+    {\fbox{\parbox[c][4cm][c]{0.5\linewidth}{\centering chưa chụp: \detokenize{#1}}}\PackageWarning{solieu}{Thieu so lieu 'ui/#1'}}
+  \caption{#2}\label{fig:#3}
+  \end{figure}}
+% \bang{tệp}{chú thích}{nhãn}: bảng do scripts/chN_tables.py sinh trong generated/.
+\newcommand{\bang}[3]{%
+  \begin{table}[!htbp]\centering\caption{#2}\label{tab:#3}
+  \IfFileExists{generated/#1.tex}%
+    {{\small\setlength{\tabcolsep}{4.5pt}\begin{adjustbox}{max width=\linewidth}\input{generated/#1}\end{adjustbox}}%
+     \IfFileExists{generated/#1_note.tex}{\par\smallskip{\footnotesize\input{generated/#1_note}\par}}{}}%
+    {\fbox{chưa sinh bảng: \detokenize{#1}}\PackageWarning{solieu}{Thieu so lieu 'tab/#1'}}
+  \end{table}}
+
+% --------------------------- Phần Examination ------------------------
+% \cauhoi{N}: khung xanh in nguyên văn câu hỏi N. \begin{traloi} ... \end{traloi}: khung trả lời ngay dưới.
+\input{preamble/questions}
+\definecolor{hoiVien}{HTML}{5284D6}\definecolor{hoiNen}{HTML}{EEF4FF}\definecolor{hoiTieuDe}{HTML}{DEE9FB}\definecolor{hoiChu}{HTML}{183A76}
+\definecolor{dapVien}{HTML}{CC5860}\definecolor{dapNen}{HTML}{FFF3F4}\definecolor{dapChu}{HTML}{7A1C26}
+\newtcolorbox{khungcauhoi}[1]{enhanced, colback=hoiNen, colframe=hoiVien, boxrule=0.5pt, leftrule=2.8pt, arc=2pt,
+  left=9pt, right=7pt, top=4pt, bottom=4pt, before skip=9pt, after skip=1pt, fontupper=\fontsize{11}{13.8}\selectfont\color{hoiChu},
+  colbacktitle=hoiTieuDe, coltitle=hoiChu, fonttitle=\fontsize{11}{13.8}\selectfont\bfseries, titlerule=0.4pt, toptitle=1pt, bottomtitle=1pt, title={#1}}
+\newcommand{\cauhoi}[1]{\needspace{7\baselineskip}\phantomsection
+  \begin{khungcauhoi}{Question #1}\label{q:#1}\csname examtext@#1\endcsname\end{khungcauhoi}\nopagebreak}
+\newtcolorbox{traloi}{enhanced, breakable, colback=dapNen, colframe=dapVien, boxrule=0.5pt, leftrule=2.8pt, arc=2pt,
+  left=9pt, right=7pt, top=5pt, bottom=5pt, before skip=1pt, after skip=8pt, coltext=dapChu, fontupper=\fontsize{11}{13.8}\selectfont,
+  before upper={\setstretch{1.03}\hypersetup{linkcolor=dapChu,citecolor=dapChu}\setlist[itemize]{topsep=4pt,itemsep=4.5pt,parsep=0pt,leftmargin=1.5em}%
+    \setlist[enumerate]{topsep=4pt,itemsep=4.5pt,parsep=0pt,leftmargin=1.7em}\textbf{Trả lời:}\ \ignorespaces}}
+% bảng nhỏ đặt ngay trong câu trả lời, không thả trôi, không đánh số
+\newenvironment{bangthi}{\par\smallskip\begin{center}\small\renewcommand{\arraystretch}{1.1}}{\end{center}\par\smallskip}
+
+% Số liệu: \SL{tệp/khoá/.../lá}, sinh tự động từ src/Project 01/outputs/metrics/*.json bởi build.py.
+\newcommand{\defSL}[2]{\expandafter\def\csname sl@#1\endcsname{#2}}
+\newcommand{\SL}[1]{\ifcsname sl@#1\endcsname\csname sl@#1\endcsname\else
+  \PackageWarning{solieu}{Thieu so lieu '#1'}\textbf{??}\fi}
+\input{generated/so_lieu}
+
+\renewcommand{\arraystretch}{1.16}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+% \chuong{N}: chèn chapters/chN.tex; ở lượt kiểm tra một chương chỉ chèn đúng chương đó.
+\newcommand{\chuong}[1]{\ifdefined\chuongkiemtra\ifnum\chuongkiemtra=#1\relax\input{chapters/ch#1}\fi
+  \else\input{chapters/ch#1}\fi}
+
+\begin{document}
+
+\ifdefined\chuongkiemtra\else
+% =====================================================================
+%  TRANG BÌA (mẫu Assignment 04: khung lùi 6,5 mm, nội dung đặt tuyệt đối trong khung)
+% =====================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\tikzexternaldisable
+\begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=north west, inner sep=0pt] at ([xshift=6.5mm,yshift=-6.5mm]current page.north west)
+    {\includegraphics[width=197mm,height=284mm]{cover-frame.png}};
+  \node[anchor=north, inner sep=0pt, text width=161mm, align=center]
+    at ([yshift=-(6.5mm+20mm+6mm)]current page.north) {%
+    {\bfseries\fontsize{16}{23}\selectfont HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG\\
+     KHOA CÔNG NGHỆ THÔNG TIN 1\par}
+    \vspace{3mm}
+    \rule{45mm}{0.5pt}\par
+    \vspace{14mm}
+    \includegraphics[height=42mm]{ptit-logo.png}\par
+    \vspace{13mm}
+    {\bfseries\fontsize{18}{26}\selectfont BÁO CÁO PROJECT\\
+     PHÁT TRIỂN CÁC HỆ THỐNG THÔNG MINH\par}
+    \vspace{6mm}
+    {\bfseries\fontsize{14.5}{22}\selectfont NGHIÊN CỨU, THIẾT KẾ VÀ TRIỂN KHAI HỆ ĐA TÁC TỬ\\
+     KẾT HỢP NEO4J, HYBRID GRAPHRAG VÀ HỌC SÂU\\
+     HỖ TRỢ SÀNG LỌC, TƯ VẤN VÀ QUẢN LÝ BỆNH ĐÁI THÁO ĐƯỜNG\\
+     (DIANEXUS)\par}
+    \vspace{12mm}
+    {\fontsize{13.5}{17}\selectfont
+     \renewcommand{\arraystretch}{1.45}
+     \begin{tabular}{@{}p{52mm}l@{}}
+       \textbf{Họ và tên:}            & Nguyễn Duy Nghĩa \\
+       \textbf{Mã sinh viên:}         & B23DCCN600 \\
+       \textbf{Lớp:}                  & D23CTPM01 \\
+       \textbf{Nhóm:}                 & Nhóm lớp CT, Nhóm 07 \\
+       \textbf{Giảng viên hướng dẫn:} & PGS.TS Trần Đình Quế \\
+     \end{tabular}\par}};
+  \node[anchor=south, inner sep=0pt] at ([yshift=6.5mm+10mm+14mm]current page.south)
+    {\bfseries\fontsize{13}{18}\selectfont Hà Nội -- 2026};
+\end{tikzpicture}
+\tikzexternalenable
+\null
+\end{titlepage}
+
+% =====================================================================
+%  DANH MỤC
+% =====================================================================
+\pagenumbering{roman}
+\setcounter{page}{1}
+{\setstretch{1.0}\tableofcontents}
+\cleardoublepage
+\begingroup\renewcommand{\phu}[1]{}\setstretch{1.0}
+\listoffigures
+\cleardoublepage
+\listoftables
+\listoflistings
+\endgroup
+\cleardoublepage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\fi
+
+% =====================================================================
+%  PHẦN THÂN
+% =====================================================================
+\chuong{0}
+\chuong{1}
+\chuong{2}
+\chuong{3}
+\chuong{4}
+\chuong{5}
+
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{Tài liệu tham khảo}
+{\sloppy\printbibliography[title={Tài liệu tham khảo}]}
+
+\end{document}

@@ -1,0 +1,54 @@
+\section{Dữ liệu huấn luyện và phân tích khám phá}\label{sec:dulieu}
+
+\subsection{Các nguồn dữ liệu}
+
+Hệ thống dùng năm bộ dữ liệu bảng (Bảng~\ref{tab:nguon}) và một bộ ảnh đáy mắt. Mỗi bộ trả lời một câu hỏi khác nhau nên được giữ riêng, không gộp nhãn.
+
+\begin{table}[!htbp]\centering\caption{Năm bộ dữ liệu bảng sau khi làm sạch}\label{tab:nguon}
+\small\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}lrrrrl@{}}\toprule
+\textbf{Bộ dữ liệu} & \textbf{Dòng thô} & \textbf{Dòng sạch} & \textbf{Cột} & \textbf{Dương (\%)} & \textbf{Bài toán}\\\midrule
+Hồ sơ có xét nghiệm & \SL{data_summary/patients_lab/rows_raw} & \SL{data_summary/patients_lab/rows_clean} & \SL{data_summary/patients_lab/n_columns} & \SL{data_summary/patients_lab/positive_ratePct} & Dự đoán khi có xét nghiệm\\
+Khảo sát CDC BRFSS & \SL{data_summary/brfss/rows_raw} & \SL{data_summary/brfss/rows_clean} & \SL{data_summary/brfss/n_columns} & \SL{data_summary/brfss/positive_ratePct} & Sàng lọc, học tăng cường\\
+130 bệnh viện Hoa Kỳ & \SL{data_summary/hospital/rows_raw} & \SL{data_summary/hospital/rows_clean} & \SL{data_summary/hospital/n_columns} & \SL{data_summary/hospital/positive_ratePct} & Tái nhập viện trong 30 ngày\\
+Pima Indians & \SL{data_summary/pima/rows_raw} & \SL{data_summary/pima/rows_clean} & \SL{data_summary/pima/n_columns} & \SL{data_summary/pima/positive_ratePct} & Đối chuẩn chéo miền\\
+Frankfurt & \SL{data_summary/frankfurt/rows_raw} & \SL{data_summary/frankfurt/rows_clean} & \SL{data_summary/frankfurt/n_columns} & \SL{data_summary/frankfurt/positive_ratePct} & Đối chuẩn chéo miền\\\bottomrule
+\end{tabular}\end{table}
+
+\begin{itemize}
+  \item \textbf{Hồ sơ có xét nghiệm:} 100.000 hồ sơ gồm tuổi, giới, BMI, tăng huyết áp, bệnh tim, hút thuốc, HbA1c và đường huyết \cite{mustafa2023diabetes}. Đây là bộ duy nhất có đủ hai xét nghiệm.
+  \item \textbf{Khảo sát BRFSS:} 21 câu hỏi sức khỏe tự khai \cite{ch2:ds_cdc}, phù hợp với người chưa xét nghiệm.
+  \item \textbf{130 bệnh viện:} các lần nhập viện của người bệnh đái tháo đường trong mười năm \cite{strack}, dùng để ước lượng khả năng tái nhập viện.
+  \item \textbf{Pima và Frankfurt:} hai bộ nhỏ cùng lược đồ \cite{pima}, dùng để thử mô hình trên quần thể khác.
+  \item \textbf{Ảnh đáy mắt:} \SL{data_retina/splits/train/n} ảnh huấn luyện, \SL{data_retina/splits/val/n} ảnh kiểm định và \SL{data_retina/splits/test/n} ảnh kiểm tra, cỡ \SL{data_retina/image_size}$\times$\SL{data_retina/image_size}, chia năm cấp bệnh võng mạc \cite{retina_ds}.
+\end{itemize}
+
+\subsection{Làm sạch và chống rò rỉ}
+
+\begin{itemize}
+  \item \textbf{Dòng trùng:} bộ có xét nghiệm có \SL{data_summary/patients_lab/duplicates_raw} dòng trùng. Nếu giữ lại, một hồ sơ có thể nằm ở cả tập huấn luyện và tập kiểm tra. Bộ BRFSS bỏ \SL{data_summary/brfss/dropped_duplicates} dòng, tỉ lệ dương tăng từ \SL{data_summary/brfss/positive_rate_rawPct}\% lên \SL{data_summary/brfss/positive_ratePct}\% vì các dòng trùng chủ yếu thuộc lớp âm.
+  \item \textbf{Giá trị thiếu trá hình:} Pima và Frankfurt ghi số 0 cho chỉ số không đo, riêng insulin của Pima có \SL{data_summary/pima/zero_as_missing/insulin} dòng. Các số 0 này được đổi thành giá trị thiếu.
+  \item \textbf{Ca không thể tái nhập viện:} \SL{data_summary/hospital/dropped_dead_or_hospice} lần xuất viện do tử vong hoặc chuyển chăm sóc cuối đời bị loại.
+  \item \textbf{Chia theo bệnh nhân:} \SL{data_summary/hospital/rows_clean} lần nhập viện chỉ thuộc về \SL{data_summary/hospital/patients} người, nên bộ này được chia theo mã bệnh nhân. Số người xuất hiện ở hai tập là \SL{data_summary/hospital/patient_overlap_between_splits}.
+\end{itemize}
+
+\subsection{Phân tích khám phá dữ liệu}
+
+Ở bộ có xét nghiệm chỉ \SL{data_summary/patients_lab/positive_ratePct}\% hồ sơ dương tính. Một mô hình luôn đoán “không mắc” đã đạt accuracy trên 91\%, nên việc chọn mô hình dựa trên PR-AUC và F1. HbA1c và đường huyết cũng là hai cột tương quan mạnh nhất với nhãn (Hình~\ref{fig:edalabel}), và tách hai lớp rõ hơn tuổi và BMI (Hình~\ref{fig:edahist}).
+
+\haihinh{data_label_balance.pdf}{Tỉ lệ người bệnh trong từng bộ}{data_lab_corr.pdf}{Tương quan giữa các cột}{Tỉ lệ nhãn dương và tương quan giữa các cột của bộ có xét nghiệm}{edalabel}
+
+\hinhpdf{ml_eda_hist}{1.0}{Phân phối tuổi, BMI, HbA1c và đường huyết theo nhãn}{edahist}
+
+Hình~\ref{fig:ratetest} giải thích vì sao hai xét nghiệm mạnh như vậy. Khi HbA1c từ 6,8\% hoặc đường huyết từ 220 mg/dL trở lên, mọi hồ sơ đều mang nhãn bệnh. Khi HbA1c từ 5,0\% hoặc đường huyết từ 100 mg/dL trở xuống thì không hồ sơ nào mang nhãn bệnh. Ở khoảng giữa, tỉ lệ bệnh gần như phẳng, quanh 8 đến 9\%. Nhãn của bộ dữ liệu gần như theo ngưỡng, nên ROC-AUC cao ở phần sau phản ánh việc mô hình tìm lại ngưỡng đó. Cũng vì vậy, người có HbA1c 6,5\% có thể bị mô hình báo nguy cơ thấp dù đã chạm ngưỡng chẩn đoán. Hệ thống xử lý tình huống này bằng luật đối chiếu ngưỡng ở Mục~\ref{sec:dacta}.
+
+\hinhpdf{data_lab_rate_by_test}{0.92}{Tỉ lệ đái tháo đường theo từng mức HbA1c và đường huyết}{ratetest}
+
+Tuổi và BMI cho xu hướng giống nhau trên hai nguồn độc lập (Hình~\ref{fig:age}). Trong khảo sát BRFSS, sức khỏe tự đánh giá và huyết áp cao tương quan mạnh nhất với bệnh (Hình~\ref{fig:brfsscorr}), tức là vài câu hỏi đơn giản đã mang nhiều thông tin. Sàng lọc thích ứng dựa trên nhận xét này.
+
+\haihinh{data_rate_by_age.pdf}{Theo nhóm tuổi}{data_rate_by_bmi.pdf}{Theo BMI}{Tỉ lệ đái tháo đường theo tuổi và BMI trên hai nguồn dữ liệu}{age}
+
+\hinhpdf{data_brfss_corr}{0.86}{Mười đặc trưng tương quan mạnh nhất với nhãn trong khảo sát BRFSS}{brfsscorr}
+
+Với bài toán tái nhập viện, số lần nằm viện trong năm trước là tín hiệu rõ nhất, còn chẩn đoán chính tạo chênh lệch ít (Hình~\ref{fig:readmit}).
+
+\hinhpdf{data_hospital_readmit}{0.92}{Tỉ lệ tái nhập viện dưới 30 ngày theo số lần nội trú và chẩn đoán chính}{readmit}

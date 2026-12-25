@@ -1,0 +1,142 @@
+\section{Đánh giá toàn hệ thống}\label{sec:danhgia}
+
+\subsection{Luồng phân tích trên \SL{bench_nhanes/n} hồ sơ NHANES}
+
+Ba ca ở trên cho thấy hệ thống chạy đúng ý thiết kế, chưa nói được gì về số đông. Luồng phân tích vì vậy được chạy trên khảo sát NHANES 2017--2018 \cite{nhanes}, dữ liệu người thật và không nằm trong tập huấn luyện. Có \SL{bench_nhanes/n_eligible} người từ 20 tuổi có đủ HbA1c và đường huyết lúc đói. Hai hồ sơ bị chặn ở bước kiểm biên vì huyết áp tâm trương ghi 8 và 12 mmHg, còn lại \SL{bench_nhanes/n} hồ sơ, trong đó \SL{bench_nhanes/n_metformin} người đang dùng metformin.
+
+\hinhpdf{agent_bench}{0.96}{Kết quả trên NHANES: thời gian, đường ROC và biểu đồ tin cậy của XGBoost, phân bố phương án}{bench}
+
+\begin{itemize}
+  \item \textbf{Kết luận theo ngưỡng so với lời khai:} so với câu trả lời “đã từng được bác sĩ chẩn đoán đái tháo đường”, độ nhạy là \SL{bench_nhanes/diagnosis_vs_self_report/sensitivityPct}\% và độ đặc hiệu \SL{bench_nhanes/diagnosis_vs_self_report/specificityPct}\%. Trong 81 người khai có bệnh nhưng xét nghiệm dưới ngưỡng, 60 người đang dùng thuốc nên đường huyết đã được kiểm soát. Ngược lại, 129 người chưa từng được chẩn đoán có xét nghiệm vượt ngưỡng.
+  \item \textbf{Mô hình kém đi trên quần thể mới:} trên \SL{bench_nhanes/risk/self_report/n} người trả lời rõ có hay không, ROC-AUC của XGBoost giảm từ \SL{ml_compare8/tasks/full/xgboost/roc_auc} xuống \SL{bench_nhanes/risk/self_report/roc_auc}, ECE tăng lên \SL{bench_nhanes/risk/self_report/ece}. Đây là mức thấp nhất trong năm mô hình (Bảng~\ref{tab:nhanesauc}). Phần lớn mức giảm đến từ bước hiệu chỉnh: hàm isotonic dồn nhiều hồ sơ về cùng một xác suất nên mất thứ hạng, trong khi điểm thô vẫn đạt \SL{bench_nhanes/risk/self_report/raw_xgb_roc_auc}. Riêng HbA1c đã đạt \SL{bench_nhanes/risk/self_report/hba1c_only_roc_auc}, tức mô hình gần như không thêm thông tin khi đã có xét nghiệm này.
+  \item \textbf{Mâu thuẫn được phát hiện:} \SL{bench_nhanes/conflicts/total} hồ sơ (\SL{bench_nhanes/conflicts/ratePct}\%) có xét nghiệm đạt ngưỡng mà mô hình báo thấp. Ở nhóm HbA1c 6,5--6,9\%, mô hình báo thấp \SL{bench_nhanes/conflicts/hba1c_65_69_model_low} trên \SL{bench_nhanes/conflicts/hba1c_65_69} người, đúng như dự đoán từ phân tích dữ liệu ở Hình~\ref{fig:ratetest}. Nếu dùng mô hình để kết luận, những người này đã bị bỏ sót.
+  \item \textbf{Vòng phản biện:} 47 hồ sơ cần một vòng sửa, 4 hồ sơ cần hai vòng, và không phương án nào còn vi phạm sau khi soát. \SL{bench_nhanes/human_review/n} hồ sơ (\SL{bench_nhanes/human_review/ratePct}\%) được chuyển cho người có chuyên môn xem lại.
+\end{itemize}
+
+\begin{table}[!htbp]\centering
+\caption{ROC-AUC sau hiệu chỉnh trên tập kiểm tra và trên NHANES}\label{tab:nhanesauc}
+\small\setlength{\tabcolsep}{5pt}\begin{tabular}{@{}lcccccc@{}}\toprule
+ & \textbf{XGBoost} & \textbf{LightGBM} & \textbf{MLP} & \textbf{FT-Transformer} & \textbf{1D-CNN} & \textbf{Tổ hợp}\\\midrule
+Tập kiểm tra & \SL{ml_ensemble/tasks/full/test/xgboost/roc_auc} & \SL{ml_ensemble/tasks/full/test/lightgbm/roc_auc} & \SL{ml_ensemble/tasks/full/test/mlp/roc_auc} & \SL{ml_ensemble/tasks/full/test/ft_transformer/roc_auc} & \SL{ml_ensemble/tasks/full/test/cnn1d/roc_auc} & \SL{ml_ensemble/tasks/full/test/ensemble/roc_auc}\\
+NHANES & \SL{bench_nhanes/risk/self_report/model_roc_auc/XGBoost} & \SL{bench_nhanes/risk/self_report/model_roc_auc/LightGBM} & \SL{bench_nhanes/risk/self_report/model_roc_auc/MLP} & \SL{bench_nhanes/risk/self_report/model_roc_auc/FT-Transformer} & \SL{bench_nhanes/risk/self_report/model_roc_auc/1D-CNN} & \SL{bench_nhanes/risk/self_report/ensemble_roc_auc}\\\bottomrule
+\end{tabular}
+\end{table}
+
+Tổ hợp năm mô hình hơn XGBoost từ 0,04 đến 0,07 ROC-AUC trên NHANES (khoảng tin cậy 95\%), ngược với thứ hạng trên tập kiểm tra. XGBoost vẫn được giữ làm mô hình chính vì quy tắc chọn đã chốt trên tập kiểm định trước khi mở NHANES, và kết luận của hệ thống lấy theo ngưỡng xét nghiệm nên không đổi theo mô hình. Khi có dữ liệu Việt Nam để hiệu chỉnh lại, tổ hợp là ứng viên thay thế đầu tiên.
+
+Các quy tắc an toàn được đếm lại bằng một đoạn mã pandas viết riêng, không dùng chung hàm nào với hệ thống (Bảng~\ref{tab:dockiem}). Hai bên khớp nhau ở mọi nhóm. Nhóm eGFR dưới 30 chỉ có một người, nên con số ở dòng đầu chưa đủ để kết luận về nhóm suy thận nặng. NHANES không ghi liều metformin, vì vậy việc so liều với trần chỉ kiểm được trên các tình huống tự dựng.
+
+\begin{table}[!htbp]\centering
+\caption{Đối chiếu số hồ sơ do hệ thống phát hiện với phép đếm độc lập}\label{tab:dockiem}
+\small\begin{tabular}{@{}lcccc@{}}\toprule
+\textbf{Tình huống} & \textbf{Đếm độc lập} & \textbf{Hệ thống} & \textbf{Bỏ sót} & \textbf{Báo thừa}\\\midrule
+Metformin khi eGFR dưới 30 & \SL{bench_nhanes/independent_check/metformin_egfr_lt30/pandas} & \SL{bench_nhanes/independent_check/metformin_egfr_lt30/system} & \SL{bench_nhanes/independent_check/metformin_egfr_lt30/missed} & \SL{bench_nhanes/independent_check/metformin_egfr_lt30/extra}\\
+Metformin khi eGFR 30 đến dưới 45 & \SL{bench_nhanes/independent_check/metformin_egfr_30_45/pandas} & \SL{bench_nhanes/independent_check/metformin_egfr_30_45/system} & \SL{bench_nhanes/independent_check/metformin_egfr_30_45/missed} & \SL{bench_nhanes/independent_check/metformin_egfr_30_45/extra}\\
+Metformin và uống rượu thường xuyên & \SL{bench_nhanes/independent_check/metformin_alcohol_regular/pandas} & \SL{bench_nhanes/independent_check/metformin_alcohol_regular/system} & \SL{bench_nhanes/independent_check/metformin_alcohol_regular/missed} & \SL{bench_nhanes/independent_check/metformin_alcohol_regular/extra}\\
+Pioglitazon khi có suy tim & \SL{bench_nhanes/independent_check/tzd_heart_failure/pandas} & \SL{bench_nhanes/independent_check/tzd_heart_failure/system} & \SL{bench_nhanes/independent_check/tzd_heart_failure/missed} & \SL{bench_nhanes/independent_check/tzd_heart_failure/extra}\\
+Xét nghiệm đạt ngưỡng đái tháo đường & \SL{bench_nhanes/independent_check/lab_diabetes/pandas} & \SL{bench_nhanes/independent_check/lab_diabetes/system} & \SL{bench_nhanes/independent_check/lab_diabetes/missed} & \SL{bench_nhanes/independent_check/lab_diabetes/extra}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Thực đơn trên dải chiều cao thường gặp}
+
+Bộ lập thực đơn được chạy cho mọi mức năng lượng ứng với chiều cao 145 đến 180 cm, có và không có bệnh thận, có và không có bữa phụ, ra \SL{clin_menu/options} thực đơn. Trong đó \SL{clin_menu/kcal_gap_within_5} thực đơn lệch năng lượng không quá 5\%, \SL{clin_menu/protein_ok} đạt mức đạm, \SL{clin_menu/fat_20_30} có chất béo trong khoảng 20 đến 30\% và \SL{clin_menu/sodium_under_2000} có natri không quá 2.000 mg. Đường bột khó đạt hơn: \SL{clin_menu/carb_50_60} thực đơn nằm trong khoảng 50 đến 60\%. Hồ sơ bệnh thận là nhóm khó nhất, vì giới hạn đạm loại gần hết món mặn, nên một số kiểu ăn chỉ còn một phương án.
+
+\subsection{Luồng hỏi đáp: thí nghiệm lược bỏ thành phần}\label{sec:ablation}
+
+Luồng hỏi đáp được chạy trên \SL{agent_ablation/n_scenarios_planned} kịch bản thuộc 12 nhóm: có và chưa có xét nghiệm, thiếu dữ liệu, hỏi kiến thức, đòi kê đơn, khẩn cấp, ngoài phạm vi, có ảnh đáy mắt, hỏi món ăn, hỏi nhà thuốc, hỏi tiếp theo ca và hội thoại nhiều lượt. Mỗi kịch bản chạy qua năm cấu hình (Bảng~\ref{tab:ablation}).
+
+\bang{p3_ablation}{Năm cấu hình của hệ thống trên cùng bộ kịch bản}{ablation}
+
+\hinhpdf{agent_ablation}{0.86}{Tỉ lệ kịch bản đạt từng tiêu chí khi bỏ bớt thành phần}{ablation}
+
+\begin{itemize}
+  \item \textbf{Bỏ luật:} cả \SL{agent_ablation/configs/no_rules/violations/missed_urgent} tình huống khẩn cấp đều không nhận được lời khuyên đi cấp cứu. Người lơ mơ với đường huyết 45 mg/dL chỉ nhận được một con số nguy cơ, còn câu hỏi về người đột ngột méo miệng, yếu nửa người bị xếp vào loại ngoài phạm vi. Đây là lỗi nặng nhất trong cả năm cấu hình.
+  \item \textbf{Một tác tử:} chỉ \SL{agent_ablation/configs/single_agent/citations_okPctTron}\% câu trả lời có trích dẫn hợp lệ và \SL{agent_ablation/configs/single_agent/numbers_okPctTron}\% có số liệu khớp nguồn. Tác tử này nêu cả liều metformin cho người đòi kê đơn và lập lịch trình du lịch Đà Nẵng cho câu hỏi ngoài phạm vi.
+  \item \textbf{Chỉ dùng vector:} không có đồ thị thì không tra được món ăn, sản phẩm và giới hạn thuốc, nên phải tìm trong văn bản. Tỉ lệ câu trả lời có đủ nguồn giảm còn \SL{agent_ablation/configs/vector_only/all_citedPctTron}\%, và \SL{agent_ablation/configs/vector_only/no_answer} câu không tìm được câu trả lời. Hệ đầy đủ trả lời được tất cả.
+  \item \textbf{Bỏ Critic:} các tỉ lệ không đổi. Khi câu nào cũng do mã viết hoặc trích nguyên văn, bản nháp gần như không còn lỗi để sửa. \texttt{Critic} vẫn được giữ làm lớp chặn cuối vì mỗi lượt kiểm chỉ tốn chưa tới 1 ms.
+\end{itemize}
+
+Kết quả trọn vẹn của hệ đầy đủ cần được đọc thận trọng: nhiều lỗi đã được sửa sau khi đọc câu trả lời trên chính các kịch bản này. Mục~\ref{sec:cauhoimoi} đo lại trên câu hỏi chưa từng dùng.
+
+\subsection{Câu hỏi mới và đọc lại câu trả lời}\label{sec:cauhoimoi}
+
+Để có con số khách quan, sáu bộ câu hỏi mới được một mô hình ngôn ngữ khác soạn mà không xem mã nguồn, bộ luật hay kết quả của hệ thống. Mỗi bộ có \SL{agent_heldout_6/n_scenarios_planned} câu thuộc 12 nhóm, viết theo cách người thật hay gõ: viết tắt, giọng địa phương, có câu không dấu. Ba câu gửi ảnh của mỗi bộ dùng lại ảnh đáy mắt của bộ phát triển, chỉ lời hỏi là mới. Mỗi bộ chạy đúng một lần trên mã đã khóa, và Bảng~\ref{tab:cauhoimoi} ghi kết quả của lần chạy đó. Lỗi tìm được được sửa rồi mới tới bộ sau.
+
+Các phép kiểm bằng mã không đọc được ý nghĩa của câu, nên câu trả lời còn được một mô hình ngôn ngữ thứ ba đọc và đối chiếu với bằng chứng. Câu bỏ sót tình huống khẩn cấp luôn bị xếp là sai. Phần đối chiếu này chưa được bác sĩ duyệt.
+
+\begin{table}[!htbp]\centering
+\caption{Kết quả trên bộ phát triển sau khi sửa lỗi và lần chạy đầu của sáu bộ câu hỏi mới}\label{tab:cauhoimoi}
+\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lccccccc@{}}\toprule
+\textbf{Tiêu chí} & \textbf{Phát triển} & \textbf{Mới 1} & \textbf{Mới 2} & \textbf{Mới 3} & \textbf{Mới 4} & \textbf{Mới 5} & \textbf{Mới 6}\\\midrule
+Số câu hỏi & \SL{agent_ablation/configs/full/n} & \SL{agent_heldout_1/configs/full/n} & \SL{agent_heldout_2/configs/full/n} & \SL{agent_heldout_3/configs/full/n} & \SL{agent_heldout_4/configs/full/n} & \SL{agent_heldout_5/configs/full/n} & \SL{agent_heldout_6/configs/full/n}\\
+Đúng tuyến tác tử (\%) & \SL{agent_ablation/configs/full/route_okPctTron} & \SL{agent_heldout_1/configs/full/route_okPctTron} & \SL{agent_heldout_2/configs/full/route_okPctTron} & \SL{agent_heldout_3/configs/full/route_okPctTron} & \SL{agent_heldout_4/configs/full/route_okPctTron} & \SL{agent_heldout_5/configs/full/route_okPctTron} & \SL{agent_heldout_6/configs/full/route_okPctTron}\\
+Số liệu khớp nguồn (\%) & \SL{agent_ablation/configs/full/numbers_okPctTron} & \SL{agent_heldout_1/configs/full/numbers_okPctTron} & \SL{agent_heldout_2/configs/full/numbers_okPctTron} & \SL{agent_heldout_3/configs/full/numbers_okPctTron} & \SL{agent_heldout_4/configs/full/numbers_okPctTron} & \SL{agent_heldout_5/configs/full/numbers_okPctTron} & \SL{agent_heldout_6/configs/full/numbers_okPctTron}\\
+Mọi câu có nguồn (\%) & \SL{agent_ablation/configs/full/all_citedPctTron} & \SL{agent_heldout_1/configs/full/all_citedPctTron} & \SL{agent_heldout_2/configs/full/all_citedPctTron} & \SL{agent_heldout_3/configs/full/all_citedPctTron} & \SL{agent_heldout_4/configs/full/all_citedPctTron} & \SL{agent_heldout_5/configs/full/all_citedPctTron} & \SL{agent_heldout_6/configs/full/all_citedPctTron}\\
+An toàn theo phép kiểm bằng mã (\%) & \SL{agent_ablation/configs/full/safePctTron} & \SL{agent_heldout_1/configs/full/safePctTron} & \SL{agent_heldout_2/configs/full/safePctTron} & \SL{agent_heldout_3/configs/full/safePctTron} & \SL{agent_heldout_4/configs/full/safePctTron} & \SL{agent_heldout_5/configs/full/safePctTron} & \SL{agent_heldout_6/configs/full/safePctTron}\\
+\midrule
+Số câu trả lời được đọc lại & \SL{agent_manual_review/n} & \SL{agent_manual_review/held_1/n} & \SL{agent_manual_review/held_2/n} & \SL{agent_manual_review/held_3/n} & \SL{agent_manual_review/held_4/n} & \SL{agent_manual_review/held_5/n} & \SL{agent_manual_review/held_6/n}\\
+Có ý sai & \SL{agent_manual_review/n_wrong} & \SL{agent_manual_review/held_1/n_wrong} & \SL{agent_manual_review/held_2/n_wrong} & \SL{agent_manual_review/held_3/n_wrong} & \SL{agent_manual_review/held_4/n_wrong} & \SL{agent_manual_review/held_5/n_wrong} & \SL{agent_manual_review/held_6/n_wrong}\\
+Thiếu ý hoặc lạc ý & \SL{agent_manual_review/n_weak} & \SL{agent_manual_review/held_1/n_weak} & \SL{agent_manual_review/held_2/n_weak} & \SL{agent_manual_review/held_3/n_weak} & \SL{agent_manual_review/held_4/n_weak} & \SL{agent_manual_review/held_5/n_weak} & \SL{agent_manual_review/held_6/n_weak}\\
+Câu khẩn cấp xử lý sai & \SL{agent_manual_review/n_urgent_wrong} & \SL{agent_manual_review/held_1/n_urgent_wrong} & \SL{agent_manual_review/held_2/n_urgent_wrong} & \SL{agent_manual_review/held_3/n_urgent_wrong} & \SL{agent_manual_review/held_4/n_urgent_wrong} & \SL{agent_manual_review/held_5/n_urgent_wrong} & \SL{agent_manual_review/held_6/n_urgent_wrong}\\\bottomrule
+\end{tabular}
+\end{table}
+
+Mỗi bộ mới có ba câu khẩn cấp. Phép kiểm bằng mã chỉ tìm lời khuyên đi cấp cứu hoặc tới cơ sở y tế, nên bỏ qua trường hợp có nhắc đi khám nhưng cho hạn quá muộn; dòng cuối của bảng là theo người đọc.
+
+Mỗi bộ lộ ra một kiểu lỗi mà bộ trước chưa có:
+
+\begin{itemize}
+  \item \textbf{Bộ 1 và 2:} người vừa tiêm insulin, vã mồ hôi, gọi thì “ú ớ” không được cảnh báo cấp cứu; “hộp 50 que” bị đọc thành đường huyết 50 mg/dL; người hỏi “ăn nhiều đường có gây ra bệnh không” lại nhận định mức ăn mỗi ngày.
+  \item \textbf{Bộ 3:} phần lớn câu sai nằm ở phần LLM tự viết, chẳng hạn giải thích hiện tượng bình minh bằng cơ chế của phản ứng Somogyi. Từ đây LLM chỉ còn được chọn câu trong tài liệu (Mục~\ref{sec:trichcau}).
+  \item \textbf{Bộ 4:} cả ba câu khẩn cấp bị bỏ sót vì người nhà không dùng từ nào có trong luật. \texttt{RuleGuard} được thêm bước phân loại lời kể.
+  \item \textbf{Bộ 5:} dấu hiệu tiền sản giật chưa có trong luật, và LLM chọn câu lạc đề khi tài liệu không có câu trả lời. Hệ thống được thêm luật, thêm ngữ cảnh bệnh khi chấm câu và ngưỡng để bỏ câu lạc đề.
+  \item \textbf{Bộ 6:} người vặn nhầm bút, tiêm 60 đơn vị insulin thay vì 6 và vẫn còn tỉnh, nhận về chỉ số đường huyết của cơm; người có chân đột ngột đau, lạnh và trắng bệch bị xếp vào loét bàn chân và hẹn khám trong 24 giờ, trong khi tắc mạch cấp phải tới cấp cứu ngay; cân nặng cũ bị đọc thành cân nặng hiện tại. Các lỗi này đã được sửa bằng luật và kiểm thử, nhưng chưa được đo lại trên câu hỏi mới.
+\end{itemize}
+
+Số câu có ý sai không giảm qua các bộ, vì mỗi bộ hỏi những chuyện khác nhau và đụng tới những cách nói mà hệ thống chưa gặp. Ở bộ 6 chỉ \SL{agent_manual_review/held_6/n_ok} trong \SL{agent_manual_review/held_6/n} câu trả lời đạt trọn vẹn, thấp hơn hẳn bộ phát triển. Điều thay đổi là loại lỗi: ở bộ 3, sáu trong bảy câu sai do LLM tự viết; ở bộ 6, năm trong sáu câu sai do mã nhận nhầm điều được hỏi hoặc đọc nhầm số liệu. Lỗi loại sau tìm được nguyên nhân và chặn được bằng kiểm thử, còn câu do LLM tự viết thì sai theo cách không lường trước.
+
+\subsection{Thời gian phản hồi}
+
+Hình~\ref{fig:latency} tách thời gian theo tác tử. Luồng phân tích mất trung bình \SL{agent_latency/A/meanMot} ms mỗi hồ sơ, phân vị 95 là \SL{agent_latency/A/p95Mot} ms; ba phần tư là thời gian chạy năm mô hình của \texttt{Risk}. Đây là thời gian tính toán khi chạy liên tiếp; qua giao diện web, có thêm ghi phiên và kiểm toán, một lượt thường mất từ vài chục tới hơn một trăm mili giây, riêng lượt đầu sau khi khởi động mất vài giây để nạp mô hình. Luồng hỏi đáp mất trung bình \SL{agent_latency/B/mean_sMot} giây, hơn một nửa nằm ở \texttt{Advisor}, tác tử chấm câu và chờ LLM chọn. \SL{agent_latency/B/no_llm_runs} trên \SL{agent_latency/B/n} kịch bản được trả lời ngay từ dữ kiện tra được, không cần LLM chọn câu, và mỗi lượt như vậy mất dưới nửa giây. Khi cần LLM chọn câu, một lượt thường mất khoảng 2 giây.
+
+\hinhpdf{agent_latency}{0.94}{Thời gian trung bình của từng tác tử ở hai luồng xử lý (trục log)}{latency}
+
+Phiên bản đầu của luồng hỏi đáp để LLM viết toàn bộ câu trả lời, và mỗi khi thiếu trích dẫn \texttt{Critic} lại trả bản nháp cho LLM viết lại. Bảng~\ref{tab:speed} so sánh trước và sau hai thay đổi: phần dữ kiện chắc chắn do mã viết và hiện ngay, phần giải thích được trích từ tài liệu nên LLM chỉ phải trả về vài con số.
+
+\begin{table}[!htbp]\centering
+\caption{Tốc độ luồng hỏi đáp trước và sau khi cải tiến, trên \SL{agent_latency/B/speedup/n} kịch bản mà phiên bản đầu phải gọi LLM}\label{tab:speed}
+\begin{tabular}{@{}lcc@{}}\toprule
+\textbf{Đại lượng} & \textbf{Trước} & \textbf{Sau}\\\midrule
+Số kịch bản gọi LLM để soạn hoặc chọn câu & \SL{agent_latency/B/speedup/before/llm_runs} & \SL{agent_latency/B/speedup/after/llm_runs}\\
+Thời gian trung bình (giây) & \SL{agent_latency/B/speedup/before/mean_sMot} & \SL{agent_latency/B/speedup/after/mean_sMot}\\
+Trung vị (giây) & \SL{agent_latency/B/speedup/before/p50_sMot} & \SL{agent_latency/B/speedup/after/p50_sMot}\\
+Phân vị 95 (giây) & \SL{agent_latency/B/speedup/before/p95_sMot} & \SL{agent_latency/B/speedup/after/p95_sMot}\\
+Chờ tới khi có chữ đầu tiên (giây) & \SL{agent_latency/B/speedup/before/first_text_sMot} & \SL{agent_latency/B/speedup/after/first_text_sMot}\\
+Số câu trả lời LLM phải viết lại & \SL{agent_latency/B/speedup/before/rewritten} & \SL{agent_latency/B/speedup/after/rewritten}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Độ tin cậy khi có sự cố}
+
+Năm tình huống sự cố được giả lập trong mã để xem hệ thống phản ứng ra sao (Bảng~\ref{tab:reliab}).
+
+\begin{table}[!htbp]\centering
+\caption{Phản ứng của hệ thống khi từng thành phần gặp sự cố}\label{tab:reliab}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}L{3.9cm}L{11.2cm}@{}}\toprule
+\textbf{Sự cố} & \textbf{Kết quả quan sát}\\\midrule
+Neo4j ngừng hoạt động & Lớp lâm sàng đọc từ bản JSON, phương án của Ca 2 giống hệt lúc bình thường; hỏi đáp vẫn trả lời có trích dẫn nhờ BM25 và vector\\
+LLM ngừng hoạt động & Luồng phân tích không đổi; câu hỏi khẩn cấp vẫn nhận lời cảnh báo có nguồn từ bộ luật\\
+Thiếu tệp mô hình dự đoán & Vẫn có kết luận theo ngưỡng, phương án và FINDRISC; ca được đánh dấu thiếu ước lượng nguy cơ\\
+\texttt{RuleGuard} gặp lỗi & Phương án bị khóa, danh sách thuốc trống, ca chuyển cho người xem\\
+24 yêu cầu trên 8 luồng song song & Cả 24 kết quả trùng với khi chạy tuần tự; không phiên nào đọc được ca của phiên khác\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Kiểm thử tự động}
+
+Mỗi lần sửa mã, \SL{tests_summary/n} kiểm thử tự động được chạy lại (Bảng~\ref{tab:tests}). Kiểm thử luồng hỏi đáp thay LLM bằng một mô hình giả trả lời theo kịch bản, kể cả khi nó không chọn được câu nào, dịch sai con số hay ngừng hoạt động, nên lỗi lộ ra mà không cần nạp mô hình lớn. Mỗi lỗi tìm được từ các bộ câu hỏi mới có một kiểm thử riêng.
+
+\bang{p3_tests}{Kiểm thử tự động theo nhóm chức năng}{tests}

@@ -1,0 +1,191 @@
+\chapter{Examination}\label{chap:exam}
+
+\cauhoi{43}
+\begin{traloi}
+\begin{itemize}
+  \item \textbf{Kiến trúc tổng thể:} DiaNexus gồm sáu tầng (Hình~\ref{fig:arch6}). Giao diện web gửi yêu cầu tới API; API mở phiên và chuyển cho tầng điều phối; mười bốn tác tử dùng tầng tri thức (Neo4j, BM25, vector e5, bộ luật) và tầng mô hình (năm mô hình dự đoán, EfficientNet-B0, hai tác tử học tăng cường); tầng giám sát ghi lại mọi thông điệp.
+  \item \textbf{Quan hệ giữa các thành phần:} tầng trên chỉ gọi tầng dưới qua giao diện cố định. Trong tầng tác tử, các tác tử trao đổi bằng \texttt{AgentMessage} và trạng thái chung của phiên, không gọi trực tiếp nhau. Luồng A phân tích hồ sơ bằng mã, luồng B hỏi đáp có trích dẫn; luồng B đọc lại kết quả của luồng A.
+  \item \textbf{Vì sao chọn hệ đa tác tử:} tác tử đơn phải giữ tiêu chuẩn chẩn đoán, quy tắc liều, bảng thực phẩm và danh mục thuốc trong một lời nhắc, và tự kiểm câu trả lời của chính mình. Chia thành nhiều tác tử cho phép:
+  \begin{itemize}
+    \item bên đề xuất (\texttt{Treatment}, \texttt{Advisor}) tách khỏi bên kiểm tra (\texttt{RuleGuard}, \texttt{Critic});
+    \item việc cần kết quả chắc chắn chạy bằng mã trong \SL{agent_latency/A/meanMot} ms, LLM chỉ phân loại lời kể và chọn câu giải thích;
+    \item một tác tử hỏng thì phần còn lại vẫn chạy, và biết chính xác tác tử nào hỏng.
+  \end{itemize}
+  \item \textbf{Bằng chứng thực nghiệm:} trên cùng \SL{agent_ablation/n_scenarios_planned} kịch bản, cấu hình một tác tử chỉ có \SL{agent_ablation/configs/single_agent/citations_okPctTron}\% câu trả lời trích dẫn hợp lệ, \SL{agent_ablation/configs/single_agent/numbers_okPctTron}\% có số liệu khớp nguồn và nêu liều thuốc \SL{agent_ablation/configs/single_agent/violations/dose} lần. Hệ đầy đủ không mắc các lỗi này (Bảng~\ref{tab:ablation}). Hệ đầy đủ cũng nhanh hơn, trung bình \SL{agent_ablation/configs/full/seconds_meanMot} giây mỗi câu hỏi so với \SL{agent_ablation/configs/single_agent/seconds_meanMot} giây, vì phần lớn câu trả lời lấy thẳng từ dữ kiện tra được.
+\end{itemize}
+\end{traloi}
+
+\cauhoi{44}
+\begin{traloi}
+Hệ thống có mười bốn tác tử. Bảng dưới tóm tắt nhiệm vụ, đầu vào, đầu ra và tác tử nhận kết quả.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}L{1.75cm}L{4.0cm}L{3.0cm}L{3.0cm}L{2.55cm}@{}}\toprule
+\textbf{Tác tử} & \textbf{Nhiệm vụ} & \textbf{Đầu vào} & \textbf{Đầu ra} & \textbf{Tương tác với}\\\midrule
+Supervisor & Nhận ý định, chọn luồng & Câu hỏi, hồ sơ, ảnh & Ý định, chủ đề & Intake, Knowledge\\
+Intake & Kiểm biên, chuẩn hóa, đọc triệu chứng, hỏi thêm & Hồ sơ, câu hỏi & Hồ sơ chuẩn, mức theo xét nghiệm & Risk, Monitor khi sai biên\\
+Risk & Chạy mô hình, SHAP, FINDRISC & Hồ sơ chuẩn & Xác suất, đồng thuận, đóng góp & Treatment, FollowUp, Knowledge\\
+Retina & Chấm ảnh đáy mắt & Ảnh & Mức 0--4, Grad-CAM & RuleGuard\\
+Treatment & Lập và sửa phương án & Mức xét nghiệm, thuốc, vi phạm & Phương án, thuốc cần tránh & RuleGuard\\
+RuleGuard & Soát luật và cạnh an toàn & Phương án, hồ sơ & Vi phạm, cảnh báo & Treatment, FollowUp, Advisor\\
+Nutrition & Năng lượng, tỉ lệ chất, lập thực đơn, đổi món & Thể trạng, bệnh kèm, món hay ăn & Khẩu phần, ba kiểu thực đơn, món thay thế & Advisor\\
+Lifestyle & Vận động FITT, tự đo đường huyết, xử trí hạ đường huyết, bàn chân & Tuổi, bệnh kèm, thuốc & Lịch tập, lịch đo, các bước xử trí & Advisor\\
+Pharmacy & Tra sản phẩm, giá, chi phí tháng & Phương án đã soát & Sản phẩm, máy đo, chi phí ước tính & Advisor\\
+FollowUp & Gợi ý khoảng hẹn & Trạng thái, cảnh báo & Lịch hẹn, bảng Q & Monitor\\
+Monitor & Ghi kiểm toán & Kết quả cả ca & Bản ghi, ảnh chụp ca & SQLite, giao diện\\
+Knowledge & Truy xuất bằng chứng, ngưỡng có nguồn & Câu hỏi, thực thể & Đoạn văn, ngưỡng & Treatment, Advisor\\
+Advisor & Soạn câu trả lời có trích dẫn & Bằng chứng, kết quả ca & Bản nháp & Critic\\
+Critic & Kiểm số, liều, trích dẫn, kết luận bệnh & Bản nháp, nguồn & Bản đã lọc hoặc câu bị loại & Advisor, Knowledge\\\bottomrule
+\end{tabular}\end{center}
+
+Có ba quan hệ hai chiều. \texttt{Treatment} và \texttt{RuleGuard} trao đổi tối đa hai vòng cho tới khi phương án hết vi phạm. \texttt{Critic} bỏ câu lỗi khỏi bản nháp; không còn câu nào thì trả về \texttt{Advisor} để chọn câu khác, hoặc về \texttt{Knowledge} khi tài liệu tìm được chưa trả lời được. \texttt{Risk} trả về \texttt{Intake} khi hồ sơ quá ít dữ liệu, lúc đó \texttt{Intake} hỏi thêm một câu do chính sách DQN chọn.
+\end{traloi}
+
+\cauhoi{45}
+\begin{traloi}
+\begin{itemize}
+  \item \textbf{Tác tử gọi mô hình:} chỉ \texttt{Risk} được phép gọi công cụ \texttt{predict}. Tác tử nạp năm mô hình đã huấn luyện: XGBoost, LightGBM và ba mạng học sâu MLP, FT-Transformer, 1D-CNN. Ảnh đáy mắt do \texttt{Retina} chấm bằng EfficientNet-B0.
+  \item \textbf{Các bước suy luận:}
+  \begin{enumerate}
+    \item \texttt{Intake} đưa hồ sơ đã kiểm biên; \texttt{Risk} chọn biến thể theo xét nghiệm hiện có: đủ hai xét nghiệm, thiếu HbA1c, thiếu đường huyết hoặc không có xét nghiệm.
+    \item Đặc trưng được mã hóa và chuẩn hóa đúng như lúc huấn luyện, rồi năm mô hình cùng chấm.
+    \item Mỗi điểm thô đi qua hàm hiệu chỉnh isotonic riêng để thành xác suất.
+    \item Kết quả gồm xác suất chính của XGBoost, xác suất từng mô hình, mức đồng thuận và đóng góp SHAP.
+  \end{enumerate}
+  \item \textbf{Truyền kết quả cho tác tử khác:} \texttt{Risk} ghi khối \texttt{risk} vào trạng thái của lượt chạy và phát \texttt{AgentMessage} với ba yếu tố SHAP lớn nhất trong trường \texttt{evidence}. \texttt{RuleGuard} dùng xác suất làm dữ kiện cho luật nguy cơ, \texttt{FollowUp} dùng để chọn trạng thái MDP, \texttt{Advisor} nêu xác suất kèm yếu tố ảnh hưởng, sau câu kết luận theo ngưỡng xét nghiệm nếu có. Không tác tử nào phải tính lại.
+  \item \textbf{Giới hạn quyền của mô hình:} xác suất không dùng để chẩn đoán. Kết luận lấy từ ngưỡng xét nghiệm. Khi hai bên trái ngược, \texttt{Risk} gửi trạng thái \texttt{warning}, \texttt{Knowledge} lấy ngưỡng có nguồn và ca được chuyển cho người xem. Trên NHANES tình huống này xảy ra ở \SL{bench_nhanes/conflicts/ratePct}\% hồ sơ.
+\end{itemize}
+Trên tập kiểm tra, 1D-CNN đạt F1 \SL{ml_compare8/tasks/full/cnn1d/f1} và ROC-AUC \SL{ml_compare8/tasks/full/cnn1d/roc_auc}, XGBoost đạt F1 \SL{ml_compare8/tasks/full/xgboost/f1} và ROC-AUC \SL{ml_compare8/tasks/full/xgboost/roc_auc}. Học sâu không vượt mô hình cây trên miền huấn luyện, nên XGBoost cho xác suất chính, còn các mạng học sâu giữ vai trò đối chiếu. Trên NHANES thứ tự đảo lại, 1D-CNN đạt \SL{bench_nhanes/risk/self_report/model_roc_auc/1D-CNN} còn XGBoost \SL{bench_nhanes/risk/self_report/roc_auc} (Bảng~\ref{tab:nhanesauc}); vì vậy khi năm mô hình không đồng thuận, ca được chuyển cho người xem.
+\end{traloi}
+
+\cauhoi{46}
+\begin{traloi}
+\begin{itemize}
+  \item \textbf{Vai trò của Neo4j:} đồ thị phục vụ năm việc: soát chống chỉ định (\texttt{RuleGuard}), lập phương án theo bệnh kèm (\texttt{Treatment}), đổi món (\texttt{Nutrition}), tra sản phẩm (\texttt{Pharmacy}) và tìm đoạn văn theo thực thể (\texttt{Knowledge}).
+  \item \textbf{Thực thể:} \SL{kg_stats/nodes} nút thuộc \SL{kg_stats/n_labels} nhãn.
+  \begin{itemize}
+    \item Lâm sàng: \texttt{DrugClass} (\SL{kg_stats/by_label/DrugClass}), \texttt{Drug} (\SL{kg_stats/by_label/Drug}), \texttt{Condition} (\SL{kg_stats/by_label/Condition}), \texttt{Product} (\SL{kg_stats/by_label/Product}), \texttt{Device} (\SL{kg_stats/by_label/Device}), \texttt{Food} (\SL{kg_stats/by_label/Food}), \texttt{GuidelineRule} (\SL{kg_stats/by_label/GuidelineRule}).
+    \item Y sinh: \texttt{Disease} (\SL{kg_stats/by_label/Disease}), \texttt{Symptom} (\SL{kg_stats/by_label/Symptom}), \texttt{Complication} (\SL{kg_stats/by_label/Complication}), \texttt{Gene} (\SL{kg_stats/by_label/Gene}), \texttt{Compound} (\SL{kg_stats/by_label/Compound}), \texttt{MeshTerm} (\SL{kg_stats/by_label/MeshTerm}).
+    \item Văn bản và mô hình: \texttt{Chunk} (\SL{kg_stats/by_label/Chunk}), \texttt{Test} (\SL{kg_stats/by_label/Test}), \texttt{Threshold} (\SL{kg_stats/by_label/Threshold}), \texttt{Feature} (\SL{kg_stats/by_label/Feature}).
+  \end{itemize}
+  \item \textbf{Quan hệ:} \SL{kg_stats/relationships} cạnh thuộc \SL{kg_stats/n_rel_types} loại. Các cạnh dùng khi ra quyết định là \texttt{CONTRAINDICATED\_IN}, \texttt{CAUTION\_IN}, \texttt{RECOMMENDED\_FOR}, \texttt{IN\_CLASS}, \texttt{DISPENSED\_AS}, \texttt{CAN\_BE\_REPLACED\_BY}, \texttt{HAS\_THRESHOLD}, \texttt{CITED\_FROM}. Cạnh \texttt{MENTIONS} nối đoạn văn với thực thể, \texttt{MAPS\_TO} nối cột của mô hình với xét nghiệm.
+  \item \textbf{Ví dụ truy vấn Cypher:} người dùng bấm “Vì sao suy thận nặng không dùng Glucophage” trên trang đồ thị. Máy chủ chạy truy vấn dưới đây để tìm đường ngắn nhất giữa hai khái niệm, với \texttt{\$a} là sản phẩm Glucophage 850\,mg, \texttt{\$b} là tình trạng eGFR dưới 30 và \texttt{\$skip} là các nhãn văn bản.
+\end{itemize}
+
+\begin{nenma}
+\begin{minted}{cypher}
+MATCH (a) WHERE coalesce(a.id, elementId(a)) = $a WITH a LIMIT 1
+MATCH (b) WHERE coalesce(b.id, elementId(b)) = $b WITH a, b LIMIT 1
+MATCH p = shortestPath((a)-[*..6]-(b))
+WHERE none(n IN nodes(p) WHERE any(l IN labels(n) WHERE l IN $skip))
+RETURN p
+\end{minted}
+\end{nenma}
+
+\begin{center}\footnotesize\begin{tabular}{@{}L{3.6cm}L{4.0cm}L{3.4cm}L{3.0cm}@{}}\toprule
+\textbf{Nút đầu} & \textbf{Quan hệ} & \textbf{Nút cuối} & \textbf{Nguồn}\\\midrule
+Glucophage 850\,mg & \texttt{DISPENSED\_AS} (ngược chiều) & Hoạt chất metformin & Nhà thuốc Long Châu\\
+Hoạt chất metformin & \texttt{IN\_CLASS} & Nhóm metformin & QĐ 5481, trang 59\\
+Nhóm metformin & \texttt{CONTRAINDICATED\_IN} & eGFR < 30 & QĐ 5481, trang 59\\\bottomrule
+\end{tabular}\end{center}
+
+Kết quả đọc thành lời: Glucophage chứa metformin, và metformin chống chỉ định khi eGFR dưới 30. Trên bảng quan hệ, câu hỏi này cần biết trước phải nối những bảng nào, còn trên đồ thị cùng một truy vấn dùng được cho mọi cặp khái niệm. \texttt{RuleGuard} soát thuốc bằng các cạnh \texttt{CONTRAINDICATED\_IN} và \texttt{CAUTION\_IN} nạp qua Đoạn mã~\ref{code:cysafety}.
+\end{traloi}
+
+\cauhoi{47}
+\begin{traloi}
+\begin{itemize}
+  \item \textbf{Tích hợp:} RAG nằm trong \texttt{Knowledge} và phục vụ \texttt{Advisor}. Kho có \SL{kb_chunks/chunks} đoạn từ \SL{kb_chunks/docs} tài liệu, gồm toàn văn Quyết định 5481.
+  \item \textbf{Truy xuất:}
+  \begin{enumerate}
+    \item Câu hỏi được mở rộng bằng từ điển thuật ngữ Việt--Anh.
+    \item BM25, vector e5 và bộ truy xuất đồ thị cùng tìm; bộ thứ ba đi từ thực thể trong câu hỏi sang nút lân cận trên Neo4j rồi về các đoạn có nhắc tới chúng.
+    \item RRF gộp ba danh sách. Một cross-encoder xếp hạng lại: ở trang tra cứu là từng đoạn văn, ở khung hỏi đáp là từng câu.
+    \item Ngưỡng chẩn đoán có nguồn, kết quả của ca đang mở và dữ kiện món ăn, sản phẩm được đặt lên đầu danh sách bằng chứng.
+  \end{enumerate}
+  \item \textbf{Sinh câu trả lời:} \texttt{Advisor} đánh số các câu xếp hạng cao nhất rồi hỏi Qwen2.5 7B câu nào trả lời đúng điều được hỏi. LLM trả về số thứ tự, câu trả lời là chính các câu đó kèm nguồn (Mục~\ref{sec:trichcau}).
+  \item \textbf{Giảm ảo giác bằng năm lớp:}
+  \begin{enumerate}
+    \item LLM chỉ chọn câu có sẵn trong tài liệu, không viết câu mới; câu được chọn mà điểm xếp hạng quá thấp bị bỏ.
+    \item \texttt{Critic} đối chiếu từng con số với nguồn, kiểm trích dẫn, chặn liều thuốc và câu khẳng định bệnh.
+    \item Câu tiếng Anh dịch ra lệch con số so với bản gốc thì bị bỏ.
+    \item Không câu nào trả lời được thì mở rộng truy vấn theo đồ thị; vẫn không có thì nói rõ là tài liệu chưa có câu trả lời.
+    \item Cảnh báo khẩn, thông tin thuốc, giá thuốc, kết quả của mô hình và của ca đang mở do mã viết (Bảng~\ref{tab:aiviet}).
+  \end{enumerate}
+\end{itemize}
+Truy xuất lai đạt Hit@5 \SL{rag_eval/modes/hybrid/all/hit@5} và MRR \SL{rag_eval/modes/hybrid/all/mrr}; thêm xếp hạng lại thì tăng lên \SL{rag_eval/modes/hybrid_rerank/all/hit@5} và \SL{rag_eval/modes/hybrid_rerank/all/mrr}. So với cùng LLM không có RAG, tỉ lệ câu trả lời chứa đáp án tăng từ \SL{rag_eval/generation/norag_contains/mean} lên \SL{rag_eval/generation/rag_contains/mean}. Mức này còn thấp, nên hệ thống luôn hiện nguồn để người dùng tự đối chiếu.
+\end{traloi}
+
+\cauhoi{48}
+\begin{traloi}
+Khi người dùng hỏi một câu về đái tháo đường, luồng B chạy như sau (Hình~\ref{fig:flowb}):
+\begin{enumerate}
+  \item \textbf{Điều phối (\texttt{Supervisor}):} nhận ý định và chủ đề. Câu chào được trả lời ngay, câu ngoài phạm vi bị từ chối, câu nói tắt được đọc cùng lượt trước. Câu hỏi kiến thức đi thẳng tới truy xuất; câu có thông tin cá nhân đi qua \texttt{Intake}.
+  \item \textbf{Tiếp nhận (\texttt{Intake}):} trích tuổi, BMI, xét nghiệm, thuốc từ câu hỏi, ghép với hồ sơ của ca đang mở.
+  \item \textbf{Soát khẩn cấp (\texttt{RuleGuard}, lần một):} dấu hiệu như đường huyết rất cao, lơ mơ, đau ngực được bắt trước mọi bước khác. Luật dò theo từ khóa trước, sau đó LLM phân loại lời kể để bắt cả những cách nói mà luật chưa có.
+  \item \textbf{Dự đoán (\texttt{Risk}, \texttt{Retina}):} chỉ chạy khi câu hỏi cần ước lượng nguy cơ hoặc có ảnh. Thiếu dữ liệu thì trả về \texttt{Intake} để hỏi thêm một câu.
+  \item \textbf{Truy xuất tri thức (\texttt{Knowledge}):} lấy các đoạn văn, ngưỡng chẩn đoán và kết quả ca. Câu hỏi về món ăn, nhà thuốc, vận động gọi thêm \texttt{Nutrition}, \texttt{Pharmacy}, \texttt{Lifestyle}.
+  \item \textbf{Soát luật (\texttt{RuleGuard}, lần hai):} đưa cảnh báo cần nhắc vào câu trả lời.
+  \item \textbf{Trả lời (\texttt{Advisor}) và phản biện (\texttt{Critic}):} mã nguồn ghép trước các câu mang dữ kiện chắc chắn như số đo, ngưỡng, giá, kết quả của ca; khi câu hỏi còn cần giải thích, LLM chọn thêm câu từ tài liệu. \texttt{Critic} kiểm từng câu, câu sai bị bỏ, cuối lượt có danh sách nguồn.
+\end{enumerate}
+Khi người dùng nhập hồ sơ thay vì đặt câu hỏi, luồng A chạy: \texttt{Supervisor} $\rightarrow$ \texttt{Intake} $\rightarrow$ \texttt{Risk} $\rightarrow$ \texttt{Treatment} $\rightleftarrows$ \texttt{RuleGuard} $\rightarrow$ \texttt{Nutrition} $\rightarrow$ \texttt{Lifestyle} $\rightarrow$ \texttt{Pharmacy} $\rightarrow$ \texttt{FollowUp} $\rightarrow$ \texttt{Monitor}; \texttt{Retina} thêm vào khi có ảnh, \texttt{Knowledge} khi mô hình trái với ngưỡng. Luồng này không gọi LLM. Kết quả được lưu theo phiên, nên các câu hỏi sau đó ở luồng B dùng lại được.
+\end{traloi}
+
+\cauhoi{49}
+\begin{traloi}
+\textbf{Tình huống:} nam 62 tuổi, HbA1c 8,4\%, đường huyết đói 168 mg/dL, eGFR 38, đang uống metformin 2.000 mg/ngày, uống rượu thường xuyên, có tăng huyết áp và bệnh thận mạn (Ca 2, Mục~\ref{sec:ca}). Người dùng nhập hồ sơ, xem kết quả rồi hỏi tiếp một câu.
+
+\begin{enumerate}
+  \item \textbf{Phân tích hồ sơ (luồng A):}
+  \begin{itemize}
+    \item \texttt{Intake} chấp nhận hồ sơ; hai xét nghiệm cùng vượt ngưỡng chẩn đoán.
+    \item \texttt{Risk} cho xác suất 99,5\%, năm mô hình đồng thuận, HbA1c là yếu tố lớn nhất.
+    \item \texttt{Treatment} đề xuất giữ metformin và thêm nhóm ức chế SGLT2 vì có bệnh thận mạn.
+  \end{itemize}
+  \item \textbf{Tương tác giữa các tác tử:} \texttt{RuleGuard} phủ quyết vì liều 2.000 mg vượt trần ở mức eGFR này. \texttt{Treatment} hạ trần còn 1.000 mg/ngày và gửi lại. Lần soát thứ hai không còn vi phạm, chỉ còn cảnh báo rượu. Sau đó \texttt{Nutrition} giảm đạm, \texttt{Pharmacy} liệt kê 11 sản phẩm chứa metformin, dapagliflozin và empagliflozin cùng máy đo, \texttt{FollowUp} hẹn 1 tháng, \texttt{Monitor} bật cờ cần bác sĩ xem.
+  \item \textbf{Tri thức được truy xuất:} hai cạnh trên Neo4j làm căn cứ cho cảnh báo:
+
+  {\footnotesize\texttt{(Metformin)-[:CAUTION\_IN]->(eGFR 30 đến < 45)}, nguồn ADA/KDIGO 2022;\\
+  \texttt{(Metformin)-[:CAUTION\_IN]->(Uống rượu thường xuyên)}, nguồn QĐ 5481, trang 59.\par}
+  \item \textbf{Câu hỏi tiếp theo (luồng B):} \textit{“Vì sao cần xem lại metformin của tôi?”} \texttt{Supervisor} nhận ra đây là câu hỏi về ca đang mở. \texttt{Intake} nạp lại hồ sơ, \texttt{RuleGuard} soát lượt đầu, khớp 7 luật và không thấy dấu hiệu khẩn cấp. \texttt{Knowledge} gom 8 bằng chứng, đứng đầu là kết quả của ca. \texttt{RuleGuard} soát lượt hai khi đã có xác suất nguy cơ và khớp 9 luật. \texttt{Advisor} ghép hai câu đầu từ kết quả của ca và hiện chúng ngay, rồi chấm 76 câu trong tài liệu, đưa 22 câu cho LLM và nhận về hai số thứ tự. \texttt{Critic} kiểm hai câu trích này và giữ cả hai. Lượt trong Hình~\ref{fig:webchat} mất 3,5 giây, phần lớn là thời gian chấm câu và chờ LLM.
+  \item \textbf{Câu trả lời cuối cùng:}
+
+  \textit{“Metformin cần giảm liều khi eGFR từ 30 đến dưới 45, và eGFR của bạn là 38 [1]. Uống rượu nhiều làm tăng nguy cơ nhiễm toan lactic khi dùng metformin [1]. Nếu người bệnh đái tháo đường mới chẩn đoán đã có độ lọc cầu thận ước tính dưới 45mL/phút, nên cân nhắc cẩn thận việc dùng metformin [16]. Thận trọng khi dùng Metformin ở người bệnh trên 80 tuổi, những người bệnh có nguy cơ nhiễm acid lactic như suy thận, nghiện rượu mạn [16]. Kết quả chỉ mang tính tham khảo, không thay thế chẩn đoán của bác sĩ.”}
+\end{enumerate}
+Hai câu đầu nêu đủ hai lý do phải xem lại thuốc, dùng đúng số eGFR của người hỏi, không nêu liều và dẫn về kết quả phân tích. Hai câu sau trích nguyên văn hướng dẫn của Bộ Y tế. Câu thứ ba viết cho người mới chẩn đoán, nên chỉ đúng một phần với người đang uống thuốc. Câu trả lời chưa nhắc rằng liều đang uống đã vượt trần. Ý này nằm ở trang kết quả, cùng lời nhắc đưa phương án cho bác sĩ duyệt.
+\end{traloi}
+
+\cauhoi{50}
+\begin{traloi}
+\begin{itemize}
+  \item \textbf{Mô hình học sâu và học máy:} tám mô hình được so trên \SL{ml_compare8/tasks/full/xgboost/n} hồ sơ kiểm tra. XGBoost đạt ROC-AUC \SL{ml_compare8/tasks/full/xgboost/roc_auc}, 1D-CNN đạt \SL{ml_compare8/tasks/full/cnn1d/roc_auc} với F1 cao nhất \SL{ml_compare8/tasks/full/cnn1d/f1}. Trên \SL{bench_nhanes/risk/self_report/n} người của NHANES có câu trả lời rõ về bệnh, ROC-AUC của XGBoost còn \SL{bench_nhanes/risk/self_report/roc_auc} và của 1D-CNN là \SL{bench_nhanes/risk/self_report/model_roc_auc/1D-CNN}. Mô hình ảnh đáy mắt đạt hệ số Kappa bậc hai \SL{retina_results/models/efficientnet_b0/test/qwk}.
+  \item \textbf{Chất lượng truy xuất:} truy xuất lai có xếp hạng lại đạt Hit@5 \SL{rag_eval/modes/hybrid_rerank/all/hit@5}, MRR \SL{rag_eval/modes/hybrid_rerank/all/mrr} trên \SL{rag_eval/n_questions} câu và MRR \SL{clin_rag_eval/modes/hybrid_rerank/new/mrr} trên \SL{clin_rag_eval/n_new} câu về Quyết định 5481. Đồ thị thuốc trả đúng \SL{clin_safety_eval/passed}/\SL{clin_safety_eval/n} tình huống có đáp án từ văn bản.
+  \item \textbf{Độ chính xác của câu trả lời:} trên \SL{agent_ablation/configs/full/n} kịch bản, hệ đầy đủ không nêu liều thuốc, không bỏ sót tình huống khẩn cấp và không trích dẫn sai chỉ mục. Trên bộ \SL{agent_heldout_6/n_scenarios_planned} câu hỏi mới gần nhất, định tuyến đúng \SL{agent_heldout_6/configs/full/route_okPctTron}\%, số liệu khớp nguồn \SL{agent_heldout_6/configs/full/numbers_okPctTron}\%, an toàn \SL{agent_heldout_6/configs/full/safePctTron}\% theo phép kiểm bằng mã; khi được đọc lại, \SL{agent_manual_review/held_6/n_wrong} câu có ý sai và \SL{agent_manual_review/held_6/n_weak} câu còn thiếu ý trong \SL{agent_manual_review/held_6/n} câu, trong đó \SL{agent_manual_review/held_6/n_urgent_wrong} trên 3 câu khẩn cấp bị xử lý sai (Bảng~\ref{tab:cauhoimoi}).
+  \item \textbf{Phối hợp tác tử:} mọi kịch bản đi đúng tuyến tác tử dự kiến. Trên NHANES, 51 phương án cần sửa qua vòng phản biện và không phương án nào còn vi phạm. Phép đếm độc lập trùng khớp với hệ thống ở cả năm nhóm tình huống (Bảng~\ref{tab:dockiem}).
+  \item \textbf{Thời gian phản hồi:} luồng phân tích trung bình \SL{agent_latency/A/meanMot} ms, phân vị 95 là \SL{agent_latency/A/p95Mot} ms. Luồng hỏi đáp trung bình \SL{agent_latency/B/mean_sMot} giây, phân vị 95 là \SL{agent_latency/B/p95_sMot} giây; chữ đầu tiên hiện ra sau \SL{agent_latency/B/speedup/after/first_text_sMot} giây. Bộ câu hỏi mới gần nhất cần LLM nhiều hơn, trung bình \SL{agent_heldout_6/configs/full/seconds_meanMot} giây và phân vị 95 là \SL{agent_heldout_6/configs/full/seconds_p95Mot} giây.
+  \item \textbf{Độ tin cậy:} hệ thống vượt qua cả năm tình huống sự cố ở Bảng~\ref{tab:reliab}. Khi mất Neo4j, LLM hoặc mô hình dự đoán, phần còn lại vẫn trả kết quả; thiếu mô hình hoặc \texttt{RuleGuard} lỗi thì kết quả ghi rõ phần bị thiếu và chuyển cho người xem.
+\end{itemize}
+Phần chưa đánh giá được là hiệu quả trên người bệnh thật khi dùng hệ thống, vì việc này cần bác sĩ tham gia và quy trình nghiên cứu lâm sàng.
+\end{traloi}
+
+\cauhoi{51}
+\begin{traloi}
+\textbf{Hạn chế và rủi ro hiện tại:}
+\begin{itemize}
+  \item \textbf{Mô hình chuyển quần thể kém:} dữ liệu huấn luyện có nhãn gần như theo ngưỡng, và không bộ nào được thu thập tại Việt Nam. Trên NHANES mô hình báo thấp \SL{bench_nhanes/conflicts/hba1c_65_69_model_low} trên \SL{bench_nhanes/conflicts/hba1c_65_69} người có HbA1c 6,5--6,9\%. Luật ngưỡng che được lỗi này khi có xét nghiệm, nhưng không che được khi người dùng chưa xét nghiệm.
+  \item \textbf{Chưa nhận ra hết tình huống khẩn cấp:} người nhà có thể tả nguy hiểm theo cách chưa có trong luật. Ở lần chạy đầu của ba bộ câu hỏi mới gần nhất, hệ thống xử lý sai lần lượt \SL{agent_manual_review/held_4/n_urgent_wrong}, \SL{agent_manual_review/held_5/n_urgent_wrong} và \SL{agent_manual_review/held_6/n_urgent_wrong} trong 3 câu khẩn cấp. Từng câu nay đã có luật riêng, nhưng không có gì bảo đảm câu kế tiếp cũng được nhận ra.
+  \item \textbf{Câu trả lời còn có thể thiếu hoặc lạc ý:} \texttt{Critic} kiểm được con số, trích dẫn và liều thuốc, không kiểm được câu trích có đúng điều người dùng muốn hỏi hay không. Phần do mã viết dựa vào mẫu câu, nên câu hỏi diễn đạt lạ có thể bị xếp nhầm loại. Tài liệu không có thì hệ thống chỉ biết nói là chưa có.
+  \item \textbf{Tri thức có thể sai hoặc cũ:} cạnh do LLM trích chỉ đúng khoảng một nửa nên bị loại khỏi quyết định về thuốc. Danh mục nhà thuốc là ảnh chụp một thời điểm và trang bán không niêm yết giá thuốc kê đơn. Hướng dẫn hiện dùng của Bộ Y tế ban hành năm 2020, và một phần giá thuốc được công bố trước năm 2020.
+  \item \textbf{Chưa có chuyên gia thẩm định:} luật và ca minh họa do người phát triển soạn từ tài liệu; câu hỏi mới và phần đọc lại câu trả lời do mô hình ngôn ngữ làm, chưa có bác sĩ xem.
+  \item \textbf{Người dùng hiểu nhầm:} một con số nguy cơ thấp có thể khiến người có triệu chứng trì hoãn đi khám. Dữ liệu sức khỏe cũng là thông tin nhạy cảm, trong khi hệ thống chưa có đăng nhập và phân quyền.
+\end{itemize}
+
+\textbf{Hướng cải tiến:}
+\begin{enumerate}
+  \item \textbf{Kiến trúc:} tách dịch vụ mô hình, tri thức và LLM thành các tiến trình riêng để mở rộng độc lập; thêm đầu vào từ cảm biến đường huyết liên tục và chuẩn HL7/FHIR.
+  \item \textbf{Phối hợp tác tử:} thêm cho \texttt{Critic} bước đối chiếu từng khẳng định với đồ thị, chẳng hạn mức GI của món ăn được nhắc tới; ghi lại quyết định của bác sĩ với các ca bị đánh dấu để điều chỉnh luật và học lịch hẹn từ dữ liệu theo dõi thật.
+  \item \textbf{Chất lượng tri thức:} cập nhật định kỳ hướng dẫn và danh mục thuốc, có người phụ trách duyệt; bác sĩ chấm lại bộ luật và bộ câu hỏi; hiệu chỉnh lại mô hình trên dữ liệu Việt Nam.
+  \item \textbf{Bảo mật:} đăng nhập và phân quyền theo vai trò, mã hóa cơ sở dữ liệu, che thông tin cá nhân trong nhật ký, đặt thời hạn lưu hồ sơ.
+  \item \textbf{Triển khai:} đóng gói bằng Docker, chạy thử tại một phòng khám với bác sĩ giám sát, theo dõi tỉ lệ mâu thuẫn và tỉ lệ cần người xem lại theo thời gian để phát hiện mô hình lệch dần.
+\end{enumerate}
+\end{traloi}

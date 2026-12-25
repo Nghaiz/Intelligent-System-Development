@@ -1,0 +1,26 @@
+\begin{tikzpicture}[x=1cm,y=1cm, a/.style={hop=#1, minimum width=26mm, minimum height=12mm, font=\small\bfseries}, g/.style={font=\footnotesize, text=black!75, align=center}]
+  \node[a=cSlate, minimum width=22mm] (in) at (1.1,6) {Hồ sơ\\{\normalfont\footnotesize chỉ số, ghi chú}};
+  \node[a=cRed, minimum width=23mm] (su) at (4.2,6) {Supervisor\\{\normalfont\footnotesize chọn luồng}};
+  \node[a=cRed, minimum width=23mm] (it) at (7.3,6) {Intake\\{\normalfont\footnotesize kiểm biên}};
+  \node[a=cOrange] (ri) at (11.6,6) {Risk\\{\normalfont\footnotesize năm mô hình}};
+  \node[a=cPink, minimum width=23mm] (re) at (16.1,6) {Retina\\{\normalfont\footnotesize nếu có ảnh}};
+  \node[a=cTeal] (kn) at (13.9,8.1) {Knowledge\\{\normalfont\footnotesize nếu mâu thuẫn}};
+  \node[a=cRed, minimum height=9mm] (er) at (6.4,3.9) {Dừng, báo ô sai};
+  \node[a=cPurple, minimum width=23mm] (tr) at (16.1,3.0) {Treatment\\{\normalfont\footnotesize phương án}};
+  \node[a=cYellow] (rg) at (10.4,3.0) {RuleGuard\\{\normalfont\footnotesize luật và Neo4j}};
+  \node[a=cGreen] (nu) at (10.4,-0.3) {Nutrition};
+  \node[a=cGreen, minimum width=23mm] (li) at (13.4,-0.3) {Lifestyle};
+  \node[a=cTeal, minimum width=23mm] (ph) at (16.1,-0.3) {Pharmacy};
+  \node[a=cIndigo] (fo) at (6.2,-0.3) {FollowUp\\{\normalfont\footnotesize Q-learning}};
+  \node[a=cSlate] (mo) at (1.9,-0.3) {Monitor\\{\normalfont\footnotesize ghi vết}};
+  \draw[mui] (in) -- (su); \draw[mui] (su) -- (it); \draw[mui] (it) -- node[above, g] {hợp lệ} (ri); \draw[mui] (ri) -- (re); \draw[mui] (re) -- (tr);
+  \draw[muiM=cSlate] (ri.north) |- (kn.west); \draw[muiM=cSlate] (kn.east) -| (re.north);
+  \draw[muiM=cRed] ([xshift=-9mm]it.south) -- node[right, g] {ngoài biên} (er.north);
+  \draw[mui] ([yshift=2.5mm]tr.west) -- node[above, g] {đề xuất} ([yshift=2.5mm]rg.east);
+  \draw[muiM=cRed, dashed] ([yshift=-2.5mm]rg.east) -- node[below=1pt, g, text=cRed!75!black] {vi phạm, sửa lại} ([yshift=-2.5mm]tr.west);
+  \draw[mui] (rg) -- node[left, g, pos=0.55] {đạt hoặc\\đủ hai vòng} (nu);
+  \draw[mui] (nu) -- (li); \draw[mui] (li) -- (ph);
+  \draw[mui] (ph.south) -- ++(0,-0.6) -| (fo.south);
+  \draw[mui] (fo) -- (mo);
+  \draw[muiM=cSlate] (er) -| (mo);
+\end{tikzpicture}

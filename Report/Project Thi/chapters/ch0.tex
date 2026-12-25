@@ -1,0 +1,63 @@
+\chapter*{Lời mở đầu}\addcontentsline{toc}{chapter}{Lời mở đầu}\markboth{Lời mở đầu}{}
+
+\section*{1. Bối cảnh thực tiễn và tính cấp thiết của đề tài}
+
+Theo điều tra STEPwise năm 2015 của Bộ Y tế, 4,1\% người Việt Nam từ 18 đến 69 tuổi mắc đái tháo đường và gần 70\% trong số đó chưa được chẩn đoán \cite{byt5481}. Trên thế giới, Liên đoàn Đái tháo đường Quốc tế ước tính 589 triệu người trưởng thành đang sống với bệnh, hơn bốn phần mười không biết mình mắc bệnh \cite{idf}. Bệnh tiến triển âm thầm, nên nhiều người chỉ phát hiện khi đã có biến chứng ở mắt, thận hoặc tim mạch.
+
+Một hệ thống hỗ trợ sàng lọc và tự chăm sóc vì vậy phải làm được hai việc:
+
+\begin{enumerate}
+  \item \textbf{Phân biệt sàng lọc với chẩn đoán:} người chưa xét nghiệm chỉ nhận được ước lượng nguy cơ và danh sách xét nghiệm nên làm. Hệ thống không khẳng định họ mắc bệnh và không gợi ý thuốc kê đơn.
+  \item \textbf{Kiểm soát an toàn bằng tài liệu có nguồn:} khi đã có xét nghiệm, gợi ý phải bám theo Quyết định 5481/QĐ-BYT, phải xét chức năng thận, bệnh kèm, rượu bia, và phải chỉ ra được căn cứ của từng cảnh báo.
+\end{enumerate}
+
+\section*{2. Giới hạn của tác tử đơn và của phiên bản trước}
+
+Giao toàn bộ công việc cho một mô hình ngôn ngữ lớn dẫn tới bốn vấn đề:
+
+\begin{itemize}
+  \item \textbf{Ảo giác y khoa:} mô hình có thể nêu liều thuốc hoặc khẳng định bệnh mà không có căn cứ, và có thể bỏ sót chống chỉ định như dùng metformin khi eGFR dưới 30.
+  \item \textbf{Không kiểm dữ liệu vào:} nhầm đơn vị đường huyết hoặc đọc “sụt 3 kg” thành cân nặng sẽ làm sai mọi bước sau.
+  \item \textbf{Khó giải thích:} một con số phần trăm không cho biết yếu tố nào đẩy nguy cơ lên, cũng không chỉ ra tài liệu nào chống đỡ lời khuyên.
+  \item \textbf{Thời gian phản hồi dài:} mỗi lần gọi mô hình ngôn ngữ mất vài giây, trong khi phần lớn công việc chỉ là tính toán và tra cứu.
+\end{itemize}
+
+Phiên bản DiaNexus trước đã có tám tác tử, các mô hình dự đoán, đồ thị tri thức và khung hỏi đáp, nhưng chưa trả lời được câu hỏi tiếp theo của người bệnh: cần xét nghiệm gì, phương án nào phù hợp với chức năng thận, ăn món gì thay cho món đang ăn, mua máy đo ở đâu, bao lâu thì khám lại. Phiên bản này bổ sung phần còn thiếu và tách hẳn luồng phân tích khỏi luồng hỏi đáp (Bảng~\ref{tab:sophienban}).
+
+\begin{table}[!htbp]\centering
+\caption{Những thay đổi chính so với phiên bản trước}\label{tab:sophienban}
+\footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}L{3.0cm}L{5.4cm}L{6.9cm}@{}}\toprule
+\textbf{Thành phần} & \textbf{Phiên bản trước} & \textbf{Phiên bản này}\\\midrule
+Tác tử & Tám tác tử, một luồng hỏi đáp & Mười bốn tác tử, thêm luồng phân tích không gọi LLM\\
+Kết quả trả về & Đoạn văn có trích dẫn & Kết luận theo ngưỡng, phương án đã soát, thực đơn, vận động, tự theo dõi, nhà thuốc, chi phí, lịch hẹn\\
+Mô hình nguy cơ & Một mô hình phục vụ & Năm mô hình chạy cùng lúc, có mức đồng thuận\\
+Đồ thị tri thức & 108.749 nút, 902.689 cạnh & Thêm lớp lâm sàng từ Quyết định 5481, nhà thuốc và thực phẩm: \SL{kg_stats/nodes} nút, \SL{kg_stats/relationships} cạnh\\
+Bộ luật & 44 luật cho câu trả lời & \SL{rules_count/n} luật, soát cả phương án thuốc\\
+Câu trả lời & LLM viết tự do, viết lại tối đa hai lần khi thiếu nguồn & Mã viết phần dữ kiện, LLM chọn câu giải thích có sẵn trong tài liệu\\
+Hội thoại & Mỗi câu hỏi độc lập & Nhớ ba lượt trước và ca đang mở\\
+Đánh giá & 48 kịch bản & \SL{agent_ablation/n_scenarios_planned} kịch bản, 216 câu hỏi mới soạn độc lập với mã nguồn, \SL{bench_nhanes/n} hồ sơ NHANES\\
+Kiểm thử tự động & 71 & \SL{tests_summary/n}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{3. Mục tiêu và đóng góp của hệ thống DiaNexus}
+
+\begin{enumerate}
+  \item \textbf{Hệ mười bốn tác tử với hai luồng xử lý:} luồng phân tích hồ sơ chạy hoàn toàn bằng mã, có vòng phản biện giữa tác tử lập phương án và tác tử soát an toàn; luồng hỏi đáp dùng LLM chạy cục bộ để chọn câu trả lời từ tài liệu, câu nào cũng kèm nguồn và được kiểm lại.
+  \item \textbf{Kho tri thức Neo4j kết hợp Hybrid GraphRAG:} \SL{kg_stats/nodes} nút, \SL{kg_stats/relationships} cạnh và \SL{kb_chunks/chunks} đoạn văn. Lớp lâm sàng lấy từ Quyết định 5481, bảng GI của thực phẩm Việt Nam và danh mục Nhà thuốc Long Châu.
+  \item \textbf{Tổ hợp học máy và học sâu:} tám mô hình được đối chuẩn trên ba bài toán, năm mô hình cùng phục vụ kèm giải thích SHAP; EfficientNet-B0 đọc ảnh đáy mắt. Hồ sơ thiếu xét nghiệm có mô hình riêng và thang FINDRISC.
+  \item \textbf{Học tăng cường:} Double DQN chọn câu hỏi sàng lọc và quyết định lúc dừng hỏi; Q-learning gợi ý lịch tái khám trong môi trường mô phỏng.
+  \item \textbf{Giao diện và kiểm toán:} website cho phép xem từng tác tử làm gì, dữ liệu và tri thức nào được dùng; mỗi lượt phân tích để lại bản ghi kiểm toán.
+  \item \textbf{Đánh giá trên người thật ngoài tập huấn luyện:} luồng phân tích chạy trên \SL{bench_nhanes/n} hồ sơ của khảo sát NHANES 2017--2018.
+\end{enumerate}
+
+\section*{4. Bố cục của báo cáo}
+
+\begin{itemize}
+  \item \textbf{Chương \ref{chap:lythuyet}, Cơ sở lý thuyết và nền tảng công nghệ:} hệ đa tác tử, học máy, tri thức.
+  \item \textbf{Chương \ref{chap:thietke}, Thiết kế kiến trúc hệ thống:} sáu tầng, mười bốn tác tử, bộ luật và GraphRAG.
+  \item \textbf{Chương \ref{chap:thucnghiem}, Triển khai thực nghiệm và đánh giá kết quả:} mô hình, tri thức, ba ca mẫu, giao diện.
+  \item \textbf{Chương \ref{chap:exam}, Examination:} trả lời các câu hỏi 43 đến 51.
+  \item \textbf{Kết luận và định hướng phát triển:} kết quả đạt được, hạn chế và hướng làm tiếp.
+\end{itemize}
