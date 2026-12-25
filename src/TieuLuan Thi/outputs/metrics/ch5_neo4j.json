@@ -1,0 +1,135 @@
+{
+ "lan1": {
+  "nodes": 2,
+  "rels": 1
+ },
+ "lan2": {
+  "nodes": 0,
+  "rels": 0
+ },
+ "graph": {
+  "nodes": 46,
+  "rels": 59,
+  "labels": 23,
+  "types": 17,
+  "metformin": [
+   "Entity",
+   "MedicalEntity",
+   "Biguanide",
+   "Drug"
+  ]
+ },
+ "read": [
+  {
+   "ho_ten": "Nguyễn Văn A",
+   "tuoi": 52,
+   "benh": "Đái tháo đường típ 2",
+   "ma_icd": "E11",
+   "ngay": "2026-10-20"
+  }
+ ],
+ "design": [
+  {
+   "benh": "Đái tháo đường típ 2",
+   "chi_so_vuot": [
+    "HbA1c ≥ 6,5%",
+    "Glucose lúc đói ≥ 126 mg/dL"
+   ],
+   "khuyen_nghi": [
+    "Bỏ thuốc lá",
+    "Giảm 5 - 7% cân nặng",
+    "Vận động ≥ 150 phút/tuần",
+    "Táo, cam (GI thấp)",
+    "Rau xanh (rau muống, cải, bông cải)",
+    "Ức gà bỏ da luộc/hấp"
+   ]
+  }
+ ],
+ "warn": [
+  {
+   "thuoc": "Metformin",
+   "canh_bao": "CHONG_CHI_DINH_KHI",
+   "khi": "Chụp cản quang có iod",
+   "quy_tac": "tạm ngưng trước chụp",
+   "trung_voi": null
+  },
+  {
+   "thuoc": "Metformin",
+   "canh_bao": "CHONG_CHI_DINH_KHI",
+   "khi": "Suy thận nặng (eGFR < 30)",
+   "quy_tac": "eGFR < 30 mL/phút/1,73 m2",
+   "trung_voi": null
+  },
+  {
+   "thuoc": "Metformin",
+   "canh_bao": "TANG_NGUY_CO",
+   "khi": "Nhiễm toan lactic",
+   "quy_tac": null,
+   "trung_voi": "Rượu bia (ethanol)"
+  },
+  {
+   "thuoc": "Metformin",
+   "canh_bao": "TANG_NGUY_CO",
+   "khi": "Thiếu vitamin B12",
+   "quy_tac": null,
+   "trung_voi": null
+  }
+ ],
+ "alt": [
+  {
+   "thuoc": "Empagliflozin"
+  },
+  {
+   "thuoc": "Semaglutide"
+  },
+  {
+   "thuoc": "Sitagliptin"
+  }
+ ],
+ "ground": [
+  {
+   "chu_the": "Metformin",
+   "quan_he": "TUONG_TAC_NGUY_HIEM",
+   "doi_tuong": "Rượu bia (ethanol)",
+   "hau_qua": "tăng nguy cơ nhiễm toan lactic; tránh uống quá mức và say rượu",
+   "nguon": "h03-ruou-bia"
+  },
+  {
+   "chu_the": "Metformin",
+   "quan_he": "TANG_NGUY_CO",
+   "doi_tuong": "Nhiễm toan lactic",
+   "hau_qua": null,
+   "nguon": "h02-thuoc-dieu-tri"
+  },
+  {
+   "chu_the": "Metformin",
+   "quan_he": "TANG_NGUY_CO",
+   "doi_tuong": "Thiếu vitamin B12",
+   "hau_qua": null,
+   "nguon": "h02-thuoc-dieu-tri"
+  },
+  {
+   "chu_the": "Rượu bia (ethanol)",
+   "quan_he": "TANG_NGUY_CO",
+   "doi_tuong": "Hạ glucose huyết (< 70 mg/dL)",
+   "hau_qua": null,
+   "nguon": "h03-ruou-bia"
+  },
+  {
+   "chu_the": "Rượu bia (ethanol)",
+   "quan_he": "TANG_NGUY_CO",
+   "doi_tuong": "Nhiễm toan lactic",
+   "hau_qua": null,
+   "nguon": "h03-ruou-bia"
+  }
+ ],
+ "ground_n": 5,
+ "db_hits": {
+  "warn": 54,
+  "alt": 79
+ },
+ "ms": {
+  "warn": 2.97,
+  "alt": 2.19
+ }
+}

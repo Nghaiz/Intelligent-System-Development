@@ -1,0 +1,55 @@
+\needspace{8\baselineskip}
+\section{Examination}
+
+\cauhoi{11}
+\begin{traloi}
+\textbf{Mạng nơ-ron tích chập (Convolutional Neural Network, CNN)} xử lý dữ liệu xếp theo lưới, chẳng hạn ảnh 2D hay tín hiệu 1D. Kiến trúc chia làm phần trích đặc trưng (tích chập, kích hoạt, gộp xếp xen kẽ) và phần phân loại (GAP, Dense, softmax). Năm thành phần chính:
+\begin{itemize}
+  \item \textbf{Tầng tích chập (convolutional layer):} quét từng bộ lọc khắp ảnh. Kết nối cục bộ và dùng chung trọng số (weight sharing) làm số tham số nhỏ hơn MLP nhiều lần. \emph{Ví dụ:} tầng đầu của CNN cơ bản trên EuroSAT có $3\cdot3\cdot3\cdot32=864$ trọng số, còn nối đầy đủ ảnh $64{\times}64{\times}3$ vào 32
+    nơ-ron cần $12.288\cdot32=393.216$ trọng số.
+  \item \textbf{Bộ lọc (filter, kernel):} khối trọng số nhỏ, thường $3{\times}3$ hoặc $5{\times}5$, học được qua lan truyền ngược. Mỗi bộ lọc chuyên tìm một mẫu, chẳng hạn cạnh ngang, góc hoặc một kiểu vân.
+  \item \textbf{Bản đồ đặc trưng (feature map):} ma trận 2D thu được khi trượt một bộ lọc qua ảnh; ô có giá trị lớn là nơi ảnh giống mẫu đang tìm. $C_{\text{ra}}$ bộ lọc cho $C_{\text{ra}}$ bản đồ xếp chồng theo chiều kênh, ví dụ $32{\times}64{\times}64$ sau tầng đầu.
+  \item \textbf{Hàm kích hoạt (activation function):} thường là ReLU, $f(x)=\max(0,x)$, đặt sau tích chập hoặc BatchNorm. Nhờ phần phi tuyến này, mạng học được ranh giới cong giữa các lớp; đạo hàm bằng 1 ở vùng dương cũng giúp gradient ít bị triệt tiêu; thiếu nó, nhiều tầng chồng lên nhau vẫn chỉ là một phép tuyến tính.
+  \item \textbf{Tầng gộp (pooling layer):} max pooling giữ giá trị lớn nhất, average pooling lấy trung bình mỗi ô, thường là ô $2{\times}2$. Tầng này không có tham số. Bản đồ nhỏ đi nên tính toán ít hơn, vùng cảm nhận (receptive field) rộng ra và đầu ra ít đổi khi vật thể dịch nhẹ.
+\end{itemize}
+\end{traloi}
+
+\cauhoi{12}
+\begin{traloi}
+\textbf{Phép tích chập 2D (convolution)} trượt kernel $\mathbf{K}$ cỡ $k{\times}k$ qua từng vùng của đầu vào $\mathbf{I}$, nhân từng cặp phần tử, cộng lại rồi thêm bias:
+$Z[i,j]=\sum_{u}\sum_{v}I[i\,s+u,\,j\,s+v]\,K[u,v]+b$. \emph{Ví dụ:} ở Hình~\ref{fig:ch3-conv}, kernel Sobel cho ô đầu ra đầu tiên bằng 4. Vai trò của bốn siêu tham số:
+\begin{itemize}
+  \item \textbf{Kích thước kernel (kernel size, $k$):} quyết định vùng nhìn của mỗi ô đầu ra, thường là $3{\times}3$. Kernel nhỏ giữ được chi tiết mịn. Hai tầng $3{\times}3$ xếp chồng có cùng vùng cảm nhận với một tầng $5{\times}5$ nhưng cần 18 thay vì 25 trọng số mỗi cặp kênh và có thêm một lớp phi tuyến.
+  \item \textbf{Bước trượt (stride, $s$):} khoảng cách giữa hai lần đặt kernel. $s=1$ lấy mẫu ở mọi vị trí; $s=2$ làm mỗi chiều của bản đồ còn một nửa, vì vậy số phép nhân còn một phần tư trong khi số tham số giữ nguyên.
+  \item \textbf{Đệm viền (padding, $p$):} thêm viền số 0 quanh ảnh để giữ kích thước (same padding) và để các điểm ở biên được kernel đi qua đủ. Kích thước đầu ra là $D_{\text{ra}}=\lfloor(D+2p-k)/s\rfloor+1$; với ảnh $32{\times}32$ và $k=3$, $p=1$ cho $32{\times}32$, còn $p=0$ cho $30{\times}30$.
+  \item \textbf{Số bộ lọc (number of filters, $C_{\text{ra}}$):} bằng số kênh của bản đồ đặc trưng đầu ra, mỗi bộ lọc trích một loại đặc trưng. Số tham số là $(k^2C_{\text{vào}}+1)\,C_{\text{ra}}$: với ảnh ba kênh, 16 bộ lọc $3{\times}3$ cần \SL{th_ex3_cnn/conv/a/params} tham số, 64 bộ lọc cần \SL{th_ex3_cnn/conv/e/params}. Tầng càng
+    sâu thường càng nhiều bộ lọc, như $64 \to 128 \to 256 \to 512$ ở ResNet-18.
+\end{itemize}
+\end{traloi}
+
+\cauhoi{13}
+\begin{traloi}
+Kiến trúc CNN khớp với cấu trúc của ảnh ở ba điểm: (1) \textbf{chia sẻ trọng số (weight sharing)}, một bộ lọc dò cạnh dùng được ở mọi vị trí nên đầu ra dịch theo đầu vào, và pooling giúp kết quả gần như bất biến với dịch chuyển nhỏ; (2) \textbf{kết nối cục bộ (local connectivity)}, tận dụng tương quan
+mạnh giữa các điểm ảnh lân cận; (3) \textbf{đặc trưng phân cấp (hierarchical feature learning)}: tầng sau ghép các mẫu mà tầng trước tìm được:
+\begin{itemize}
+  \item \textbf{Tầng nông (low-level):} bộ lọc ở đây phản ứng với những mẫu đơn giản: cạnh theo các hướng, đốm màu, chỗ chuyển sáng tối. Ở Hình~\ref{fig:ex3-maps}, tầng 1 phản hồi với cả con đường lẫn vân đất.
+  \item \textbf{Tầng trung (mid-level):} ghép các cạnh thành góc, hình khối và kết cấu bề mặt, ví dụ nét cong của chữ số SVHN hay dải đường và vân ruộng trên ảnh EuroSAT.
+  \item \textbf{Tầng sâu (high-level):} nhờ vùng cảm nhận lớn dần qua các khối Residual hoặc inverted residual, tầng sâu biểu diễn cấu trúc của cả đối tượng để GAP và tầng tuyến tính đưa ra lớp. ResNet-18 đạt độ đúng \SL{t1:ch3_svhn/resnet18/accPct}\,\% trên SVHN và \SL{t1:ch3_eurosat/resnet18/accPct}\,\% trên EuroSAT.
+\end{itemize}
+\textbf{Đóng góp của từng cấp:} với CNN cơ bản trên EuroSAT, một bộ phân loại tuyến tính chỉ dùng trung bình mỗi kênh đạt \SL{th_ex3_cnn/probe1/accPct}\,\%, \SL{th_ex3_cnn/probe2/accPct}\,\% và \SL{th_ex3_cnn/probe3/accPct}\,\% sau khối 1, 2 và 3, so với \SL{th_ex3_cnn/probe0/accPct}\,\% khi chỉ dùng màu trung bình của ảnh.
+\end{traloi}
+
+\cauhoi{14}
+\begin{traloi}
+Từ ảnh thô đến một ứng dụng CNN chạy được cần năm bước:
+\begin{enumerate}
+  \item \textbf{Tiền xử lý ảnh (image preprocessing):} mọi ảnh được đổi về cùng kích thước ($32{\times}32$ với SVHN, $64{\times}64$ với EuroSAT), chuyển từ $[H,W,C]$ sang $[C,H,W]$, chia 255 rồi chuẩn hóa theo trung bình và độ lệch chuẩn của tập huấn luyện. Tăng cường dữ liệu chỉ áp dụng trên tập huấn luyện và phải giữ
+    nguyên nhãn: ảnh vệ tinh được lật và chuyển vị, chữ số thì chỉ dịch vì số 6 xoay ngược thành số 9.
+  \item \textbf{Huấn luyện (training):} chọn kiến trúc theo mục tiêu (\texttt{ResNet-18} cho độ chính xác, \texttt{MobileNetV2} hoặc CNN cơ bản cho máy yếu), rồi tối thiểu hóa categorical cross-entropy bằng Adam hoặc SGD, kèm BatchNorm. Các mô hình PyTorch trong chương dùng SGD Nesterov với lịch OneCycle, lô 256.
+  \item \textbf{Kiểm định (validation):} theo dõi độ đúng và mất mát trên tập kiểm định sau mỗi epoch để chọn checkpoint, dừng sớm và phát hiện quá khớp, từ đó điều chỉnh dropout và tăng cường dữ liệu. Tập kiểm thử chỉ dùng để báo cáo. Trên PathMNIST, VGG-11 đạt \SL{ch3_summary/pathmnist/vgg11/last_val} ở tập kiểm định và
+    \SL{ch3_summary/pathmnist/vgg11/acc} ở tập kiểm thử từ trung tâm khác, nên tập kiểm định cần giống dữ liệu lúc triển khai.
+  \item \textbf{Suy luận (inference):} nạp trọng số, chuyển mạng sang chế độ \texttt{eval()} để BatchNorm dùng thống kê đã lưu và dropout tắt, đưa ảnh qua đúng bước chuẩn hóa của lúc huấn luyện, rồi lấy softmax để có xác suất từng lớp. Grad-CAM tô nóng phần ảnh mà mạng dựa vào.
+  \item \textbf{Triển khai (deployment):} lưu trọng số kèm thông số chuẩn hóa, hoặc xuất sang định dạng trung gian như ONNX, rồi bọc mô hình sau một API. Web App của chương kiểm tra ảnh tải lên, nạp mô hình một lần, trả về năm lớp hàng đầu cùng bản đồ nhiệt (Hình~\ref{fig:ch3-demo}); mạng ResNet-18 suy luận một ảnh
+    EuroSAT mất \SL{t1:bench/ch3/eurosat/resnet18/cpu_ms}\,ms trên CPU và \SL{t1:bench/ch3/eurosat/resnet18/gpu_ms}\,ms trên GPU.
+\end{enumerate}
+\end{traloi}

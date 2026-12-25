@@ -1,0 +1,38 @@
+\begin{tikzpicture}[x=1cm,y=1cm,
+  tt/.style={font=\normalsize\bfseries\sffamily, text=#1!55!black, align=center},
+  nh/.style={font=\scriptsize, text=black!80, align=center},
+  b/.style={hop=#1, font=\scriptsize, inner sep=3pt, minimum height=7mm}]
+  \foreach \x/\c/\t in {0/cBlue/LangGraph, 5.4/cGreen/AutoGen, 10.8/cOrange/CrewAI, 16.2/cPurple/MetaGPT} {
+    \fill[\c!6, draw=\c!60, thick, rounded corners=6pt] (\x,0) rectangle ++(5.1,-7.6);
+    \node[tt=\c] at (\x+2.55,0.42) {\t};
+  }
+  % LangGraph: đồ thị trạng thái có cạnh điều kiện và vòng lặp
+  \node[b=cSlate, rounded corners=8pt] (st) at (2.4,-0.7) {START};
+  \node[b=cBlue, text width=2.7cm] (n1) at (2.4,-2.05) {Nút tác tử};
+  \node[b=cBlue, text width=2.7cm] (n2) at (2.4,-3.4) {Nút kiểm chứng};
+  \node[diamond, aspect=2, draw=cOrange!70!black, fill=cOrange!25, thick, font=\scriptsize, inner sep=0pt] (dk) at (2.4,-4.8) {điều kiện};
+  \node[b=cSlate, rounded corners=8pt] (en) at (2.4,-6.2) {END};
+  \draw[mui] (st) -- (n1); \draw[mui] (n1) -- (n2); \draw[mui] (n2) -- (dk); \draw[mui] (dk) -- (en);
+  \draw[muiM=cRed] (dk.east) -- ++(0.55,0) |- (n1.east);
+  \node[nh] at (2.55,-7.1) {trạng thái dùng chung};
+  % AutoGen: tác tử quản lý chọn người nói tiếp
+  \node[b=cGreen, text width=3.0cm] (gm) at (7.95,-1.1) {Group Chat Manager};
+  \node[b=cTeal, text width=1.2cm] (g1) at (6.35,-3.4) {Tác tử A};
+  \node[b=cTeal, text width=1.2cm] (g2) at (7.95,-3.4) {Tác tử B};
+  \node[b=cTeal, text width=1.2cm] (g3) at (9.55,-3.4) {Người dùng};
+  \foreach \g in {g1,g2,g3} \draw[mui] (gm) -- (\g);
+  \node[b=cYellow, text width=4.2cm, minimum height=9mm] (tp) at (7.95,-5.6) {chủ đề chung của nhóm};
+  \foreach \g in {g1,g2,g3} \draw[muiM=cSlate] (\g) -- (\g |- tp.north);
+  \node[nh] at (7.95,-7.1) {quản lý chọn người nói tiếp};
+  % CrewAI: mỗi vai một nhiệm vụ
+  \foreach \y/\r/\k/\m in {-1.05/Nghiên cứu/1/c1, -3.1/Phân tích/2/c2, -5.15/Viết báo cáo/3/c3}
+    \node[b=cOrange, text width=4.0cm, minimum height=12mm] (\m) at (13.35,\y) {\textbf{Vai: \r}\\ nhiệm vụ \k};
+  \draw[mui] (c1) -- (c2); \draw[mui] (c2) -- (c3);
+  \node[nh] at (13.35,-6.85) {chạy tuần tự hoặc\\ có quản lý giao việc};
+  % MetaGPT: dây chuyền tài liệu
+  \foreach \y/\r/\m in {-0.75/Product Manager/m1, -2.35/Architect/m2, -3.95/Project Manager/m3, -5.55/Engineer/m4}
+    \node[b=cPurple, text width=3.6cm] (\m) at (18.75,\y) {\r};
+  \foreach \a/\b/\t in {m1/m2/yêu cầu (PRD), m2/m3/{thiết kế, API}, m3/m4/danh sách việc}
+    \draw[mui] (\a) -- node[right, nh] {\t} (\b);
+  \node[nh] at (18.75,-6.85) {vai sau đọc tài liệu\\ của vai trước (SOP)};
+\end{tikzpicture}

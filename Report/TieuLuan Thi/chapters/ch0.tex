@@ -1,0 +1,52 @@
+% =====================================================================
+%  PHẦN MỞ ĐẦU
+% =====================================================================
+\chapter*{Phần Mở Đầu}
+\addcontentsline{toc}{chapter}{Phần Mở Đầu}
+\markboth{Phần Mở Đầu}{}
+
+\section*{1. Bối cảnh và tính cấp thiết của đề tài}
+
+Trí tuệ nhân tạo (Artificial Intelligence, AI) và học máy (Machine Learning, ML) đã rời phòng thí nghiệm để trở thành một phần thường trực của phần mềm nghiệp vụ: sàng lọc bệnh, định giá tài sản, phân loại phản hồi khách hàng, nhận dạng ảnh, dự báo tài chính. Các hệ thống này không được lập trình bằng luật viết tay mà học từ dữ liệu. Từ năm 2022, mô hình ngôn ngữ lớn (Large Language Model, LLM) mở thêm lớp ứng dụng biết đọc tài liệu, tra cứu tri thức và tự chọn công cụ để trả lời.
+
+Một hệ thống thông minh thực tế hiếm khi chỉ gặp một dạng dữ liệu. Có ít nhất bốn hình thái thông tin cơ bản, mỗi hình thái hợp với một họ mô hình riêng:
+
+\begin{itemize}
+  \item \textbf{Dữ liệu bảng (Tabular Data):} mỗi dòng là một đối tượng độc lập với các thuộc tính số và phân loại. Hồi quy tuyến tính, hồi quy Logistic, cây quyết định, Random Forest, SVM và mạng nơ-ron đa tầng (MLP) xử lý tốt dạng này.
+  \item \textbf{Dữ liệu không gian (Spatial Data):} điểm ảnh kề nhau tương quan chặt, và cùng một mẫu hình có thể nằm ở bất kỳ vị trí nào. Mạng nơ-ron tích chập (CNN) khai thác hai tính chất này nhờ chia sẻ trọng số và vùng cảm nhận cục bộ.
+  \item \textbf{Dữ liệu chuỗi (Sequential Data):} thứ tự thời gian mang thông tin, các mẫu không còn độc lập. Mạng nơ-ron hồi quy (RNN) và các biến thể có cổng như LSTM, GRU, BiLSTM mang một trạng thái ẩn đi qua từng bước để ghi nhớ ngữ cảnh.
+  \item \textbf{Tri thức có cấu trúc (Knowledge Graph) và tác tử:} thực thể và quan hệ được lưu thành đồ thị để tra cứu và suy luận nhiều bước. LLM kết hợp với đồ thị tri thức, RAG và nhiều tác tử chuyên trách thì trả lời có nguồn, thay vì đoán theo trí nhớ của mô hình.
+\end{itemize}
+
+Từ yêu cầu đó, tiểu luận nghiên cứu và triển khai các hệ thống thông minh cho cả bốn hình thái: trình bày cơ sở toán học của từng họ mô hình, cài đặt, huấn luyện trên dữ liệu thực tế, đánh giá kết quả và đóng gói thành ứng dụng web.
+
+\section*{2. Mục tiêu và nhiệm vụ}
+
+Mục tiêu tổng quát là nắm vững nền tảng lý thuyết và tự xây dựng được các hệ thống thông minh trên từng dạng dữ liệu. Sáu nhiệm vụ cụ thể gồm:
+
+\begin{description}[leftmargin=2.4em, itemsep=3pt, parsep=0pt, topsep=3pt, font=\normalfont\bfseries]
+  \item[Nhiệm vụ 1. Khảo cứu lịch sử AI:] hệ thống hóa các mốc phát triển từ thập niên 1940 đến năm 2026, nguyên nhân của hai “mùa đông AI”, sự chuyển dịch sang học máy thống kê, cuộc cách mạng học sâu và kỷ nguyên tác tử.
+  \item[Nhiệm vụ 2. Cơ sở lý thuyết và thuật toán:] trình bày nguyên lý toán học, hàm mất mát và cách tối ưu của từng họ mô hình: lan truyền ngược trong MLP, phép tích chập trong CNN, cơ chế cổng trong LSTM, bộ ba RDF trong đồ thị tri thức, Dec-POMDP trong hệ đa tác tử và phép truyền thông điệp trong mạng nơ-ron đồ thị.
+  \item[Nhiệm vụ 3. Khảo sát dữ liệu đa miền:] phân tích khám phá và tiền xử lý dữ liệu y tế (khảo sát CDC và \SL{t1:eda/diabetes/n} hồ sơ có xét nghiệm), \SL{t1:eda/house/n} tin đăng nhà đất Việt Nam, văn bản phản hồi của sinh viên và khách hàng, ảnh số nhà, ảnh vệ tinh, ảnh mô bệnh học, cổ phiếu VN30, thời tiết, điện năng, hành vi người dùng và các đồ thị Cora, Amazon Photo, Elliptic, Hetionet.
+  \item[Nhiệm vụ 4. Hiện thực trên nhiều nền tảng:] cài đặt mô hình bằng NumPy thuần, Keras/TensorFlow và PyTorch; xây dựng đồ thị tri thức, bộ truy xuất và tác tử bằng Python và Neo4j.
+  \item[Nhiệm vụ 5. Đánh giá và đối chuẩn:] so sánh các mô hình học máy, các biến thể CNN, RNN, GNN, và so sánh tác tử đơn lẻ với hệ đa tác tử trên cùng bộ câu hỏi.
+  \item[Nhiệm vụ 6. Triển khai ứng dụng:] đóng gói các mô hình thành ứng dụng web cho phép nhập dữ liệu, xem kết quả dự báo và theo dõi quá trình trao đổi giữa các tác tử.
+\end{description}
+
+\section*{3. Bố cục báo cáo}
+
+Nội dung báo cáo gồm chín chương:
+
+\begin{itemize}
+  \item \textbf{Chương 1. Lịch sử phát triển trí tuệ nhân tạo:} các giai đoạn từ nơ-ron hình thức đến hệ đa tác tử, hai mùa đông AI và những chuyển dịch về cách tiếp cận.
+  \item \textbf{Chương 2. Các kỹ thuật học máy cơ bản:} lý thuyết hồi quy tuyến tính, hồi quy Logistic, cây quyết định, Random Forest, SVM, gradient boosting; khảo sát dữ liệu y tế, bất động sản và văn bản; mạng MLP trên ba nền tảng; đối chuẩn và triển khai web.
+  \item \textbf{Chương 3. Mạng nơ-ron tích chập:} phép tích chập, vùng cảm nhận, pooling; các kiến trúc VGG, ResNet, MobileNet; thực nghiệm trên SVHN, EuroSAT, PathMNIST và 1D CNN trên hồ sơ y tế; giải thích dự đoán bằng Grad-CAM.
+  \item \textbf{Chương 4. Mạng nơ-ron hồi quy:} RNN, BPTT, LSTM, GRU, BiLSTM; dự báo cổ phiếu VN30, thời tiết, điện năng và phân loại chuỗi hành vi khách hàng.
+  \item \textbf{Chương 5. Đồ thị tri thức, RAG và tác tử thông minh:} bộ ba RDF, bản thể học, đồ thị thuộc tính trong Neo4j; phân mảnh văn bản và GraphRAG; đánh giá truy xuất, sinh câu trả lời và tác tử ReAct.
+  \item \textbf{Chương 6. Hệ đa tác tử:} Dec-POMDP, cân bằng Nash, BDI; các cấu trúc phối hợp và giao thức; hội chẩn y tế, hội đồng đầu tư; so sánh với tác tử đơn lẻ.
+  \item \textbf{Chương 7. Deep Graph và mạng nơ-ron đồ thị:} ma trận kề, ma trận bậc, Laplacian; GCN, khung truyền thông điệp, GraphSAGE, GAT; rò rỉ dữ liệu trên đồ thị; thực nghiệm trên Cora, Amazon Photo, Elliptic và dự đoán liên kết trên đồ thị tri thức y sinh.
+  \item \textbf{Chương 8. Tác tử học tăng cường và tác tử dựa trên luật:} bài toán định giá giữa hai cửa hàng, thuật toán Q-learning, ảnh hưởng của tốc độ học, mức khám phá và môi trường.
+  \item \textbf{Chương 9. Web App tổng hợp:} kiến trúc và các trang chức năng của ứng dụng.
+\end{itemize}
+
+Các chương từ 2 đến 6 kết thúc bằng mục Examination, trả lời các câu hỏi của học phần.

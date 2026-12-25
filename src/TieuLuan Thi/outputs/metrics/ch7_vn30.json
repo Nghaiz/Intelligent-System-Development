@@ -1,0 +1,58 @@
+{
+ "n": 30,
+ "classes": 11,
+ "banks": 14,
+ "singletons": 6,
+ "with_peer": 24,
+ "k": 4,
+ "edges": 102,
+ "homophily": 0.4803921568627451,
+ "seeds": 5,
+ "sessions": 2305,
+ "start": "2018-01-01",
+ "end": "2026-10-30",
+ "rho_same": 0.48846768191173684,
+ "rho_diff": 0.33416948963183174,
+ "random_homophily": 0.22758620689655173,
+ "nonbank_peer": 10,
+ "majority": {
+  "correct": 14,
+  "acc": 0.4666666666666667,
+  "acc_peer": 0.5833333333333334,
+  "nonbank_correct": 0,
+  "f1_macro": 0.05785123966942149
+ },
+ "lp": {
+  "correct": 14,
+  "acc": 0.4666666666666667,
+  "acc_peer": 0.5833333333333334,
+  "nonbank_correct": 0,
+  "f1_macro": 0.05785123966942149
+ },
+ "gcn": {
+  "correct": 17.4,
+  "acc": 0.5800000000000001,
+  "acc_peer": 0.7250000000000001,
+  "nonbank_correct": 5.4,
+  "f1_macro": 0.25584117032392895,
+  "acc_std": 0.016329931618554516
+ },
+ "mlp": {
+  "correct": 21.0,
+  "acc": 0.7,
+  "acc_peer": 0.875,
+  "nonbank_correct": 7.2,
+  "f1_macro": 0.29563069114793256,
+  "acc_std": 0.02108185106778919
+ },
+ "k_scan": {
+  "2": 17,
+  "3": 14,
+  "4": 14,
+  "5": 14,
+  "6": 14,
+  "8": 14
+ },
+ "lp_wrong": "GAS, GVR, HPG, MSN, PLX, SAB, VHM, VIC, VNM, VRE",
+ "seconds": 2.9
+}

@@ -1,0 +1,8 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[cau=cSky, minimum size=17mm, align=center, font=\small\bfseries] (s0) at (0,0) {$d=0$\\vắng};
+  \node[cau=cOrange, minimum size=17mm, align=center, font=\small\bfseries] (s1) at (8.6,0) {$d=1$\\đông};
+  \draw[mui] (s0) to[bend left=14] node[above, nhan] {giữ $+15$, giảm $+13{,}5$; $P=0{,}5$} (s1);
+  \draw[mui] (s1) to[bend left=14] node[below, nhan] {giữ $+55$, giảm $+42$; $P=0{,}5$} (s0);
+  \draw[mui] (s0) to[out=150,in=210,looseness=5] node[left, nhan] {$P=0{,}5$} (s0);
+  \draw[mui] (s1) to[out=30,in=-30,looseness=5] node[right, nhan] {$P=0{,}5$} (s1);
+\end{tikzpicture}

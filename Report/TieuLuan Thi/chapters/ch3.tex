@@ -1,0 +1,384 @@
+% =====================================================================
+%  Chương 3: Mạng nơ-ron tích chập
+% =====================================================================
+\chapter{Mạng Nơ-ron Tích Chập (Convolutional Neural Networks)}
+\label{chap:cnn}
+
+\section{Lý thuyết: từ phép tích chập đến các kiến trúc hiện đại}
+
+Ảnh có cấu trúc không gian: các điểm ảnh gần nhau liên quan mạnh, và một nét chữ vẫn là nét chữ dù nằm ở góc nào. Mạng nơ-ron nhiều tầng (MLP) bỏ qua cấu trúc đó nên gặp hai hạn chế khi xử lý ảnh:
+\begin{enumerate}
+  \item \textbf{Bùng nổ số tham số:} duỗi phẳng (flatten) một ảnh màu $224{\times}224{\times}3$ được vector 150.528 chiều. Chỉ một tầng ẩn 1.024 nơ-ron đã cần hơn 154 triệu trọng số, vừa tốn bộ nhớ vừa dễ quá khớp.
+  \item \textbf{Mất cấu trúc không gian:} khi duỗi phẳng, mạng không còn biết điểm nào nằm cạnh điểm nào. Cùng một nét chữ dịch sang phải hai điểm ảnh trở thành một vector hoàn toàn khác.
+\end{enumerate}
+\textbf{Mạng nơ-ron tích chập (Convolutional Neural Network, CNN)}~\cite{ch3-lecun1998} đưa cấu trúc không gian vào kiến trúc bằng ba nguyên lý: mỗi nơ-ron chỉ nhìn một ô nhỏ (local receptive field), mọi vị trí dùng chung trọng số (weight sharing) và độ phân giải giảm dần (spatial pooling). Đầu
+vào của mạng là tensor: ảnh xám là ma trận $H{\times}W$, ảnh màu là khối $C{\times}H{\times}W$, và một lô $N$ ảnh là tensor bốn chiều (Hình~\ref{fig:c3-tensor}).
+
+\hinhtikz{f3_tensor}{Biểu diễn ảnh số: từ ma trận điểm ảnh đến tensor ba kênh và lô ảnh 4D.}{c3-tensor}
+
+\subsection{Phép tích chập trên ảnh}
+
+Với ảnh vào $\mathbf{I}$ và kernel $\mathbf{K}$ cỡ $k{\times}k$, đặc trưng tại vị trí $(i,j)$ là tổng có trọng số trên một cửa sổ nhỏ:
+\begin{equation}
+  Z_{ij}=\sum_{u=0}^{k-1}\sum_{v=0}^{k-1}K_{uv}\,I_{i+u,\,j+v}+b .
+\end{equation}
+Các thư viện học sâu gọi phép này là tích chập, dù về toán học đây là tương quan chéo (cross-correlation) vì kernel không bị lật. Với tensor vào $M$ kênh và $N$ kernel, giá trị tại kênh ra $c$ là
+\begin{equation}
+  Z_{c,i,j} = \sum_{m=1}^{M}\sum_{u=0}^{k-1}\sum_{v=0}^{k-1} K_{c,m,u,v}\,X_{m,\,i s+u,\,j s+v} + b_c ,
+  \label{eq:c3-conv}
+\end{equation}
+với $s$ là bước trượt (stride). Kích thước bản đồ đặc trưng ra phụ thuộc cỡ đầu vào $D$, đệm số 0 (padding) $p$ và bước $s$:
+\begin{equation}
+  D_{\text{ra}} = \Big\lfloor\frac{D+2p-k}{s}\Big\rfloor+1 .
+  \label{eq:c3-outsize}
+\end{equation}
+
+Hai ý tưởng làm nên hiệu quả của phép này là \emph{kết nối cục bộ}, mỗi nơ-ron chỉ nhìn một cửa sổ, và \emph{chia sẻ trọng số}, cùng một kernel trượt khắp ảnh. Tầng $N$ kernel $k{\times}k$ trên đầu vào $M$ kênh chỉ có $(k^2M+1)N$ tham số, không phụ thuộc cỡ ảnh,
+và khi đầu vào dịch thì đầu ra dịch theo. Hình~\ref{fig:ch3-conv} tính một ví dụ bằng số với kernel Sobel.
+
+\hinhtikz{ch3_conv_calc}{Ví dụ tính tích chập với padding 0\phu{: kernel Sobel phản hồi mạnh ở nơi cường độ đổi theo chiều ngang}}{ch3-conv}
+
+\subsection{Pooling và vùng cảm nhận}
+
+\textbf{Vùng cảm nhận (receptive field)} là phần ảnh vào ảnh hưởng tới một điểm của tầng đang xét. Với kernel $k_\ell$ và bước $s_\ell$, vùng này tăng theo công thức
+\begin{equation}
+  r_\ell=r_{\ell-1}+(k_\ell-1)\,j_{\ell-1},\qquad j_\ell = j_{\ell-1}\,s_\ell ,
+\end{equation}
+trong đó $j_\ell$ là bước nhảy tích lũy tính trên ảnh vào. Mỗi lần giảm mẫu bước 2 nhân đôi $j$, nên các tầng sau mở rộng vùng nhìn nhanh hơn (Hình~\ref{fig:ch3-rf}). Khi vùng cảm nhận vượt cỡ ảnh $32{\times}32$, tầng cuối đã thấy toàn bộ ảnh, dù trọng số thực tế tập
+trung ở giữa vùng.
+
+\hinhtikz{ch3_receptive}{Vùng cảm nhận lớn dần theo độ sâu và vùng cảm nhận tầng cuối của ba mạng trong chương}{ch3-rf}
+
+\textbf{Phép gộp (pooling)} giảm kích thước không gian, làm vùng cảm nhận lớn nhanh và giúp mạng chịu được dịch chuyển nhỏ. Ba dạng thường gặp được minh họa ở Hình~\ref{fig:c3-pool}:
+\begin{itemize}
+  \item \textbf{Max pooling:} giữ giá trị lớn nhất trong mỗi ô. Ô $2{\times}2$ bước 2 giảm một nửa kích thước theo mỗi chiều và không có tham số.
+  \item \textbf{Average pooling:} lấy trung bình mỗi ô, giữ thông tin nền nhiều hơn nhưng làm mờ đỉnh kích hoạt.
+  \item \textbf{Global Average Pooling (GAP)}~\cite{lin2013}: lấy trung bình cả một kênh, biến khối $C{\times}H{\times}W$ thành vector $C$ chiều. GAP thay cho Flatten nên số tham số không còn phụ thuộc cỡ ảnh.
+\end{itemize}
+
+\subsection{Chuẩn hóa theo lô và kết nối tắt}
+
+\textbf{Batch Normalization (BN)}~\cite{ch3-ioffe2015} chuẩn hóa mỗi kênh theo lô rồi cho mạng học lại thang đo:
+\begin{equation}
+  \hat{x}=\gamma\,\frac{x-\mu_B}{\sigma_B}+\beta .
+\end{equation}
+Lúc huấn luyện, $\mu_B$ và $\sigma_B$ lấy từ lô hiện tại; lúc suy luận, mạng dùng trung bình trượt đã lưu. Bề mặt mất mát mượt hơn nên dùng được tốc độ học lớn, và mạng sâu hội tụ ổn định.
+
+\textbf{Kết nối tắt (skip connection)} giải quyết hiện tượng thoái hóa: chồng thêm tầng lên một mạng thẳng có thể làm giảm cả độ đúng trên tập huấn luyện, dù về lý thuyết các tầng thêm có thể học ánh xạ đồng nhất. ResNet~\cite{ch3-he2016} cho khối học phần dư $F(\mathbf{x})$ thay vì
+toàn bộ ánh xạ:
+\begin{equation}
+  \mathbf{y}=F(\mathbf{x})+\mathbf{x},\qquad
+  \frac{\partial E}{\partial \mathbf{x}} = \frac{\partial E}{\partial \mathbf{y}}\Big(\frac{\partial F}{\partial \mathbf{x}} + \mathbf{I}\Big).
+\end{equation}
+Số hạng đồng nhất $\mathbf{I}$ giữ cho gradient không tắt dần qua nhiều tầng (Hình~\ref{fig:c3-residual}). Khi đổi kích thước hay số kênh, lối tắt dùng Conv $1{\times}1$.
+
+\begin{figure}[!htbp]\centering
+  \begin{minipage}[b]{0.52\linewidth}\centering
+    \begin{adjustbox}{max width=\linewidth}\hinh{f3_pool}\end{adjustbox}
+    \caption{Max pooling, average pooling và GAP trên cùng một bản đồ đặc trưng}\label{fig:c3-pool}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.44\linewidth}\centering
+    \begin{adjustbox}{max width=\linewidth}\hinh{f3_residual}\end{adjustbox}
+    \caption{Khối Residual: lan truyền xuôi và dòng gradient qua kết nối tắt}\label{fig:c3-residual}
+  \end{minipage}
+\end{figure}
+
+\subsection{Tích chập tách biệt chiều sâu}
+
+MobileNet~\cite{howard2017} tách tích chập chuẩn thành hai bước (Hình~\ref{fig:ch3-depth}):
+\begin{enumerate}
+  \item \textbf{Depthwise convolution:} mỗi kênh có một kernel $k{\times}k$ riêng, chỉ lọc theo không gian, tốn $D^2k^2M$ phép nhân.
+  \item \textbf{Pointwise convolution:} $N$ kernel $1{\times}1$ trộn các kênh, tốn $D^2MN$ phép nhân.
+\end{enumerate}
+Tỷ lệ chi phí so với tích chập chuẩn là
+\begin{equation}
+  \frac{D^2k^2M + D^2MN}{D^2k^2MN} = \frac{1}{N} + \frac{1}{k^2} .
+\end{equation}
+Với $k=3$, $M=64$, $N=128$, tích chập chuẩn cần $73.728$ trọng số, còn tách ra chỉ cần $3^2\cdot64+64\cdot128=8.768$, ít hơn khoảng 8,4 lần. MobileNetV2~\cite{ch3-sandler2018} thêm khối \textbf{inverted residual}: mở rộng số kênh trước khi lọc depthwise, rồi chiếu tuyến
+tính về ít kênh, vì ReLU trên không gian hẹp làm mất thông tin.
+
+\hinhtikz{ch3_depthwise_3d}{Tích chập chuẩn và tích chập tách biệt chiều sâu, cùng kích thước đầu vào và đầu ra}{ch3-depth}
+
+\subsection{Bốn kiến trúc dùng trong thực nghiệm}
+
+Hình~\ref{fig:ch3-blocks} so ba khối dựng của các kiến trúc được dùng trong chương:
+\begin{itemize}
+  \item \textbf{CNN cơ bản (baseline):} ba cụm hai lớp Conv kiểu VGG rồi GAP, \SL{ch3_summary/svhn/custom/params} tham số.
+  \item \textbf{VGG-11}~\cite{simonyan2015}: tám lớp Conv $3{\times}3$ có BN, thay ba lớp FC lớn của bản gốc bằng GAP. Hai tầng $3{\times}3$ xếp chồng có cùng vùng nhìn với một tầng $5{\times}5$ nhưng chỉ cần 18 thay vì 25 trọng số mỗi cặp kênh, ít hơn 28\,\%, và có thêm một
+    hàm ReLU.
+  \item \textbf{ResNet-18:} stem bước 1 cho ảnh nhỏ và bốn tầng, mỗi tầng hai khối dư. Mỗi lần sang tầng mới, kích thước không gian giảm một nửa và số kênh tăng gấp đôi (Hình~\ref{fig:ch3-3d}).
+  \item \textbf{MobileNetV2:} 17 khối inverted residual với hệ số mở rộng 6, bước của hai nhóm đầu đổi thành 1 để hợp với ảnh nhỏ.
+\end{itemize}
+Tất cả đều kết thúc bằng GAP nên số tham số không đổi theo cỡ ảnh.
+
+\hinhtikz{ch3_blocks}{Khối dựng của CNN cơ bản, ResNet-18 và MobileNetV2}{ch3-blocks}
+\hinhtikz{ch3_feature_3d}{ResNet-18 trên ảnh SVHN: mỗi lát là một kênh đặc trưng, kèm kích thước từng tầng}{ch3-3d}
+
+\subsection{Giải thích dự đoán bằng Grad-CAM}
+
+\textbf{Grad-CAM}~\cite{ch3:selvaraju2017} cho biết vùng nào của ảnh khiến mạng chọn lớp $c$. Phương pháp lấy gradient của điểm lớp $y^c$ theo bản đồ đặc trưng $A^k$ ở tầng tích chập cuối, lấy trung bình theo không gian để được trọng số $\alpha_k^c$ của từng kênh, rồi cộng có trọng số các
+bản đồ (Hình~\ref{fig:ch3-cam}):
+\begin{equation}
+  \alpha_k^c = \frac{1}{Z}\sum_{i,j}\frac{\partial y^c}{\partial A^k_{ij}},\qquad
+  L^c = \mathrm{ReLU}\Big(\sum_k \alpha_k^c A^k\Big).
+\end{equation}
+Độ phân giải bản đồ nhiệt bằng độ phân giải tầng cuối, nên mạng giảm mẫu nhiều sẽ cho bản đồ thô.
+
+\hinhtikz{ch3_gradcam}{Luồng tính Grad-CAM từ ảnh vào đến bản đồ nhiệt}{ch3-cam}
+
+% ---------------------------------------------------------------------
+\section{Bốn bộ dữ liệu và cách tiền xử lý}
+
+Thực nghiệm dùng ba bộ ảnh từ ba miền khác nhau là chữ số đường phố, ảnh vệ tinh và mô bệnh học (Bảng~\ref{tab:ch3-overview}), cùng một bộ hồ sơ lâm sàng cho 1D CNN.
+
+\bang{ch3_overview}{Tổng quan ba bộ dữ liệu ảnh}{ch3-overview}
+
+\subsection{SVHN: chữ số trên biển số nhà}
+
+\begin{itemize}
+  \item \textbf{Nguồn gốc dữ liệu:} Street View House Numbers~\cite{netzer2011}, ảnh cắt từ biển số nhà trên Google Street View, bản cropped digits (\url{https://huggingface.co/datasets/ufldl-stanford/svhn}). Giấy phép: \SL{ch3_datasets/datasets/0/license}.
+  \item \textbf{Quy mô và đặc trưng:} \SL{ch3_datasets/datasets/0/n_samples} ảnh màu $32{\times}32{\times}3$ thuộc 10 lớp chữ số, đã chia sẵn thành tập huấn luyện \SL{ch3_datasets/datasets/0/splits/train} ảnh và tập kiểm thử \SL{ch3_datasets/datasets/0/splits/test} ảnh, dung lượng \SL{ch3_datasets/datasets/0/size_mb}\,MB.
+\end{itemize}
+
+\hinhpdf{ch3_svhn_grid}{0.82}{Ảnh mẫu của SVHN, mỗi cột một chữ số; nhiều ảnh lẫn chữ số bên cạnh ở hai mép}{ch3-svhn-grid}
+\haihinh{ch3_svhn_dist.pdf}{Phân bố lớp}{ch3_svhn_hist.pdf}{Histogram kênh màu}{Phân bố lớp và cường độ điểm ảnh của SVHN}{ch3-svhn-dist}
+
+\textbf{Nhận xét EDA:} Khác với MNIST viết tay trên nền trắng, ảnh SVHN có nền thật, độ tương phản thấp và thường có chữ số hàng xóm lọt vào khung (Hình~\ref{fig:ch3-svhn-grid}). Lớp \SL{ch3_datasets/datasets/0/largest} chiếm \SL{ch3_datasets/datasets/0/largest_pctPct}\,\%, gấp
+\SL{ch3_datasets/datasets/0/imbalance} lần lớp \SL{ch3_datasets/datasets/0/smallest}, đúng quy luật chữ số đầu nhỏ thường gặp hơn trong số tự nhiên. Vì lớp lệch, F1 macro đáng tin hơn độ đúng. Ba kênh màu gần trùng nhau (Hình~\ref{fig:ch3-svhn-dist}), nên màu gần như không mang thông tin về
+nhãn; khó khăn nằm ở ánh sáng, độ mờ và chữ số nhiễu ở biên.
+
+\textbf{Tiền xử lý:} Giá trị điểm ảnh chia 255 rồi chuẩn hóa z-score theo từng kênh với thống kê tính trên tập huấn luyện: trung bình $(\SL{t1:eda/svhn/mean/0}; \SL{t1:eda/svhn/mean/1}; \SL{t1:eda/svhn/mean/2})$ và độ lệch chuẩn $(\SL{t1:eda/svhn/std/0}; \SL{t1:eda/svhn/std/1}; \SL{t1:eda/svhn/std/2})$. Tăng cường dữ liệu chỉ dùng
+dịch ngẫu nhiên $\pm4$ điểm ảnh. Phép lật và xoay bị loại vì 6 và 9, 2 và 5 sẽ đổi nghĩa.
+
+\subsection{EuroSAT: lớp phủ mặt đất nhìn từ vệ tinh}
+
+\begin{itemize}
+  \item \textbf{Nguồn gốc dữ liệu:} ảnh vệ tinh Sentinel-2 phủ châu Âu~\cite{ch3-helber2019}, ba băng màu thấy được (\url{https://zenodo.org/records/7711810}). Giấy phép: \SL{ch3_datasets/datasets/1/license}.
+  \item \textbf{Quy mô và đặc trưng:} \SL{ch3_datasets/datasets/1/n_samples} ảnh $64{\times}64{\times}3$, độ phân giải mặt đất 10\,m, thuộc 10 lớp phủ (cây hằng năm, rừng, thảm cỏ, đường cao tốc, công nghiệp, đồng cỏ, cây lâu năm, dân cư, sông, biển hoặc hồ). Dữ liệu được chia phân
+    tầng 80/20 thành \SL{ch3_datasets/datasets/1/splits/train} ảnh huấn luyện và \SL{ch3_datasets/datasets/1/splits/test} ảnh kiểm thử, dung lượng \SL{ch3_datasets/datasets/1/size_mb}\,MB.
+\end{itemize}
+
+\hinhpdf{ch3_eurosat_grid}{0.82}{Ảnh mẫu của EuroSAT: các lớp phân biệt nhau bằng kết cấu nhiều hơn hình dạng}{ch3-euro-grid}
+\haihinh{ch3_eurosat_dist.pdf}{Phân bố lớp}{ch3_eurosat_hist.pdf}{Histogram kênh màu}{Phân bố lớp và cường độ điểm ảnh của EuroSAT}{ch3-euro-dist}
+
+\textbf{Nhận xét EDA:} Dữ liệu khá cân bằng, lớp đông nhất gấp \SL{ch3_datasets/datasets/1/imbalance} lần lớp ít nhất. Kênh đỏ trải rộng hơn hẳn hai kênh còn lại vì đất trống và mái nhà đỏ, còn rừng và nước tập trung ở vùng tối (Hình~\ref{fig:ch3-euro-dist}). Ba lớp thực vật là cây hằng năm, cây lâu
+năm và đồng cỏ gần nhau về thị giác nên dễ bị nhầm.
+
+\textbf{Tiền xử lý:} Chuẩn hóa z-score theo từng kênh. Ảnh chụp từ trên xuống không có chiều lên trên, nên tăng cường dữ liệu gồm dịch $\pm4$ điểm, lật hai chiều và chuyển vị (kết hợp với lật thì tương đương xoay $90^\circ$).
+
+\subsection{PathMNIST: tiêu bản mô đại trực tràng}
+
+\begin{itemize}
+  \item \textbf{Nguồn gốc dữ liệu:} tiêu bản mô đại trực tràng nhuộm H\&E~\cite{ch3-kather2019}, chuẩn hóa thành ảnh $28{\times}28$ trong MedMNIST v2~\cite{ch3-yang2023} (\url{https://zenodo.org/records/10519652}). Giấy phép: \SL{ch3_datasets/datasets/2/license}.
+  \item \textbf{Quy mô và đặc trưng:} \SL{ch3_datasets/datasets/2/n_samples} ảnh màu thuộc 9 lớp mô, chia theo MedMNIST thành \SL{ch3_datasets/datasets/2/splits/train} ảnh huấn luyện, \SL{ch3_datasets/datasets/2/splits/val} ảnh kiểm định và \SL{ch3_datasets/datasets/2/splits/test} ảnh kiểm thử, dung lượng
+    \SL{ch3_datasets/datasets/2/size_mb}\,MB.
+\end{itemize}
+
+\hinhpdf{ch3_pathmnist_grid}{0.82}{Ảnh mẫu của PathMNIST: chín lớp mô cùng tông hồng tím của thuốc nhuộm}{ch3-path-grid}
+\haihinh{ch3_pathmnist_dist.pdf}{Phân bố lớp}{ch3_pathmnist_hist.pdf}{Histogram kênh màu}{Phân bố lớp và cường độ điểm ảnh của PathMNIST}{ch3-path-dist}
+
+\textbf{Nhận xét EDA:} Lớp đông nhất gấp \SL{ch3_datasets/datasets/2/imbalance} lần lớp ít nhất. Tập kiểm thử đến từ trung tâm khác tập huấn luyện~\cite{ch3-kather2019}, nên khác biệt thuốc nhuộm và quy trình tạo ra \textbf{độ lệch miền (domain shift)} mà tập kiểm định không phản ánh. Đỉnh ở vùng rất sáng của
+histogram là phần kính không có mô (Hình~\ref{fig:ch3-path-dist}).
+
+\textbf{Tiền xử lý:} Ảnh được đệm phản chiếu 2 điểm mỗi cạnh thành $32{\times}32$ vì VGG-11 có năm lần pooling, sau đó chuẩn hóa theo kênh. Tiêu bản không có hướng cố định nên dùng đủ dịch $\pm4$ điểm, lật và chuyển vị.
+
+\subsection{Hồ sơ tiểu đường xếp thành chuỗi cho 1D CNN}
+
+Kernel cũng trượt được trên một dãy số. \textbf{1D CNN} được áp dụng trên bộ tiểu đường \SL{th_sup3_cnn1d/n} hồ sơ của Chương~2 với tám đặc trưng: tuổi, BMI, HbA1c, đường huyết, tăng huyết áp, bệnh tim, giới tính và tiền sử hút thuốc. Sau chuẩn hóa bốn biến số và mã hóa one-hot, mỗi
+người thành một dãy 15 số, xếp vào tensor $[B,1,15]$. Kernel kích thước 3 trượt dọc dãy này để học tổ hợp của các đặc trưng đứng cạnh nhau, ví dụ BMI, HbA1c và đường huyết. Tập kiểm thử có \SL{th_sup3_cnn1d/n_test} hồ sơ.
+
+% ---------------------------------------------------------------------
+\section{Cài đặt bằng NumPy, Keras và PyTorch}
+
+\subsection{Tích chập 2D và Max Pooling viết tay bằng NumPy}
+
+Đoạn mã~\ref{code:t1.cnn_scratch__conv2d_loop} cài trực tiếp công thức~\eqref{eq:c3-conv}: hai vòng lặp trượt cửa sổ, một vòng lặp qua các kernel và phép nhân cộng trên cả lô ảnh.
+
+\maNguon{t1.cnn_scratch__conv2d_loop}{Tích chập 2D nhiều kênh bằng vòng lặp trong NumPy}
+
+Vòng lặp Python chậm nên Đoạn mã~\ref{code:ch3_scratch__im2col} dùng kỹ thuật \textbf{im2col}: cắt lát $k^2$ lần để duỗi mọi cửa sổ thành một ma trận, biến tích chập thành một phép nhân ma trận. Max pooling (Đoạn mã~\ref{code:t1.cnn_scratch__maxpool2d}) tạo khung nhìn mọi cửa sổ rồi lấy giá trị lớn nhất.
+
+\maNguon{ch3_scratch__im2col}{Duỗi các cửa sổ trượt thành ma trận (im2col) trong NumPy}
+\maNguon{t1.cnn_scratch__maxpool2d}{Max Pooling bằng NumPy}
+
+Đạo hàm viết tay của mạng được đối chiếu với sai phân trung tâm, sai số tương đối lớn nhất là \SL{ch3_summary/grad_check_max}.
+
+\subsection{CNN cơ bản và khối kiểu VGG bằng Keras / TensorFlow}
+
+Đoạn mã~\ref{code:t1.cnn_keras__build_vgg_block} định nghĩa một khối kiểu VGG gồm hai lớp Conv $3{\times}3$ kèm BN và ReLU, sau đó là MaxPool và Dropout. Đoạn mã~\ref{code:t1.cnn_keras__build_keras_custom_cnn} ghép ba khối như vậy với 32, 64 và 128 kênh, rồi tới GAP, Dense 128 và softmax. Kiến trúc này
+cũng được viết bằng PyTorch để so sánh hai nền tảng.
+
+\maNguon{t1.cnn_keras__build_vgg_block}{Khối tích chập kiểu VGG bằng Keras}
+\maNguon{t1.cnn_keras__build_keras_custom_cnn}{CNN cơ bản bằng Keras Functional API}
+
+\subsection{Khối inverted residual của MobileNetV2 bằng PyTorch}
+
+Đoạn mã~\ref{code:ch3_models__InvertedResidual} gồm Conv $1{\times}1$ mở rộng kênh, depthwise $3{\times}3$ và Conv $1{\times}1$ chiếu tuyến tính. Kết nối tắt chỉ có khi bước bằng 1 và số kênh không đổi. Với ảnh EuroSAT, stem dùng bước 2 để bản đồ đặc trưng còn $32{\times}32$ như SVHN.
+
+\maNguon{ch3_models__InvertedResidual}{Khối inverted residual: mở rộng, depthwise, chiếu tuyến tính}
+
+\subsection{Kiến trúc ResNet-18 bằng PyTorch}
+
+Đoạn mã~\ref{code:t1.cnn_torch__ResidualBlock} là khối dư cơ bản, trong đó lối tắt dùng Conv $1{\times}1$ khi đổi kích thước hoặc số kênh. Đoạn mã~\ref{code:t1.cnn_torch__ResNet18} ghép stem, bốn tầng $[2,2,2,2]$ khối, GAP và lớp phân loại.
+
+\maNguon{t1.cnn_torch__ResidualBlock}{Khối Residual cơ bản với lối tắt $1{\times}1$}
+\maNguon{t1.cnn_torch__ResNet18}{Kiến trúc ResNet-18: stem $3{\times}3$, bốn tầng khối dư, GAP và FC}
+
+\subsection{1D CNN và Grad-CAM bằng PyTorch}
+
+Đoạn mã~\ref{code:t1.cnn_torch__CNN1D} là 1D CNN cho dữ liệu lâm sàng: hai tầng Conv1D cỡ 3 với 32 và 64 bộ lọc, tiếp theo là Dense 64 và một nơ-ron đầu ra. Đoạn mã~\ref{code:ch3_torch__GradCAM} tính Grad-CAM cho mọi kiến trúc bằng cách móc vào tầng tích chập cuối và lấy gradient tự động.
+
+\maNguon{t1.cnn_torch__CNN1D}{1D CNN nhận 15 đặc trưng lâm sàng như một chuỗi một kênh}
+\maNguon{ch3_torch__GradCAM}{Grad-CAM trên tầng tích chập cuối của mọi kiến trúc}
+
+% ---------------------------------------------------------------------
+\section{Kết quả thực nghiệm và so sánh các kiến trúc}
+
+\subsection{Thiết lập thực nghiệm và cấu hình kiến trúc}
+
+Bốn kiến trúc được huấn luyện từ trọng số ngẫu nhiên (train from scratch), không dùng trọng số tiền huấn luyện trên ImageNet, để kết quả phản ánh năng lực trích đặc trưng của từng cấu trúc trên dữ liệu đích. Số tham số của mỗi mạng ghi ở Bảng~\ref{tab:ch3-compare}.
+
+Các mô hình PyTorch dùng chung công thức huấn luyện: SGD Nesterov momentum 0,9, lịch OneCycle~\cite{smith2019} đỉnh 0,1, weight decay $5\cdot10^{-4}$, lô 256, độ chính xác hỗn hợp bfloat16 trên GPU. Số epoch là \SL{ch3_summary/svhn/custom/epochs} với SVHN, \SL{ch3_summary/eurosat/custom/epochs} với EuroSAT và
+\SL{ch3_summary/pathmnist/custom/epochs} với PathMNIST. Trọng số của epoch cuối được dùng để đánh giá trên tập kiểm thử. Hai mốc so sánh là đoán lớp đông nhất và hồi quy softmax trên ảnh thu nhỏ. Bản Keras huấn luyện trên CPU bằng Adam. Độ trễ suy luận đo với lô 1 ảnh, lấy trung vị của 300 lần trên GPU và 100 lần trên CPU;
+thông lượng đo trên GPU với lô 256.
+
+\subsection{Kết quả phân loại trên ba bộ dữ liệu ảnh}
+
+\bang{ch3_compare}{Kết quả trên tập kiểm thử của ba bộ dữ liệu ảnh}{ch3-compare}
+
+Bảng~\ref{tab:ch3-compare} cho ba kết quả chính. Khoảng cách lớn nhất nằm giữa mô hình tuyến tính và CNN:
+\begin{itemize}
+  \item \textbf{SVHN:} \SL{ch3_summary/svhn/best_arch} đạt F1 macro \SL{ch3_summary/svhn/best_f1}, trong khi hồi quy softmax chỉ đạt \SL{ch3_summary/svhn/softmax/f1}, tức gần như không học được từ điểm ảnh thô. Bốn CNN cách nhau chưa tới một điểm phần trăm vì ảnh $32{\times}32$ không đòi hỏi mạng rất sâu.
+  \item \textbf{EuroSAT:} \SL{ch3_summary/eurosat/best_arch} đạt F1 macro \SL{ch3_summary/eurosat/best_f1}. Hồi quy softmax đạt \SL{ch3_summary/eurosat/softmax/f1}, cao hơn trên SVHN, vì màu sắc đã mang nhiều thông tin về lớp phủ.
+  \item \textbf{PathMNIST:} thứ hạng khác hai bộ còn lại. \SL{ch3_summary/pathmnist/best_arch} dẫn đầu với F1 macro \SL{ch3_summary/pathmnist/best_f1}, ResNet-18 đứng cuối nhóm CNN. VGG-11 đạt độ đúng \SL{ch3_summary/pathmnist/vgg11/last_val} trên tập kiểm định nhưng \SL{ch3_summary/pathmnist/vgg11/acc} trên tập
+    kiểm thử.
+\end{itemize}
+
+\begin{ketqua}{Nhật ký huấn luyện PathMNIST}
+\input{generated/ch3_log_runs}
+\end{ketqua}
+
+\subsection{Đường cong học tập}
+
+\hinhpdf{ch3_curves}{0.86}{Độ đúng và mất mát theo epoch\phu{: SVHN và EuroSAT trên tập kiểm thử, PathMNIST trên tập kiểm định; nét đứt là mất mát huấn luyện}}{ch3-curves}
+
+Hình~\ref{fig:ch3-curves} cho thấy SVHN và EuroSAT hội tụ gọn, mất mát huấn luyện gần mất mát theo dõi nên không có dấu hiệu quá khớp nặng. Các gai trên đường EuroSAT của CNN cơ bản rơi vào đoạn tốc độ học cao của lịch OneCycle và biến mất khi tốc độ học giảm. Trên PathMNIST, độ đúng kiểm định còn tăng ở epoch
+cuối cùng.
+
+\subsection{Đánh đổi giữa độ chính xác và chi phí tính toán}
+
+Bảng~\ref{tab:c3-cost} và Hình~\ref{fig:c3-latency} so chi phí của từng kiến trúc; Hình~\ref{fig:ch3-cost} đặt F1 macro cạnh số tham số và thời gian huấn luyện. Ảnh PathMNIST được đệm lên $32{\times}32$ nên chi phí suy luận tương đương các hàng SVHN.
+
+\begin{table}[!htbp]\centering
+\caption{Đối chuẩn chi phí của các biến thể CNN\phu{: độ chính xác, số tham số, FLOPs, độ trễ và thông lượng}}\label{tab:c3-cost}
+{\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{llrrrrrr}
+\toprule
+\makecell[l]{Tập\\dữ liệu} & Kiến trúc & Acc (\%) & Tham số & GFLOPs & \makecell[r]{Độ trễ\\GPU (ms)} & \makecell[r]{Độ trễ\\CPU (ms)} & \makecell[r]{Thông lượng\\(ảnh/s)} \\
+\midrule
+SVHN & CNN cơ bản & \SL{t1:ch3_svhn/custom/accPct} & \SL{t1:ch3_svhn/custom/params} & \SL{t1:ch3_svhn/custom/gflops} & \textbf{\SL{t1:bench/ch3/svhn/custom/gpu_ms}} & \textbf{\SL{t1:bench/ch3/svhn/custom/cpu_ms}} & \textbf{\SL{t1:bench/ch3/svhn/custom/fps}} \\
+ & VGG-11 & \SL{t1:ch3_svhn/vgg11/accPct} & \SL{t1:ch3_svhn/vgg11/params} & \SL{t1:ch3_svhn/vgg11/gflops} & \SL{t1:bench/ch3/svhn/vgg11/gpu_ms} & \SL{t1:bench/ch3/svhn/vgg11/cpu_ms} & \SL{t1:bench/ch3/svhn/vgg11/fps} \\
+ & MobileNetV2 & \SL{t1:ch3_svhn/mobilenetv2/accPct} & \SL{t1:ch3_svhn/mobilenetv2/params} & \SL{t1:ch3_svhn/mobilenetv2/gflops} & \SL{t1:bench/ch3/svhn/mobilenetv2/gpu_ms} & \SL{t1:bench/ch3/svhn/mobilenetv2/cpu_ms} & \SL{t1:bench/ch3/svhn/mobilenetv2/fps} \\
+ & ResNet-18 & \textbf{\SL{t1:ch3_svhn/resnet18/accPct}} & \SL{t1:ch3_svhn/resnet18/params} & \SL{t1:ch3_svhn/resnet18/gflops} & \SL{t1:bench/ch3/svhn/resnet18/gpu_ms} & \SL{t1:bench/ch3/svhn/resnet18/cpu_ms} & \SL{t1:bench/ch3/svhn/resnet18/fps} \\
+\midrule
+EuroSAT & CNN cơ bản & \SL{t1:ch3_eurosat/custom/accPct} & \SL{t1:ch3_eurosat/custom/params} & \SL{t1:ch3_eurosat/custom/gflops} & \textbf{\SL{t1:bench/ch3/eurosat/custom/gpu_ms}} & \textbf{\SL{t1:bench/ch3/eurosat/custom/cpu_ms}} & \textbf{\SL{t1:bench/ch3/eurosat/custom/fps}} \\
+ & VGG-11 & \SL{t1:ch3_eurosat/vgg11/accPct} & \SL{t1:ch3_eurosat/vgg11/params} & \SL{t1:ch3_eurosat/vgg11/gflops} & \SL{t1:bench/ch3/eurosat/vgg11/gpu_ms} & \SL{t1:bench/ch3/eurosat/vgg11/cpu_ms} & \SL{t1:bench/ch3/eurosat/vgg11/fps} \\
+ & MobileNetV2 & \SL{t1:ch3_eurosat/mobilenetv2/accPct} & \SL{t1:ch3_eurosat/mobilenetv2/params} & \SL{t1:ch3_eurosat/mobilenetv2/gflops} & \SL{t1:bench/ch3/eurosat/mobilenetv2/gpu_ms} & \SL{t1:bench/ch3/eurosat/mobilenetv2/cpu_ms} & \SL{t1:bench/ch3/eurosat/mobilenetv2/fps} \\
+ & ResNet-18 & \textbf{\SL{t1:ch3_eurosat/resnet18/accPct}} & \SL{t1:ch3_eurosat/resnet18/params} & \SL{t1:ch3_eurosat/resnet18/gflops} & \SL{t1:bench/ch3/eurosat/resnet18/gpu_ms} & \SL{t1:bench/ch3/eurosat/resnet18/cpu_ms} & \SL{t1:bench/ch3/eurosat/resnet18/fps} \\
+\midrule
+\makecell[l]{Tiểu\\đường} & 1D CNN & \SL{t1:ch3_diabetes1d/cnn1d/accPct} & \SL{t1:ch3_diabetes1d/cnn1d/params} & \SL{t1:ch3_diabetes1d/cnn1d/gflops} & \SL{t1:bench/ch3/diabetes1d/cnn1d/gpu_ms} & \SL{t1:bench/ch3/diabetes1d/cnn1d/cpu_ms} & \SL{t1:bench/ch3/diabetes1d/cnn1d/fps} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\hinhpdf{c3_latency}{1}{Độ trễ suy luận trên GPU, trên CPU và thông lượng của bốn kiến trúc}{c3-latency}
+\haihinh{ch3_tradeoff.pdf}{F1 macro theo số tham số}{ch3_time.pdf}{Giây huấn luyện mỗi epoch}{Chi phí của từng kiến trúc}{ch3-cost}
+
+\needspace{5\baselineskip}
+\textbf{Phân tích đánh đổi thiết kế:}
+\begin{itemize}
+  \item \textbf{ResNet-18 chính xác nhất trên SVHN và EuroSAT:} so với CNN cơ bản, số tham số tăng từ \SL{ch3_summary/svhn/custom/params} lên \SL{ch3_summary/svhn/resnet18/params} nhưng độ đúng chỉ thêm \SL{ch3_summary/svhn/gain_pct} và \SL{ch3_summary/eurosat/gain_pct} điểm phần trăm, trong khi thời gian huấn luyện gấp khoảng ba lần.
+  \item \textbf{MobileNetV2 nhẹ về phép tính nhưng chậm trên GPU:} mô hình có số tham số bằng một phần năm ResNet-18, độ đúng trên SVHN gần bằng nhau. Trên GPU với lô 1, độ trễ là \SL{t1:bench/ch3/svhn/mobilenetv2/gpu_ms}\,ms so với \SL{t1:bench/ch3/svhn/resnet18/gpu_ms}\,ms của ResNet-18, vì mạng có hơn 50
+    tầng nhỏ nối tiếp và tích chập depthwise không tận dụng hết khả năng song song. Trên CPU thứ tự đảo lại: với ảnh $64{\times}64$, MobileNetV2 cần \SL{t1:bench/ch3/eurosat/mobilenetv2/cpu_ms}\,ms, ResNet-18 cần \SL{t1:bench/ch3/eurosat/resnet18/cpu_ms}\,ms. Stem bước 2 giảm cỡ bản đồ ngay từ đầu cũng góp phần
+    vào kết quả này.
+  \item \textbf{VGG-11 nhanh nhờ ít tầng:} số tham số lớn thứ hai nhưng cấu trúc phẳng cho độ trễ GPU chỉ \SL{t1:bench/ch3/svhn/vgg11/gpu_ms}\,ms. Mô hình này có F1 macro cao nhất trên PathMNIST.
+  \item \textbf{CNN cơ bản có tỷ lệ độ đúng trên chi phí tốt nhất:} nhanh nhất trong bốn kiến trúc ở mọi phép đo, đủ dùng cho ảnh $32{\times}32$ và là lựa chọn hợp lý khi máy chủ yếu.
+\end{itemize}
+
+\subsection{Phân tích lỗi}
+
+\haihinh{ch3_cm_svhn.pdf}{SVHN}{ch3_cm_eurosat.pdf}{EuroSAT}{Ma trận nhầm lẫn của mô hình tốt nhất, chuẩn hóa theo hàng (\%)\phu{; lớp EuroSAT đánh số 0 đến 9 theo thứ tự ở Hình~\ref{fig:ch3-euro-dist}}}{ch3-cm}
+\haihinh{ch3_cm_pathmnist.pdf}{Ma trận nhầm lẫn PathMNIST}{ch3_f1_class.pdf}{F1 từng lớp}{Lỗi trên PathMNIST tập trung vào vài lớp}{ch3-path-err}
+
+Các ma trận nhầm lẫn (Hình~\ref{fig:ch3-cm}, \ref{fig:ch3-path-err}) và ảnh sai với độ tin cao nhất (Hình~\ref{fig:ch3-wrong}) cho thấy ba kiểu lỗi khác nhau:
+\begin{itemize}
+  \item \textbf{SVHN, lỗi do ảnh nhiễu:} nhầm nhiều nhất là \SL{ch3_summary/svhn/confusion/true} thành \SL{ch3_summary/svhn/confusion/pred} với \SL{ch3_summary/svhn/confusion/ratePct}\,\%, hai chữ số có nét gần nhau. Ảnh sai thường bị mờ, bị che hoặc có nhiều chữ số trong khung.
+  \item \textbf{EuroSAT, lỗi do lớp giống nhau:} \SL{ch3_summary/eurosat/confusion/true} bị nhầm thành \SL{ch3_summary/eurosat/confusion/pred} (\SL{ch3_summary/eurosat/confusion/ratePct}\,\%), hai lớp thực vật có kết cấu gần nhau.
+  \item \textbf{PathMNIST, lỗi do lệch miền:} \SL{ch3_summary/pathmnist/confusion/true} bị đoán thành \SL{ch3_summary/pathmnist/confusion/pred} tới \SL{ch3_summary/pathmnist/confusion/ratePct}\,\%. Tập kiểm định cùng nguồn với tập huấn luyện nên cho độ đúng cao, còn tập kiểm thử đến từ trung tâm khác với phân phối màu nhuộm
+    khác, làm thay đổi cả thứ hạng mô hình. Với ảnh y tế, cần kiểm thử trên dữ liệu của cơ sở khác trước khi chọn mô hình.
+\end{itemize}
+
+\hinhpdf{ch3_wrong}{0.86}{Ảnh kiểm thử bị mô hình tốt nhất đoán sai với độ tin cao nhất, ghi lớp thật → lớp đoán (xác suất)\phu{; ba hàng lần lượt là SVHN, EuroSAT, PathMNIST}}{ch3-wrong}
+
+\subsection{Đặc trưng học được và giải thích bằng Grad-CAM}
+
+Hình~\ref{fig:ex3-maps} đi theo một ảnh đường cao tốc qua CNN cơ bản. Tầng 1 bắt mọi đường mảnh, cả con đường lẫn vân đất. Tới tầng 4, vân đất gần như tắt, chỉ còn dải đường. Tầng 6 còn một vệt đậm trên lưới $16{\times}16$: mạng giữ thông tin có một dải dài chạy chéo và bỏ chi tiết.
+
+\hinhpdf{ex3_feature_maps}{0.68}{Bản đồ đặc trưng của CNN cơ bản trên một ảnh đường cao tốc EuroSAT\phu{: bốn kênh có phương sai lớn nhất ở ba độ sâu}}{ex3-maps}
+\hinhpdf{ch3_gradcam}{0.8}{Grad-CAM trên ảnh kiểm thử được đoán đúng\phu{; mỗi hàng một bộ dữ liệu, mỗi cụm gồm ảnh gốc và bản đồ của ba kiến trúc}}{ch3-gradcam-real}
+
+Bản đồ Grad-CAM (Hình~\ref{fig:ch3-gradcam-real}) cho thấy mỗi mạng dựa vào đâu để kết luận. Trên SVHN, cả ba mạng tập trung vào chữ số ở giữa ảnh và bỏ qua chữ số lẫn ở hai mép, đúng cách nhãn được gán. Bản đồ của CNN cơ bản sắc nét hơn vì tầng cuối còn $8{\times}8$ điểm so với $4{\times}4$ của ResNet-18 và MobileNetV2. Trên
+ảnh vệ tinh, mạng bám theo ranh giới thửa ruộng và dòng sông. Trên tiêu bản mô, vùng nóng phủ cấu trúc tuyến thay vì vùng kính trắng.
+
+\subsection{So sánh ba nền tảng}
+
+Bảng~\ref{tab:ch3-platform} đối chiếu ba nền tảng ở hai việc là huấn luyện và suy luận.
+
+\bang{ch3_platform}{So sánh ba nền tảng\phu{: huấn luyện bằng PyTorch và Keras, suy luận bằng NumPy với trọng số PyTorch, và NumPy tự huấn luyện mạng hai tầng}}{ch3-platform}
+
+Từ bảng này có ba nhận xét:
+\begin{itemize}
+  \item \textbf{Keras và PyTorch:} cùng kiến trúc, bản Keras đạt \SL{ch3_summary/platform/svhn/keras_acc} trên SVHN, sát PyTorch, nhưng thấp hơn trên EuroSAT (\SL{ch3_summary/platform/eurosat/keras_acc} so với \SL{ch3_summary/platform/eurosat/torch_acc}). Hai bản khác nhau ở công thức huấn luyện: Adam thay cho SGD với lịch
+    OneCycle, tăng cường dữ liệu không có phép chuyển vị và khởi tạo mặc định khác. Thời gian huấn luyện trên CPU gấp \SL{ch3_summary/platform/svhn/ratio} lần trên SVHN và \SL{ch3_summary/platform/eurosat/ratio} lần trên EuroSAT so với GPU.
+  \item \textbf{NumPy suy luận:} dự đoán trùng PyTorch \SL{ch3_summary/numpy_forward/agreePct}\,\% trên \SL{ch3_summary/numpy_forward/n_img} ảnh kiểm thử, chậm hơn khoảng mười lần. Riêng tầng đầu, im2col giảm thời gian từ \SL{ch3_summary/numpy_forward/loop_ms_per_img} xuống \SL{ch3_summary/numpy_forward/im2col_ms_per_img}\,ms mỗi ảnh
+    so với vòng lặp.
+  \item \textbf{NumPy tự huấn luyện:} mạng hai tầng với lan truyền ngược viết tay, học trên đủ \SL{ch3_summary/short/platform_numpy/n} ảnh SVHN trong \SL{ch3_summary/short/platform_numpy/epochs} epoch, đạt độ đúng \SL{ch3_summary/short/platform_numpy/acc} và F1 macro \SL{ch3_summary/short/platform_numpy/f1}.
+\end{itemize}
+
+\subsection{1D CNN trên dữ liệu lâm sàng}
+
+Bảng~\ref{tab:c3-cnn1d} so 1D CNN với MLP trên cùng tập kiểm thử.
+
+\begin{table}[!htbp]\centering\small
+\caption{1D CNN và MLP trên \SL{th_sup3_cnn1d/n_test} hồ sơ kiểm thử của bộ tiểu đường, ngưỡng 0,5}\label{tab:c3-cnn1d}
+\begin{tabular}{lrrrrrr}
+\toprule
+Mô hình & Tham số & Accuracy & Precision & Recall & F1 & AUC \\
+\midrule
+1D CNN & \SL{t1:ch3_diabetes1d/cnn1d/params} & \SL{t1:ch3_diabetes1d/cnn1d/acc} & \SL{t1:ch3_diabetes1d/cnn1d/precision} & \SL{t1:ch3_diabetes1d/cnn1d/recall} & \SL{t1:ch3_diabetes1d/cnn1d/f1} & \SL{t1:ch3_diabetes1d/cnn1d/auc} \\
+MLP & \SL{t1:ch2_mlp_torch/diabetes/params} & \SL{t1:ch2_mlp_torch/diabetes/acc} & \SL{t1:ch2_mlp_torch/diabetes/precision} & \SL{t1:ch2_mlp_torch/diabetes/recall} & \SL{t1:ch2_mlp_torch/diabetes/f1} & \SL{t1:ch2_mlp_torch/diabetes/auc} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+1D CNN có số tham số gấp hơn sáu lần MLP nhưng F1 gần như bằng nhau. Trong dữ liệu bảng, thứ tự cột là tùy ý nên kết nối cục bộ không mang ý nghĩa như với ảnh. Khi xáo ngẫu nhiên thứ tự 15 cột và huấn luyện lại với ba hạt giống, F1 trung bình là
+\SL{th_sup3_cnn1d/dao_f1}, còn khi giữ nguyên là \SL{th_sup3_cnn1d/goc_f1}; chênh lệch này nhỏ hơn độ lệch chuẩn giữa các lần chạy (\SL{th_sup3_cnn1d/goc_f1_sd}). Vì vậy MLP hợp với dữ liệu bảng hơn.
+
+% ---------------------------------------------------------------------
+\section{Ứng dụng web phân loại ảnh}
+
+Các mô hình sau khi huấn luyện được đóng gói thành phân hệ thị giác của Web App. Mỗi mô hình lưu kèm trung bình và độ lệch chuẩn của từng kênh, máy chủ nạp một lần rồi suy luận trên CPU. Mỗi ảnh đi qua bốn bước:
+\begin{enumerate}
+  \item \textbf{Nhận ảnh:} người dùng tải ảnh lên hoặc chọn một ảnh kiểm thử có sẵn, rồi chọn kiến trúc.
+  \item \textbf{Kiểm tra đầu vào:} hệ thống kiểm tra cỡ tệp (tối đa 8\,MB) và cỡ ảnh.
+  \item \textbf{Suy luận:} ảnh được đổi về đúng kích thước, chuẩn hóa và đưa qua mạng.
+  \item \textbf{Trả kết quả:} giao diện hiển thị năm lớp có xác suất cao nhất cùng bản đồ kích hoạt phủ lên ảnh gốc.
+\end{enumerate}
+
+\anhUI{ch3_demo}{Giao diện phân loại ảnh mô bệnh học PathMNIST với bản đồ Grad-CAM}{ch3-demo}
+\haiUI{ui_vision}{Ảnh vệ tinh EuroSAT với ResNet-18}{ui_vision_svhn}{Ảnh số nhà SVHN với MobileNetV2}{Giao diện phân loại ảnh vệ tinh và chữ số nhà}{c3-ui-vision}
+
+Hình~\ref{fig:ch3-demo} và Hình~\ref{fig:c3-ui-vision} là giao diện của ba bộ dữ liệu. Phân hệ vệ tinh và chữ số nhà dùng \textbf{Class Activation Map (CAM)}~\cite{zhou2016}: vì mạng kết thúc bằng GAP rồi một tầng tuyến tính, bản đồ của lớp $c$ tính thẳng từ trọng số tầng cuối, $M_c = \sum_k w^c_k A^k$. Với kiến trúc này CAM và
+Grad-CAM chỉ khác nhau một hằng số tỷ lệ. Bản đồ này cho biết mô hình dựa vào vùng nào để kết luận.
+
+\input{chapters/ex3}

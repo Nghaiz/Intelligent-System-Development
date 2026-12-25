@@ -1,0 +1,302 @@
+% =====================================================================
+%  Chương 4 — Mạng nơ-ron hồi quy
+% =====================================================================
+\chapter{Mạng Nơ-ron Hồi Quy (Recurrent Neural Networks)}
+\label{chap:rnn}
+
+Mạng nơ-ron hồi quy (RNN) xử lý dữ liệu có thứ tự: giá cổ phiếu, thời tiết, tải điện, hành vi người dùng theo ngày. Chương này đi từ lý thuyết BPTT và tiêu biến gradient đến dự báo trên ba nguồn chuỗi thời gian và phân loại chuỗi trên một bộ nhật ký nghe nhạc. Mọi thực nghiệm dự báo đều được đối chiếu với mốc Persistence, tức lấy lại giá trị vừa quan sát.
+
+\section{Cơ sở lý thuyết mạng hồi quy và mô hình hóa chuỗi}
+
+Mẫu trong bảng hay ảnh thường được xem là độc lập, cùng phân phối. Hai quan sát liền kề của một chuỗi thì không: giá hôm nay phụ thuộc giá hôm qua, và một người dùng thường nghe thưa dần trước khi bỏ dịch vụ. Một lô dữ liệu chuỗi được biểu diễn bằng tensor $\mathbf{X}\in\mathbb{R}^{B\times T\times D}$ (Hình~\ref{fig:ch4_tensor}): $B$ mẫu, mỗi mẫu dài $T$ bước, mỗi bước có $D$ đặc trưng.
+
+\hinhtikz{ch4_tensor}{Tensor đầu vào $B\times T\times D$ và đầu ra dự báo trực tiếp $H$ bước.}{ch4_tensor}
+
+\subsection{RNN cơ bản và đồ thị tính toán mở theo thời gian}
+RNN Elman~\cite{elman1990} giữ một vector trạng thái ẩn $h_t\in\mathbb{R}^{H}$ làm bộ nhớ. Tại mỗi bước, trạng thái mới được tính từ quan sát hiện tại $x_t$ và trạng thái của bước trước:
+\begin{equation}
+h_t=\tanh(W_{xh}x_t+W_{hh}h_{t-1}+b_h),\qquad \hat y=W_{hy}h_T+b_y .
+\end{equation}
+$W_{xh}\in\mathbb{R}^{H\times D}$ là trọng số đầu vào, $W_{hh}\in\mathbb{R}^{H\times H}$ là trọng số hồi quy. Cả hai dùng chung cho mọi bước (Hình~\ref{fig:ch4_unfold}), nên số tham số không phụ thuộc độ dài chuỗi. Các mô hình trong chương đều ở dạng many-to-one: đọc hết cửa sổ rồi mới ra dự đoán từ $h_T$.
+
+\hinhtikz{ch4_unfold}{RNN ở dạng gập và dạng mở theo thời gian; trọng số dùng chung ở mọi bước.}{ch4_unfold}
+
+\subsection{BPTT, tiêu biến và bùng nổ gradient}
+Mở mạng theo thời gian ta có một đồ thị sâu $T$ lớp, và lan truyền ngược trên đồ thị đó gọi là lan truyền ngược qua thời gian (Backpropagation Through Time, BPTT)~\cite{werbos1990}. Quy tắc dây chuyền cho
+\begin{equation}
+\frac{\partial L}{\partial W_{hh}}=\sum_{k=1}^{T}\frac{\partial L}{\partial h_T}\Big(\prod_{j=k+1}^{T}\frac{\partial h_j}{\partial h_{j-1}}\Big)\frac{\partial^{+} h_k}{\partial W_{hh}},
+\qquad \frac{\partial h_j}{\partial h_{j-1}}=\mathrm{diag}(1-h_j^2)\,W_{hh}^{\top}.
+\label{eq:c4-bptt}
+\end{equation}
+Tích của $T-k$ ma trận Jacobi quyết định bước $k$ còn ảnh hưởng bao nhiêu tới việc học~\cite{bengio1994} (Hình~\ref{fig:ch4_vanish}). Gọi $\gamma$ là giá trị kỳ dị lớn nhất của $W_{hh}$. Vì $|1-h^2|\le 1$:
+\begin{itemize}
+  \item \textbf{Tiêu biến gradient (vanishing gradient), $\gamma<1$:} tích co lại theo hàm mũ của khoảng cách $T-k$, bước xa gần như không nhận được tín hiệu học và mạng không học được phụ thuộc dài.
+  \item \textbf{Bùng nổ gradient (exploding gradient):} khi $\gamma$ đủ lớn hơn 1, tích có thể tăng theo hàm mũ, trọng số dao động mạnh hoặc tràn số thành NaN.
+\end{itemize}
+
+\hinhtikz{ch4_vanish}{Tích Jacobi co hoặc giãn theo khoảng cách thời gian, cùng hướng khắc phục.}{ch4_vanish}
+
+\subsection{Kỹ thuật cắt gradient}
+Pascanu và cộng sự~\cite{pascanu2013} xử lý bùng nổ bằng cách co gradient mỗi khi chuẩn của nó vượt ngưỡng $\theta$:
+\begin{equation}
+g\leftarrow g\cdot\min\Big(1,\frac{\theta}{\|g\|_2}\Big).
+\end{equation}
+Phép này giữ nguyên hướng cập nhật và chỉ giới hạn độ dài bước. Trong Hình~\ref{fig:c4-clip}, $g=(3;\,4)$ có chuẩn 5 được co về $(0{,}6;\,0{,}8)$ khi $\theta=1$. Mọi mô hình hồi quy trong chương đều dùng $\theta=1$, bằng \texttt{clip\_grad\_norm\_} trong PyTorch và \texttt{clipnorm} trong Keras. Cắt gradient không chữa được tiêu biến, vì phóng to một gradient gần 0 chỉ phóng to nhiễu; việc đó phải sửa ở kiến trúc.
+
+\begin{figure}[!htbp]\centering
+\begin{adjustbox}{max width=0.52\linewidth}\hinh{f4_clip}\end{adjustbox}
+\caption{Hình học của phép cắt gradient\phu{: vector $g$ được co về hình cầu bán kính $\theta$, giữ nguyên hướng.}}\label{fig:c4-clip}
+\end{figure}
+
+\subsection{Tế bào LSTM và GRU}
+\begin{itemize}
+  \item \textbf{LSTM (Long Short-Term Memory)}~\cite{hochreiter1997lstm} thêm ô nhớ $c_t$ được cập nhật theo phép cộng, có ba cổng sigmoid điều tiết (Hình~\ref{fig:ch4_lstm}):
+\begin{align}
+\text{Cổng quên (forget gate):}\quad & f_t=\sigma(W_f[h_{t-1},x_t]+b_f)\\
+\text{Cổng vào (input gate):}\quad & i_t=\sigma(W_i[h_{t-1},x_t]+b_i)\\
+\text{Ứng viên ô nhớ (candidate):}\quad & \tilde c_t=\tanh(W_c[h_{t-1},x_t]+b_c)\\
+\text{Ô nhớ (cell state):}\quad & c_t=f_t\odot c_{t-1}+i_t\odot\tilde c_t\\
+\text{Cổng ra (output gate):}\quad & o_t=\sigma(W_o[h_{t-1},x_t]+b_o)\\
+\text{Trạng thái ẩn (hidden state):}\quad & h_t=o_t\odot\tanh(c_t)
+\end{align}
+  Theo đường ô nhớ, $\partial c_t/\partial c_{t-1}=f_t$. Không có $W_{hh}$ nhân vào, nên khi $f_t\approx 1$ gradient đi qua nhiều bước mà không co lại.
+  \item \textbf{GRU (Gated Recurrent Unit)}~\cite{cho2014} gộp ô nhớ với trạng thái ẩn và chỉ dùng hai cổng, cổng cập nhật $z_t$ và cổng đặt lại $r_t$ (Hình~\ref{fig:ch4_gru}):
+\begin{align}
+\text{Cổng cập nhật (update gate):}\quad & z_t=\sigma(W_z[h_{t-1},x_t]+b_z)\\
+\text{Cổng đặt lại (reset gate):}\quad & r_t=\sigma(W_r[h_{t-1},x_t]+b_r)\\
+\text{Ứng viên trạng thái:}\quad & \tilde h_t=\tanh(W_h[r_t\odot h_{t-1},x_t]+b_h)\\
+\text{Cập nhật trạng thái:}\quad & h_t=(1-z_t)\odot h_{t-1}+z_t\odot\tilde h_t
+\end{align}
+  Trạng thái mới là trung bình có trọng số giữa trạng thái cũ và ứng viên. Với ba khối trọng số thay vì bốn, tầng GRU ít hơn tầng LSTM 25\,\% tham số.
+\end{itemize}
+
+\begin{figure}[!htbp]\centering
+\begin{adjustbox}{max width=0.82\linewidth}\hinh{ch4_lstm}\end{adjustbox}
+\caption{Ô LSTM: đường ô nhớ phía trên và ba cổng.}\label{fig:ch4_lstm}
+\end{figure}
+\begin{figure}[!htbp]\centering
+\begin{adjustbox}{max width=0.72\linewidth}\hinh{ch4_gru}\end{adjustbox}
+\caption{Ô GRU: hai cổng, một trạng thái.}\label{fig:ch4_gru}
+\end{figure}
+
+\subsection{Mạng hai chiều BiLSTM và recurrent dropout}
+BiLSTM~\cite{schuster1997brnn} chạy một LSTM xuôi và một LSTM ngược rồi nối hai trạng thái, $h=[\overrightarrow{h}_T;\overleftarrow{h}_1]\in\mathbb{R}^{2H}$. Khi phân loại một chuỗi đã có đủ (cả tháng hành vi của một người), chiều ngược cho thêm ngữ cảnh. Trong dự báo, chiều ngược chỉ đọc lại cửa sổ đã quan sát, không thấy tương lai thật, nên vẫn hợp lệ.
+
+Dropout thường đổi mặt nạ ở mỗi bước và làm nhiễu bộ nhớ; recurrent dropout~\cite{gal2016} giữ một mặt nạ cho cả chuỗi (Hình~\ref{fig:ch4_birnn}). Keras cung cấp kỹ thuật này qua tham số \texttt{recurrent\_dropout}. Trong thực nghiệm, dropout được đặt ngoài vòng hồi quy, sau trạng thái ẩn cuối hoặc giữa hai tầng, để ba nền tảng có cùng cấu hình.
+
+\hinhtikz{ch4_birnn}{Mạng BiLSTM và hai kiểu mặt nạ dropout\phu{. Trái: BiLSTM trong cửa sổ quá khứ. Phải: mặt nạ dropout thường và mặt nạ recurrent dropout.}}{ch4_birnn}
+
+% ---------------------------------------------------------------------
+\section{Khảo sát và tiền xử lý các bộ dữ liệu chuỗi}
+
+\subsection{Quy trình chung chống rò rỉ thời gian}
+Sáu chuỗi dự báo (bốn mã cổ phiếu, nhiệt độ, công suất điện) đi qua cùng một quy trình (Hình~\ref{fig:ch4_split}):
+\begin{enumerate}
+  \item \textbf{Chia theo thời gian:} 70\,\% đầu để huấn luyện, 15\,\% kế tiếp để kiểm định, 15\,\% cuối để kiểm thử. Không xáo trộn qua ranh giới, vì cửa sổ của tương lai lọt vào tập huấn luyện là rò rỉ.
+  \item \textbf{Chuẩn hóa:} trung bình và độ lệch chuẩn của đặc trưng chỉ khớp trên các hàng thuộc tập huấn luyện.
+  \item \textbf{Cửa sổ trượt:} mỗi mẫu là $T$ bước liên tiếp, bước trượt 1, dự báo $H$ bước kế tiếp.
+  \item \textbf{Nhãn là phần thay đổi:} hiệu so với điểm cuối cửa sổ, chia cho độ lệch chuẩn của từng bước trên tập huấn luyện,
+\begin{equation}
+\mathbf{Y}_{t,k}=(y_{t+k}-y_t)/\mathrm{sd}_k,\quad k=1,\dots,H .
+\end{equation}
+\end{enumerate}
+Với cổ phiếu, $y$ là log giá. Nhờ cách đặt nhãn này, đầu ra 0 đúng bằng mốc Persistence (lấy lại giá trị vừa quan sát), và mô hình chỉ phải học phần hơn mốc đó. Giá 2026 cao gấp nhiều lần giá 2012, nên đặc trưng giá đều là tỉ số, không phải mức giá.
+
+\hinhtikz{ch4_split}{Chia theo thời gian, khớp thống kê trên train và cửa sổ trượt.}{ch4_split}
+
+\subsection{Tập dữ liệu 1: cổ phiếu VN30 (FPT, VCB, HPG, VIC)}
+\begin{itemize}
+  \item \textbf{Nguồn gốc dữ liệu:} lịch sử giao dịch trên HoSE, tải từ Yahoo Finance qua \texttt{yfinance}~\cite{yfinance} (\url{https://finance.yahoo.com/quote/FPT.VN/history/}), giá đã điều chỉnh cổ tức và chia tách. Bốn mã đại diện bốn ngành: FPT (công nghệ), VCB (ngân hàng), HPG (thép), VIC (bất động sản).
+  \item \textbf{Quy mô và đặc trưng:} \SL{ch4_datasets/datasets/0/n_samples} phiên từ \SL{ch4_datasets/datasets/0/date_start} đến \SL{ch4_datasets/datasets/0/date_end}, \SL{ch4_datasets/datasets/0/size_mb} MB: FPT \SL{ch4_datasets/datasets/0/per_ticker/FPT}, VCB \SL{ch4_datasets/datasets/0/per_ticker/VCB}, HPG \SL{ch4_datasets/datasets/0/per_ticker/HPG}, VIC \SL{ch4_datasets/datasets/0/per_ticker/VIC} phiên. Tám đặc trưng mỗi phiên: lợi suất, khoảng trống giá mở cửa, thân nến, biên độ, khối lượng tương đối, độ lệch so với SMA20, RSI14 và độ biến động 20 phiên.
+  \item \textbf{Tiền xử lý:} loại các phiên khối lượng 0 và những hàng đầu chưa đủ chỉ báo, FPT còn \SL{ch4_summary/FPT/n_rows} hàng. Cửa sổ $T=60$ phiên, dự báo $H=10$ phiên.
+\end{itemize}
+
+\bang{ch4_sample_vn30}{Mẫu thực của FPT (VNĐ, đã điều chỉnh).}{ch4_sample_vn30}
+\hinhpdf{ch4_eda_vn30}{1.0}{VN30: giá chuẩn hóa về 1 ở phiên đầu, lợi suất ngày gộp bốn mã, ACF của FPT.}{ch4_eda_vn30}
+
+\textbf{Nhận xét EDA:} phân bố lợi suất nhọn và có đuôi dày, biên $\pm 7\,\%$ của HoSE cắt phần đuôi (Hình~\ref{fig:ch4_eda_vn30}). ACF của lợi suất dao động sát 0, còn ACF của trị tuyệt đối dương rõ: biến động có quán tính, hướng thì gần như không. Với tính chất này, Persistence là mốc rất khó vượt ở dự báo một bước.
+
+\hinhpdf{ch4_stock_price}{0.98}{Giá đóng cửa và khối lượng giao dịch của bốn mã VN30\phu{. Đường đen là trung bình trượt 50 phiên (SMA50); khối lượng (KL) là trung vị theo tháng, đơn vị triệu cổ phiếu mỗi phiên}.}{ch4-stock-price}
+\hinhpdf{ch4_acf_pacf}{0.98}{Tự tương quan (ACF) và tự tương quan riêng phần (PACF) của cổ phiếu FPT\phu{. Vùng tô là khoảng tin cậy 95\,\%}.}{ch4-acf-pacf}
+
+\begin{itemize}
+  \item \textbf{Xu hướng và khối lượng:} so với phiên đầu, giá điều chỉnh của FPT gấp \SL{th_ch4_adf/growth/FPT} lần, VCB \SL{th_ch4_adf/growth/VCB} lần, HPG \SL{th_ch4_adf/growth/HPG} lần, VIC \SL{th_ch4_adf/growth/VIC} lần. Bốn mã đạt đỉnh ở các thời điểm khác nhau: HPG tháng 10/2021, VCB tháng 2/2024, FPT tháng 1/2025, VIC tháng 9/2026 (Hình~\ref{fig:ch4-stock-price}). Khối lượng trung vị của FPT tăng từ \SL{th_ch4_adf/vol_first/FPT} triệu cổ phiếu mỗi phiên ở 250 phiên đầu lên \SL{th_ch4_adf/vol_last/FPT} triệu ở 250 phiên cuối.
+  \item \textbf{Tính dừng:} kiểm định Augmented Dickey--Fuller (ADF) có giả thuyết gốc là chuỗi có nghiệm đơn vị, tức không dừng. Với giá FPT, thống kê ADF là \SL{th_ch4_adf/adf_price} ($p=\SL{th_ch4_adf/adf_price_p}$), chưa vượt ngưỡng 5\,\% là \SL{th_ch4_adf/crit5}, nên không bác bỏ được giả thuyết này. Với lợi suất ngày, thống kê là \SL{th_ch4_adf/adf_ret} ($p<0{,}001$), tức chuỗi dừng. Vì vậy mô hình dự báo phần thay đổi so với phiên cuối của cửa sổ thay cho mức giá.
+  \item \textbf{ACF và PACF:} ACF của giá vẫn còn \SL{th_ch4_adf/acf_price_60} ở độ trễ 60 phiên (Hình~\ref{fig:ch4-acf-pacf}). Với lợi suất, PACF lớn nhất chỉ là \SL{th_ch4_adf/pacf_max} ở độ trễ \SL{th_ch4_adf/pacf_max_lag}, và \SL{th_ch4_adf/pacf_out} trong 30 độ trễ vượt dải tin cậy $\pm\SL{th_ch4_adf/band}$. Quan hệ tuyến tính với các phiên trước rất yếu, không đủ để một mô hình tự hồi quy khai thác.
+\end{itemize}
+
+\subsection{Tập dữ liệu 2: thời tiết Hà Nội theo giờ}
+\begin{itemize}
+  \item \textbf{Nguồn gốc dữ liệu:} Open-Meteo Archive API (\url{https://open-meteo.com/en/docs/historical-weather-api}), dữ liệu tái phân tích ERA5~\cite{hersbach2020} tại ô lưới gần Hà Nội.
+  \item \textbf{Quy mô và đặc trưng:} \SL{ch4_datasets/datasets/1/n_samples} giờ từ \SL{ch4_datasets/datasets/1/date_start} đến \SL{ch4_datasets/datasets/1/date_end}, \SL{ch4_datasets/datasets/1/size_mb} MB, \SL{ch4_datasets/datasets/1/missing} ô thiếu; nhiệt độ từ \SL{ch4_datasets/datasets/1/temp_min} đến \SL{ch4_datasets/datasets/1/temp_max}\,°C. Mười đặc trưng: nhiệt độ, độ ẩm, áp suất, gió, log lượng mưa, mây, cùng sin và cos của giờ trong ngày và ngày trong năm.
+  \item \textbf{Cửa sổ:} $T=72$ giờ, dự báo nhiệt độ $H=24$ giờ.
+\end{itemize}
+
+\bang{ch4_sample_weather}{Mẫu thực của chuỗi thời tiết.}{ch4_sample_weather}
+\hinhpdf{ch4_eda_weather}{1.0}{Thời tiết Hà Nội: trung bình ngày, phân bố, ACF tới 168 giờ.}{ch4_eda_weather}
+
+\textbf{Nhận xét EDA:} chuỗi có chu kỳ năm và chu kỳ ngày rất rõ, ACF giữ ở mức cao và nhấp nhô theo 24 giờ, phân bố có đuôi về phía lạnh (Hình~\ref{fig:ch4_eda_weather}). Tính chu kỳ mạnh như vậy tạo điều kiện cho mạng hồi quy vượt xa mốc Persistence.
+
+\subsection{Tập dữ liệu 3: điện tiêu thụ hộ gia đình}
+\begin{itemize}
+  \item \textbf{Nguồn gốc dữ liệu:} Individual Household Electric Power Consumption, UCI id 235~\cite{uci235} (\url{https://archive.ics.uci.edu/dataset/235}), đo tại một hộ ở Sceaux, Pháp.
+  \item \textbf{Quy mô và đặc trưng:} \SL{ch4_datasets/datasets/2/n_minutes} phút đo (\SL{ch4_datasets/datasets/2/raw_mb} MB khi giải nén, thiếu \SL{ch4_datasets/datasets/2/missing_pct}\,\%), gộp thành \SL{ch4_datasets/datasets/2/n_samples} giờ từ \SL{ch4_datasets/datasets/2/date_start} đến \SL{ch4_datasets/datasets/2/date_end}. Mười đặc trưng: công suất tác dụng, công suất phản kháng, điện áp, ba công tơ phụ, sin và cos của giờ và thứ.
+  \item \textbf{Tiền xử lý:} \SL{ch4_datasets/datasets/2/missing_hours} giờ không có phút nào đo được; lỗ tới 6 giờ nội suy tuyến tính, lỗ dài lấy cùng giờ tuần trước. Cửa sổ $T=72$, $H=24$ giờ.
+\end{itemize}
+
+\bang{ch4_sample_power}{Mẫu thực của chuỗi điện theo giờ.}{ch4_sample_power}
+\hinhpdf{ch4_eda_power}{1.0}{Công suất hộ gia đình: trung bình ngày, phân bố, ACF tới 168 giờ.}{ch4_eda_power}
+
+\textbf{Nhận xét EDA:} phân bố lệch phải với nhiều giờ nền thấp và các đỉnh ngắn khi bật thiết bị lớn. ACF có đỉnh tại bội của 24 giờ, và đỉnh 168 giờ cao tương đương đỉnh 24 giờ, tức có nhịp tuần (Hình~\ref{fig:ch4_eda_power}). Khác với thời tiết, phần dao động ngẫu nhiên lớn, nên MAPE sẽ cao vì mẫu số nhỏ vào ban đêm.
+
+\subsection{Tập dữ liệu 4: quỹ đạo hành vi người dùng KKBox}\label{sec:churn}
+Ba bộ trên phục vụ bài toán hồi quy. Bộ thứ tư phục vụ bài toán phân loại chuỗi: từ 31 ngày nghe nhạc của một người dùng, dự đoán người đó có rời bỏ dịch vụ hay không.
+\begin{itemize}
+  \item \textbf{Nguồn gốc dữ liệu:} nhật ký nghe nhạc theo ngày từ cuộc thi WSDM KKBox's Churn Prediction Challenge~\cite{kkbox2017} (\url{https://www.kaggle.com/competitions/kkbox-churn-prediction-challenge}).
+  \item \textbf{Quy mô và đặc trưng:} \SL{t1:eda/churn/n_users} người lấy mẫu phân tầng, mỗi người là ma trận $\SL{t1:eda/churn/T}\times\SL{t1:eda/churn/D}$ của tháng 3/2017: số bài nghe ở năm mức độ dài, số bài khác nhau, tổng số giây và cờ có mở ứng dụng trong ngày. Nhãn 1 là rời bỏ, chiếm \SL{t1:eda/churn/churn_ratePct}\,\%.
+  \item \textbf{Tiền xử lý:} đặc trưng đếm và số giây lấy $\log(1+x)$, chia phân tầng 70/15/15 (\SL{t1:eda/churn/n_train}, \SL{t1:eda/churn/n_val}, \SL{t1:eda/churn/n_test} người), z-score khớp trên tập huấn luyện. Mỗi người dùng là một mẫu độc lập nên phép chia ngẫu nhiên phân tầng là hợp lệ.
+\end{itemize}
+
+\bang{c4_sample_kkbox}{Mẫu thực của KKBox\phu{: ba ngày trong tháng của một người ở lại và một người rời bỏ (đơn vị gốc).}}{c4-sample-kkbox}
+\hinhpdf{sup4_churn}{0.98}{Quỹ đạo hoạt động và lợi ích tích lũy trên KKBox\phu{. Trái: tỉ lệ người nghe nhạc theo ngày, vùng tô là khoảng tin cậy 95\,\%. Phải: chọn khách theo xác suất giảm dần thì bắt được bao nhiêu người rời bỏ.}}{sup4-churn}
+\haihinh{f4_churn_days}{Số ngày có hoạt động trong tháng}{f4_churn_corr}{Tương quan giữa các đặc trưng và nhãn}{Phân bố hoạt động và tương quan đặc trưng của KKBox (đặc trưng lấy trung bình 31 ngày).}{c4-churn-eda}
+
+\textbf{Nhận xét EDA:} nhìn cả tháng thì hai nhóm khá giống nhau: người rời bỏ có trung bình \SL{t1:eda/churn/active_days_churn} ngày hoạt động, người ở lại \SL{t1:eda/churn/active_days_loyal} ngày, và tương quan của từng đặc trưng với nhãn đều sát 0 (tỉ lệ ngày hoạt động $r=\SL{t1:eda/churn/corr_active}$, Hình~\ref{fig:c4-churn-eda}). Khác biệt nằm ở hướng đi (Hình~\ref{fig:sup4-churn}, trái). Năm ngày đầu tháng nhóm sắp bỏ còn nghe nhiều hơn, trung bình $\log(1+\text{số giây})$ là \SL{t1:eda/churn/secs_first5_churn} so với \SL{t1:eda/churn/secs_first5_loyal}; năm ngày cuối tháng chỉ còn \SL{t1:eda/churn/secs_last5_churn} so với \SL{t1:eda/churn/secs_last5_loyal}. Tín hiệu nằm ở xu hướng theo ngày, nên phép lấy trung bình cả tháng làm mất nó.
+
+% ---------------------------------------------------------------------
+\section{Mã nguồn trên ba nền tảng}
+
+\subsection{Tế bào hồi quy viết tay bằng NumPy}
+Đoạn mã~\ref{code:t1.rnn_scratch__LSTMCellScratch} cài đặt thẳng sáu phương trình LSTM, xếp bốn khối trọng số theo thứ tự (cổng vào, cổng quên, ứng viên, cổng ra) như PyTorch để nạp được trọng số đã huấn luyện.
+
+\maNguon{t1.rnn_scratch__LSTMCellScratch}{Tế bào LSTM và lan truyền tiến qua chuỗi viết tay bằng NumPy.}
+
+Nạp trọng số của một LSTM hai tầng đã huấn luyện trên FPT vào bản này rồi chạy trên \SL{t1:eda/stock/n_test} cửa sổ kiểm thử, đầu ra lệch PyTorch nhiều nhất \SL{t1:ch4_scratch/lstm_stock/max_abs_diff}, cỡ sai số làm tròn giữa float32 và float64; RMSE hai bên cùng là \SL{t1:ch4_scratch/lstm_stock/rmse_scratch} nghìn đồng.
+
+Phần học được viết tay trên RNN cơ bản. Hàm \texttt{backward} (Đoạn mã~\ref{code:ch4_scratch__RNNScratch.backward}) đi ngược từ $T$ về 1, nhân đạo hàm $\tanh$ và $W_{hh}$ đúng như công thức~\eqref{eq:c4-bptt}, cộng dồn gradient vào trọng số dùng chung.
+
+\maNguon{ch4_scratch__RNNScratch.backward}{BPTT viết tay trên NumPy.}
+
+\begin{ketqua}{Kiểm tra bản NumPy trên toàn bộ FPT}
+Sai số tương đối lớn nhất so với sai phân trung tâm: \SL{ch4_theory/grad_check_max}\par
+Tham số: \SL{ch4_theory/numpy_params}; dừng ở epoch \SL{ch4_theory/numpy_epochs}; \SL{ch4_theory/numpy_seconds} giây CPU\par
+RMSE test một bước: \SL{ch4_summary/numpy_rmse} VNĐ; Persistence: \SL{ch4_summary/FPT/rmse_pers} VNĐ
+\end{ketqua}
+
+\subsection{Mô hình bằng Keras}
+Đoạn mã~\ref{code:ch4_keras__build_keras_model} dựng cùng cấu trúc bằng Sequential API: chọn loại tế bào, một lớp hồi quy, Dropout, Dense ra $H$ giá trị, Adam có \texttt{clipnorm=1}.
+
+\maNguon{ch4_keras__build_keras_model}{Mô hình hồi quy nhiều bước bằng Keras.}
+
+\subsection{Mô hình bằng PyTorch}
+Bốn kiến trúc RNN, LSTM, GRU, BiLSTM dùng chung một lớp (Đoạn mã~\ref{code:ch4_torch__SeqRegressor}): một lớp hồi quy, Dropout, Linear ra thẳng $H$ giá trị. Dự báo trực tiếp như vậy tránh việc phải đoán cả các đặc trưng tương lai như kiểu đệ quy.
+
+\maNguon{ch4_torch__SeqRegressor}{Mô hình hồi quy nhiều bước bằng PyTorch.}
+
+Cổ phiếu dùng 32 đơn vị ẩn, Dropout 0,3, lô 64 và weight decay; chuỗi theo giờ dùng 64 đơn vị, Dropout 0,1, lô 256. Tất cả dùng Adam và dừng sớm theo MSE trên tập kiểm định. Phép cắt gradient nằm giữa \texttt{backward()} và \texttt{step()} của vòng huấn luyện (Đoạn mã~\ref{code:t1.rnn_torch__train_epoch}).
+
+\maNguon{t1.rnn_torch__train_epoch}{Một epoch huấn luyện PyTorch có cắt chuẩn gradient.}
+
+Bài phân loại KKBox dùng hai tầng hồi quy 64 đơn vị với Dropout 0,2 ở giữa, trạng thái của ngày cuối đi qua Dense 32 rồi ra một logit. Mất mát là entropy chéo nhị phân, lô 512, dừng sớm sau 5 epoch không cải thiện, ngưỡng phân loại chọn trên tập kiểm định theo F1.
+
+% ---------------------------------------------------------------------
+\section{Đánh giá và đối chuẩn các kiến trúc hồi quy}
+
+\textbf{Phương pháp thực nghiệm:} mọi mạng được huấn luyện từ đầu với một hạt giống cố định; bốn kiến trúc dùng chung cách chia dữ liệu và siêu tham số. Với mỗi chuỗi, mô hình được chọn là mô hình có MSE kiểm định thấp nhất, không nhìn tập kiểm thử. Kiểm định Diebold-Mariano~\cite{diebold1995} so sai số bình phương với Persistence; tỉ lệ đúng hướng chỉ tính trên các điểm giá thật có đổi.
+
+\subsection{Dự báo một bước trên ba nguồn dữ liệu}
+
+Bảng~\ref{tab:ch4_detail} so sánh bốn kiến trúc với mốc Persistence trên FPT, nhiệt độ và công suất; Bảng~\ref{tab:ch4_tickers} mở rộng cho bốn mã VN30. Hình~\ref{fig:ch4_forecast} vẽ đoạn cuối tập kiểm thử, Hình~\ref{fig:ch4_curves} là quá trình hội tụ của từng mạng.
+
+\bang{ch4_detail}{Dự báo một bước trên tập kiểm thử\phu{: FPT (VNĐ), nhiệt độ (°C), công suất (kW). In đậm là RMSE thấp nhất của chuỗi.}}{ch4_detail}
+\bang{ch4_tickers}{RMSE một bước trên bốn mã VN30\phu{ theo kiến trúc (VNĐ) và mô hình được chọn. Cột Đa số là tỉ lệ của hướng phổ biến hơn trong tập kiểm thử.}}{ch4_tickers}
+\hinhpdf{ch4_forecast}{1.0}{Dự báo một bước cuối tập kiểm thử của mô hình được chọn.}{ch4_forecast}
+\hinhpdf{ch4_curves}{1.0}{MSE chuẩn hóa theo epoch: nét liền là kiểm định, nét chấm là huấn luyện.}{ch4_curves}
+
+\needspace{5\baselineskip}
+\textbf{Thảo luận kết quả:}
+\begin{itemize}
+  \item \textbf{Persistence vẫn là mốc tốt nhất trên giá cổ phiếu.} Trên \SL{ch4_summary/n_tickers} mã, \SL{ch4_summary/stocks_beat} mã (VIC) có mô hình được chọn thấp hơn Persistence, và số mã có khác biệt đạt ý nghĩa thống kê ở mức 5\,\% là \SL{ch4_summary/stocks_significant}. Với FPT, \SL{ch4_summary/FPT/best} đạt RMSE \SL{ch4_summary/FPT/rmse} so với \SL{ch4_summary/FPT/rmse_pers} VNĐ, $p=\SL{ch4_summary/FPT/dm_p}$. Mô hình đúng hướng \SL{ch4_summary/FPT/dir_accPct}\,\% số phiên, thấp hơn chiến lược luôn chọn hướng phổ biến (\SL{ch4_summary/FPT/majorityPct}\,\%).
+  \item \textbf{Mạng học được dự báo gần với ``giá hôm nay''.} Ở Hình~\ref{fig:ch4_forecast}, đường LSTM của FPT bám sát giá thật vì nó gần như lặp lại giá phiên trước, phù hợp với ACF lợi suất gần 0. Kết quả này ổn định khi đổi cấu hình: với cửa sổ \SL{ch4_tl02/config/window} phiên và mạng hai tầng trên cùng bốn mã (\SL{ch4_tl02/n} mô hình), tỉ số RMSE so với Persistence nằm trong khoảng \SL{ch4_tl02/ratio_min} đến \SL{ch4_tl02/ratio_max}.
+  \item \textbf{Mạng hồi quy vượt xa mốc trên hai chuỗi vật lý.} Nhiệt độ giảm RMSE \SL{ch4_summary/weather/skill_pct}\,\% so với Persistence (\SL{ch4_summary/weather/rmse} so với \SL{ch4_summary/weather/rmse_pers}\,°C), công suất giảm \SL{ch4_summary/power/skill_pct}\,\%, cả hai với $p<0{,}001$; đúng hướng lần lượt \SL{ch4_summary/weather/dir_accPct}\,\% và \SL{ch4_summary/power/dir_accPct}\,\%.
+  \item \textbf{Loại tế bào ít quan trọng hơn dữ liệu.} Bốn kiến trúc chênh nhau rất ít so với khoảng cách tới mốc. RNN cơ bản đạt mức tương đương LSTM và GRU, vì với cửa sổ 72 giờ phần lớn thông tin nằm ở vài giờ cuối.
+  \item \textbf{Đường mất mát phản ánh lượng tín hiệu trong chuỗi} (Hình~\ref{fig:ch4_curves}). Ở FPT, MSE kiểm định chững ngay từ các epoch đầu rồi tăng trong khi MSE huấn luyện giảm, dấu hiệu mạng khớp vào nhiễu. Ở chuỗi theo giờ cả hai cùng giảm rồi đi ngang.
+\end{itemize}
+
+\subsection{Tiêu biến gradient trên mô hình đã huấn luyện}
+Hiện tượng tiêu biến được kiểm chứng bằng độ nhạy của đầu ra theo từng bước đầu vào, $\|\partial\hat y_1/\partial x_{T-k}\|$, tính trên tập kiểm thử (Hình~\ref{fig:ch4_sensitivity}). Ở trễ \SL{ch4_theory/lag} giờ của chuỗi nhiệt độ, độ nhạy tương đối của RNN là \SL{ch4_theory/weather/rnn}, của LSTM là \SL{ch4_theory/weather/lstm}, của GRU là \SL{ch4_theory/weather/gru}: đường RNN rơi nhanh nhất, đúng như lý thuyết. Trên chuỗi công suất, thứ tự này thay đổi (RNN \SL{ch4_theory/power/rnn}, LSTM \SL{ch4_theory/power/lstm}), vì độ nhạy còn phụ thuộc quan hệ mà mô hình học được từ dữ liệu. Trên bản NumPy, $\|\delta_t\|$ giảm còn \SL{ch4_theory/delta_ratio} lần giá trị ban đầu sau cả cửa sổ.
+
+Hai thí nghiệm kiểm soát ở Hình~\ref{fig:ex4-grad} tách riêng ảnh hưởng của kiến trúc:
+\begin{itemize}
+  \item \textbf{Chuẩn Jacobi theo độ trễ (trái):} với mạng 32 đơn vị chưa huấn luyện, sau 50 bước gradient của RNN có hệ số 0,9 còn \SL{th_ex4_rnn/at50/rnn_09}, trong khi đường ô nhớ của LSTM có bias cổng quên bằng 4 còn giữ \SL{th_ex4_rnn/at50/lstm_f4}. Khi bias cổng quên bằng 0, gradient của LSTM tắt nhanh hơn cả RNN, nên bias này thường được khởi tạo dương.
+  \item \textbf{Bài toán nhớ phần tử đầu chuỗi (phải):} nhãn là dấu của phần tử đầu tiên, các bước sau là nhiễu. Với chuỗi 10 bước RNN đúng \SL{th_ex4_rnn/mem/rnn/T10/meanPct}\,\%, tới 50 bước còn \SL{th_ex4_rnn/mem/rnn/T50/meanPct}\,\%, trong khi LSTM vẫn đạt \SL{th_ex4_rnn/mem/lstm/T50/meanPct}\,\%.
+\end{itemize}
+
+\hinhpdf{ex4_gradient}{0.95}{Gradient và khả năng nhớ xa của RNN, LSTM\phu{. Trái: chuẩn phổ của $\partial h_T/\partial h_{T-k}$ (RNN) và của $\partial c_T/\partial c_{T-k}$ qua đường ô nhớ (LSTM). Phải: độ đúng của bài toán nhớ phần tử đầu tiên, trung bình ba hạt giống, thanh là giá trị thấp nhất và cao nhất.}}{ex4-grad}
+\hinhpdf{ch4_sensitivity}{1.0}{Độ nhạy đầu ra theo độ trễ, chuẩn hóa về 1 tại bước cuối.}{ch4_sensitivity}
+
+\subsection{Dự báo nhiều bước và khoảng dự báo}
+\begin{itemize}
+  \item \textbf{Sai số theo tầm dự báo} (Hình~\ref{fig:ch4_horizon}). Trên FPT, bốn kiến trúc bám sát Persistence và có sai số cao hơn ở tầm xa. Trên nhiệt độ, Persistence vọt lên giữa chu kỳ ngày rồi tụt về tại bước 24, mốc mùa vụ 24 giờ giữ ngang, còn cả bốn kiến trúc thấp hơn hai mốc. Công suất có dạng tương tự.
+  \item \textbf{Khoảng dự báo 90\,\%} lấy từ phân vị sai số kiểm định theo từng bước (Hình~\ref{fig:ch4_fan}); độ phủ đo trên tập kiểm thử ở Bảng~\ref{tab:ch4_horizon}. Chuỗi nhiệt độ đạt \SL{ch4_summary/weather/coveragePct}\,\%, gần đúng mức danh nghĩa. Cổ phiếu lệch xa hơn (FPT \SL{ch4_summary/FPT/coveragePct}\,\%, VIC \SL{ch4_summary/VIC/coveragePct}\,\%) khi biến động của giai đoạn kiểm thử khác giai đoạn kiểm định.
+\end{itemize}
+
+\hinhpdf{ch4_horizon}{1.0}{RMSE kiểm thử theo bước dự báo.}{ch4_horizon}
+\bang{ch4_horizon}{Sai số ở bước cuối $H$ và khoảng 90\,\%\phu{ (độ phủ trên tập kiểm thử, độ rộng trung bình theo đơn vị gốc).}}{ch4_horizon}
+\hinhpdf{ch4_fan}{1.0}{Một lần dự báo trực tiếp giữa tập kiểm thử, kèm khoảng 90\,\%.}{ch4_fan}
+
+\subsection{Phân tích lỗi}
+MAE một bước được tách theo nhóm để xác định nơi mô hình có lợi thế (Hình~\ref{fig:ch4_errors}):
+\begin{itemize}
+  \item \textbf{FPT theo mức biến động:} nhóm biến động thấp có sai số nhỏ hơn hai nhóm còn lại, và ở cả ba nhóm mô hình ngang Persistence.
+  \item \textbf{Nhiệt độ theo tháng:} lợi thế của mô hình ổn định qua các tháng.
+  \item \textbf{Công suất theo giờ:} lợi thế lớn nhất ở các giờ chuyển trạng thái buổi sáng, khi Persistence trễ một nhịp; đỉnh bật tắt thiết bị buổi tối vẫn khó đoán với cả hai.
+\end{itemize}
+
+\hinhpdf{ch4_errors}{1.0}{MAE một bước theo nhóm của mô hình được chọn và Persistence.}{ch4_errors}
+
+\subsection{Phân loại chuỗi hành vi KKBox}
+Bốn mạng được so với hai mốc không dùng mạng hồi quy: hồi quy logistic trên trung bình 31 ngày, và gradient boosting trên 248 cột duỗi thẳng.
+
+\bang{sup4_churn}{Phân loại người rời bỏ trên \SL{th_sup4_churn/n_test} người kiểm thử\phu{. AP là diện tích dưới đường Precision-Recall; Lift@10\,\% là tỉ lệ rời bỏ trong 10\,\% khách có xác suất cao nhất chia cho tỉ lệ chung.}}{sup4-churn}
+\haihinh{f4_roc_churn}{Đường ROC và Precision-Recall}{f4_prob_churn}{Xác suất do LSTM dự đoán theo nhãn thật}{Khả năng tách hai nhóm trên tập kiểm thử KKBox.}{c4-roc}
+\hinhpdf{sup4_cm}{1.0}{Ma trận nhầm lẫn trên tập kiểm thử tại ngưỡng của từng mô hình\phu{; phần trăm tính theo hàng.}}{sup4-cm}
+
+\needspace{5\baselineskip}
+\textbf{Thảo luận kết quả:}
+\begin{itemize}
+  \item \textbf{Accuracy không phù hợp với dữ liệu lệch lớp.} Dự đoán mọi người đều ở lại đã đúng \SL{th_sup4_churn/acc_majorPct}\,\%, cao hơn accuracy của cả bốn mạng (BiLSTM cao nhất, \SL{t1:ch4_torch/churn/bilstm/accPct}\,\%). Vì vậy các mô hình được so bằng AUC, AP và F1.
+  \item \textbf{Thứ tự ngày mang tín hiệu.} Hồi quy logistic trên trung bình tháng đạt AUC \SL{th_sup4_churn/m/lr_mean/auc}, còn mọi mô hình đọc dữ liệu từng ngày đều đạt từ \SL{th_sup4_churn/m/hgb_flat/auc} trở lên.
+  \item \textbf{GRU đứng đầu với khoảng cách nhỏ.} GRU hơn gradient boosting \SL{th_sup4_churn/gru_minus_hgb/mean} AUC (khoảng 95\,\% từ \SL{th_sup4_churn/gru_minus_hgb/lo} đến \SL{th_sup4_churn/gru_minus_hgb/hi}). Khoảng tin cậy của bốn mạng hồi quy chồng lên nhau, tức hiệu năng của chúng tương đương.
+  \item \textbf{Nhật ký nghe chỉ phản ánh một phần nguyên nhân rời bỏ.} GRU bắt được \SL{t1_ch4_torch/churn/gru/confusion/1/1} trong \SL{th_sup4_churn/n_pos} người rời bỏ và báo nhầm \SL{t1_ch4_torch/churn/gru/confusion/0/1} người (Hình~\ref{fig:sup4-cm}). BiLSTM báo nhầm ít nhất nhưng cũng bỏ sót nhiều nhất. Giá gói, khuyến mãi và cách thanh toán cũng ảnh hưởng tới quyết định này nhưng nằm ngoài nhật ký.
+  \item \textbf{Xác suất dùng làm thứ tự ưu tiên chăm sóc khách hàng.} Liên hệ 10\,\% khách đứng đầu danh sách của GRU tiếp cận được \SL{th_sup4_churn/m/gru/rec10Pct}\,\% tổng số người sắp bỏ, gấp \SL{th_sup4_churn/m/gru/lift10} lần chọn ngẫu nhiên (Hình~\ref{fig:sup4-churn}, phải).
+\end{itemize}
+
+\subsection{Đối chuẩn NumPy, Keras và PyTorch}
+Bảng~\ref{tab:ch4_frameworks} đặt RNN NumPy và LSTM Keras cạnh bản PyTorch cùng kiến trúc, cùng phép chia của FPT. Để so đủ bốn tế bào giữa PyTorch và Keras, Bảng~\ref{tab:c4-fw} dùng cấu hình hai tầng 64 đơn vị trên hai bài: FPT với cửa sổ 30 phiên, nhãn là lợi suất phiên kế tiếp, kiểm thử từ \SL{t1:eda/stock/test_start}; và KKBox.
+
+\bang{ch4_frameworks}{NumPy và Keras so với PyTorch cùng kiến trúc trên FPT.}{ch4_frameworks}
+\bang{tab_ch4_fw}{Đối chuẩn PyTorch và Keras với cùng cấu hình mạng hai tầng. RMSE tính bằng nghìn đồng.}{c4-fw}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=0.74\linewidth]{f4_fw}
+\caption{PyTorch và Keras: RMSE trên FPT (nét chấm là mốc giữ nguyên giá)\phu{, F1 trên KKBox, số tham số và độ trễ CPU.}}\label{fig:c4-fw}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Độ chính xác cùng mức.} Với cùng cấu hình, chênh lệch giữa hai nền tảng nhỏ, đến từ khởi tạo ngẫu nhiên và thứ tự lô: trên KKBox, GRU đạt F1 \SL{t1:ch4_torch/churn/gru/f1} ở PyTorch và \SL{t1:ch4_keras/churn/gru/f1} ở Keras. Trên FPT, RMSE của cả hai nền tảng nằm sát mốc giữ nguyên giá \SL{t1:ch4_torch/stock/naive/rmse} nghìn đồng.
+  \item \textbf{Số tham số lệch vì cách đặt bias.} GRU trùng khít (\SL{t1:ch4_torch/stock/gru/params}) vì Keras mặc định \texttt{reset\_after=True} cũng có hai vector bias. RNN và LSTM của PyTorch nhiều hơn vài trăm tham số do tách riêng $b_{ih}$ và $b_{hh}$, tương đương về toán học.
+  \item \textbf{Độ trễ và dung lượng.} Khi suy luận một mẫu trên CPU, cả hai thư viện đều ở mức vài mili-giây, PyTorch nhanh hơn ở cả bốn kiến trúc. Tệp mô hình Keras lớn hơn khoảng ba lần vì lưu kèm trạng thái của bộ tối ưu và cấu hình mạng.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\section{Triển khai Web App dự báo chuỗi}
+Các mô hình của chương được đưa lên web thành hai phân hệ, đều chạy suy luận trên CPU:
+\begin{itemize}
+  \item \textbf{Dự báo chuỗi thời gian} (Hình~\ref{fig:ch4_ui} và~\ref{fig:c4-ui2}a): người dùng chọn chuỗi, kiến trúc và số bước; hệ thống trả chuỗi quá khứ, dự báo $N$ bước và khoảng 90\,\%. Giao diện đặt RMSE kiểm thử của mô hình cạnh RMSE của Persistence để người dùng đánh giá được độ tin cậy. Lịch phiên tương lai tự bỏ qua ngày cuối tuần.
+  \item \textbf{Dự đoán khách rời bỏ} (Hình~\ref{fig:c4-ui2}b): chọn một người trong tập kiểm thử, hệ thống vẽ quỹ đạo 31 ngày và in xác suất của bốn mạng cạnh ngưỡng riêng của từng mạng. Người trong ảnh ngừng nghe từ khoảng ngày 10/3 và cả bốn mạng đều báo nguy cơ.
+\end{itemize}
+
+\anhUI{ch4_forecast}{Trang dự báo chuỗi thời gian: giá FPT, dự báo 10 phiên của GRU và khoảng 90\,\%.}{ch4_ui}
+\haiUI{ui_stock}{Dự báo FPT so với mốc giữ nguyên giá}{ui_churn}{Dự đoán rời bỏ của một người dùng}{Giao diện dự báo giá một phiên và dự đoán người dùng rời bỏ.}{c4-ui2}
+
+\input{chapters/ex4}

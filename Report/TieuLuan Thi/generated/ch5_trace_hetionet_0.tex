@@ -1,0 +1,6 @@
+\vetBuoc{cSlate}{CÂU HỎI}{Trong các thuốc điều trị type 2 diabetes mellitus, thuốc nào gây tác dụng phụ Fibrosis?}
+\vetBuoc{cPurple}{THOUGHT}{Cần tìm thuốc (compound) điều trị type 2 diabetes mellitus và gây tác dụng phụ Fibrosis.}
+\vetBuoc{cOrange}{ACTION}{cypher(MATCH (c:Compound)-[:TREATS|PALLIATES]->(:Disease \{name:'type 2 diabetes mellitus'\})-[:CAUSES]->(se:SideEffect \{name:'Fibrosis'\}) RETURN c.name LIMIT 1)}
+\vetBuoc{cTeal}{OBSERV.}{Không có dòng nào.}
+\vetBuoc{cPurple}{THOUGHT}{Không có kết quả trả về, có thể không có thuốc nào gây cả hai tác dụng.}
+\vetBuoc{cGreen}{FINAL}{No}

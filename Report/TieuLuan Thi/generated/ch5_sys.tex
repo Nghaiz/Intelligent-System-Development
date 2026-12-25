@@ -1,0 +1,17 @@
+\begin{tabular}{llrrrrr}
+\toprule
+Miền & Hệ thống & EM & F1 & Độ bám & \makecell[r]{Trễ p50\\(s)} & Số bước \\
+\midrule
+Hetionet (n=30) & Naive RAG & 0{,}433 & 0{,}433 & \textbf{0{,}900} & 0{,}38 & 1{,}00 \\
+ & GraphRAG & \textbf{0{,}600} & \textbf{0{,}622} & 0{,}767 & 0{,}41 & 1{,}00 \\
+ & Agent & 0{,}333 & 0{,}333 & 0{,}433 & 3{,}08 & 2{,}20 \\
+\midrule
+VN30 (n=30) & Naive RAG & 0{,}633 & 0{,}633 & 0{,}933 & 0{,}82 & 1{,}00 \\
+ & GraphRAG & \textbf{0{,}767} & \textbf{0{,}733} & \textbf{0{,}967} & 0{,}62 & 1{,}00 \\
+ & Agent & 0{,}633 & 0{,}467 & 0{,}900 & 4{,}03 & 2{,}57 \\
+\midrule
+HotpotQA (n=30) & Naive RAG & \textbf{0{,}533} & \textbf{0{,}645} & 0{,}583 & 0{,}72 & 1{,}00 \\
+ & GraphRAG & 0{,}200 & 0{,}310 & 0{,}483 & 0{,}62 & 1{,}00 \\
+ & Agent & 0{,}467 & 0{,}611 & \textbf{0{,}633} & 5{,}33 & 2{,}80 \\
+\bottomrule
+\end{tabular}

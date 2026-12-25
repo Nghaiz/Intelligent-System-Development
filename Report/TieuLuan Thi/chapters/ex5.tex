@@ -1,0 +1,160 @@
+\needspace{8\baselineskip}
+\section{Examination}
+
+\cauhoi{19}
+\begin{traloi}
+\textbf{Đồ thị tri thức (Knowledge Graph, KG)} lưu tri thức thành một đồ thị $\mathcal{G}=(\mathcal{V},\mathcal{E})$: mỗi nút là một đối tượng của thế giới thực, mỗi cạnh là một quan hệ có tên. Nhờ quan hệ được ghi rõ, máy trả lời được câu hỏi tra cứu và suy ra liên hệ mới bằng cách đi theo cạnh.
+\begin{itemize}
+  \item \textbf{Thực thể (Entities / Nodes):} đối tượng hoặc khái niệm có danh tính riêng, như bệnh nhân, bệnh, thuốc, chỉ số xét nghiệm, món ăn.
+  \item \textbf{Mối quan hệ (Relationships / Edges):} liên kết có hướng và có tên nối hai thực thể, như \texttt{DIEU\_TRI}, \texttt{CHONG\_CHI\_DINH\_KHI}, \texttt{TIEU\_CHUAN\_CHAN\_DOAN}. Đổi chiều cạnh là đổi nghĩa.
+  \item \textbf{Thuộc tính (Properties / Attributes):} đặc điểm mô tả nút hoặc cạnh. Attribute là đặc điểm ở mức thiết kế (món ăn có chỉ số GI), property là cặp khóa và giá trị đã lưu (\texttt{gi: 73}); hai từ thường dùng thay nhau.
+  \item \textbf{Ví dụ miền đái tháo đường:} nút \texttt{(:Drug \{id: 'Metformin', first\_line: true\})} nối tới nút \texttt{(:Condition \{id: 'Suy\_Than\_Nang', egfr\_max: 30\})} qua cạnh có thuộc tính \texttt{[:CHONG\_CHI\_DINH\_KHI \{rule: 'eGFR < 30 mL/phút/1,73 m2'\}]}. Đồ thị y tế ở Mục~\ref{sec:c5-yte} có \SL{t2:kg/health/nodes} thực thể và \SL{t2:kg/health/edges} quan hệ như vậy.
+\end{itemize}
+\end{traloi}
+
+\cauhoi{20}
+\begin{traloi}
+Theo chuẩn \textbf{RDF (Resource Description Framework)}, mỗi đơn vị tri thức nguyên tử là một bộ ba \textbf{Chủ thể, Vị từ, Đối tượng (Subject, Predicate, Object)} $(s,p,o)$, trong đó $s$ và $o$ là hai nút thực thể, $p$ là cạnh quan hệ có hướng từ $s$ sang $o$. Tám bộ ba của đồ thị đái tháo đường:
+\begin{enumerate}
+  \item \texttt{(HbA1c\_Cao, TIEU\_CHUAN\_CHAN\_DOAN, DTD\_Tip2)}
+  \item \texttt{(BN01, CO\_TRIEU\_CHUNG, Khat\_Nhieu)}
+  \item \texttt{(Beo\_Phi, YEU\_TO\_NGUY\_CO, DTD\_Tip2)}
+  \item \texttt{(DTD\_Tip2, CHI\_DINH\_DAU\_TAY, Metformin)}
+  \item \texttt{(Metformin, CHONG\_CHI\_DINH\_KHI, Suy\_Than\_Nang)}
+  \item \texttt{(Metformin, TANG\_NGUY\_CO, Nhiem\_Toan\_Lactic)}
+  \item \texttt{(Ruou\_Bia, TANG\_NGUY\_CO, Nhiem\_Toan\_Lactic)}
+  \item \texttt{(DTD\_Tip2, AN\_DINH\_LUONG, Com\_Trang)}
+\end{enumerate}
+Các bộ ba chung nút tự nối thành đồ thị: từ bộ ba 6 và 7 suy ra metformin và rượu bia cùng dẫn tới nguy cơ nhiễm toan lactic.
+\end{traloi}
+
+\cauhoi{21}
+\begin{traloi}
+\textbf{Neo4j} là cơ sở dữ liệu đồ thị gốc (Native Graph Database): dữ liệu được lưu và xử lý ngay ở dạng nút và cạnh. Neo4j theo mô hình \textbf{Labeled Property Graph (LPG)}, truy vấn bằng Cypher~\cite{ch5cypher}.
+\begin{itemize}
+  \item \textbf{Mô hình Property Graph:} khác cơ sở dữ liệu quan hệ (bảng và phép \texttt{JOIN} tốn kém) và RDF thuần (khó gắn thuộc tính lên cạnh), mô hình này gồm: (1) \textbf{Nodes} mang không, một hoặc nhiều nhãn và một tập thuộc tính, như nút Metformin có các nhãn \texttt{Entity}, \texttt{Drug}, \texttt{Biguanide}; (2) \textbf{Relationships} có đúng một kiểu, một hướng, một nút đầu, một nút cuối và thuộc tính riêng, như \texttt{severity: 'cao'} trên cạnh \texttt{TUONG\_TAC\_NGUY\_HIEM}; (3) \textbf{Properties} là cặp khóa và giá trị kiểu số, chuỗi, logic, ngày hoặc danh sách.
+  \item \textbf{Cơ chế lưu trữ và hiệu năng (Index-Free Adjacency):} bản ghi của nút giữ con trỏ tới cạnh đầu tiên và tới chuỗi thuộc tính; bản ghi của cạnh giữ hai nút đầu cuối và con trỏ tới cạnh kế tiếp của từng nút. Duyệt nhiều bước (multi-hop traversal) vì vậy có chi phí theo số cạnh của các nút đi qua, không theo kích thước toàn bộ cơ sở dữ liệu. Chỉ mục được dùng để tìm nút xuất phát.
+\end{itemize}
+\end{traloi}
+
+\cauhoi{22}
+\begin{traloi}
+\textbf{Cypher} là ngôn ngữ truy vấn khai báo của Neo4j: người viết vẽ mẫu cần tìm bằng ký tự, \texttt{(n:Label)} là một nút và \texttt{-[r:TYPE]->} là một cạnh có hướng, còn cách duyệt do hệ quản trị quyết định. Các từ khóa chính gồm \texttt{CREATE} (luôn tạo mới), \texttt{MERGE} (tìm trước, chưa có mới tạo), \texttt{MATCH} (khớp mẫu), \texttt{WHERE} (lọc), \texttt{SET} (gán thuộc tính) và \texttt{RETURN} (trả kết quả). Tạo Patient, Disease và quan hệ \texttt{MAC\_BENH}:
+\cyNam{create}
+Lần chạy đầu tạo \SL{th_ch5_neo4j/lan1/nodes} nút và \SL{th_ch5_neo4j/lan1/rels} quan hệ, chạy lại tạo \SL{th_ch5_neo4j/lan2/nodes} nút. \texttt{MERGE} chỉ khớp theo \texttt{id} để lần khám sau chỉ số đổi không sinh bệnh nhân trùng. Truy vấn lấy lại thông tin vừa tạo:
+\cyNam{read}
+\textbf{Kết quả:} \SL{th_ch5_neo4j/read/0/ho_ten}, \SL{th_ch5_neo4j/read/0/tuoi} tuổi, \SL{th_ch5_neo4j/read/0/benh}, mã \SL{th_ch5_neo4j/read/0/ma_icd}, ngày \SL{th_ch5_neo4j/read/0/ngay}.
+\end{traloi}
+
+\cauhoi{23}
+\begin{traloi}
+Bản thể học (Ontology) của đồ thị đái tháo đường gồm sáu nhóm thực thể và các quan hệ sau:
+\begin{itemize}
+  \item \textbf{Thực thể (Nodes):} \texttt{:Patient} (tuổi, giới tính, BMI); \texttt{:Symptom} (tiểu nhiều, khát, giảm cân, mờ mắt); \texttt{:RiskFactor} (tăng huyết áp, béo phì, hút thuốc, ít vận động); \texttt{:Biomarker} là phép đo (HbA1c, glucose lúc đói, OGTT) kèm ngưỡng \texttt{threshold}; \texttt{:Disease} (tiền đái tháo đường, típ 1, típ 2); nhóm khuyến nghị gồm \texttt{:Drug}, \texttt{:Food}, \texttt{:Lifestyle}.
+  \item \textbf{Quan hệ (Edges):}\\
+  \texttt{(Patient)-[:CO\_TRIEU\_CHUNG]->(Symptom)},\\
+  \texttt{(Patient)-[:CO\_YEU\_TO]->(RiskFactor)},\\
+  \texttt{(Patient)-[:CO\_CHI\_SO \{value, date\}]->(Biomarker)},\\
+  \texttt{(Disease)-[:BIEU\_HIEN]->(Symptom)},\\
+  \texttt{(Biomarker)-[:TIEU\_CHUAN\_CHAN\_DOAN]->(Disease)},\\
+  \texttt{(RiskFactor)-[:YEU\_TO\_NGUY\_CO]->(Disease)},\\
+  \texttt{(Drug)-[:DIEU\_TRI]->(Disease)},\\
+  \texttt{(Drug)-[:CHONG\_CHI\_DINH\_KHI \{rule\}]->(Condition)},\\
+  \texttt{(Disease)-[:KHUYEN\_NGHI\_AN]->(Food)},\\
+  \texttt{(Disease)-[:KHUYEN\_NGHI\_LOI\_SONG]->(Lifestyle)}.
+\end{itemize}
+Giá trị đo nằm trên cạnh \texttt{CO\_CHI\_SO} vì một người đo nhiều lần, mỗi lần có ngày riêng. Với bệnh nhân BN01 (HbA1c 7,3\%, glucose lúc đói 138 mg/dL), duyệt đồ thị này trên Neo4j cho biết cả hai chỉ số vượt ngưỡng đái tháo đường típ 2, kèm sáu khuyến nghị về món ăn và lối sống.
+\end{traloi}
+
+\cauhoi{24}
+\begin{traloi}
+Neo4j hỗ trợ \textbf{truy xuất tri thức (Knowledge Retrieval)} bằng cách tìm nút xuất phát qua chỉ mục rồi khớp mẫu quanh nút đó, và \textbf{suy luận đa bước (Multi-hop Reasoning)} bằng cách đi theo chuỗi cạnh để tìm liên hệ gián tiếp mà tìm từ khóa hay vector rời rạc không thấy, như bệnh nhân $\to$ bệnh $\to$ thuốc $\to$ chống chỉ định hoặc nguy cơ $\to$ thuốc thay thế. Đường đi vừa duyệt là lời giải thích cho kết quả.
+
+\textit{Ví dụ truy vấn đa bước:} tìm cảnh báo cho thuốc bệnh nhân BN01 đang dùng, đối chiếu với chất người này sử dụng:
+\cyNam{warn}
+\textbf{Kết quả:} metformin chống chỉ định khi suy thận nặng (eGFR < 30) và phải tạm ngưng trước khi chụp cản quang; nguy cơ nhiễm toan lactic trùng với nguy cơ do rượu bia. Tìm thuốc thay thế không tương tác nguy hiểm với rượu bia:
+\cyNam{alt}
+\textbf{Kết quả:} \SL{th_ch5_neo4j/alt/0/thuoc}, \SL{th_ch5_neo4j/alt/1/thuoc}, \SL{th_ch5_neo4j/alt/2/thuoc}. Gliclazide và insulin bị loại vì rượu làm tăng mạnh nguy cơ hạ glucose huyết khi dùng chung.
+\end{traloi}
+
+\cauhoi{25}
+\begin{traloi}
+\textbf{Retrieval-Augmented Generation (RAG)}~\cite{lewis2020rag} là kiến trúc trả lời theo hai bước: bộ truy xuất (Retriever) tìm các đoạn tri thức liên quan tới câu hỏi trong một kho bên ngoài, sau đó LLM viết câu trả lời dựa trên các đoạn đã đưa vào lời nhắc.
+\begin{itemize}
+  \item \textbf{Lý do kết hợp Retrieval + LLM:} LLM thuần dựa vào tri thức đóng băng trong trọng số nên gặp ba lỗi: (1) kiến thức lỗi thời, không biết phác đồ hay giá mới; (2) \textit{ảo giác tri thức (Hallucination)}, tự bịa thông số; (3) không truy cập được tài liệu nội bộ và hồ sơ riêng. Bộ truy xuất một mình đưa đúng tài liệu nhưng không tổng hợp được thành câu trả lời.
+  \item \textbf{Lợi ích:} RAG tách bộ nhớ tri thức (chỉ mục vector, Neo4j) khỏi năng lực ngôn ngữ (LLM). Câu trả lời có căn cứ, truy vết được nguồn, và cập nhật tri thức bằng cách sửa kho, trong khi fine-tuning phải huấn luyện lại mô hình.
+  \item \textbf{Ví dụ trong báo cáo:} cùng Qwen2.5-1.5B, độ phủ dữ kiện tăng từ \SL{t2:agent/agg/all/coverage_llm_onlyPct}\% khi trả lời một mình lên \SL{t2:agent/agg/all/coveragePct}\% khi có bằng chứng từ công cụ và kho tri thức (Bảng~\ref{tab:c5-agent}).
+\end{itemize}
+\end{traloi}
+
+\cauhoi{26}
+\begin{traloi}
+Một hệ RAG đầy đủ có sáu công đoạn, chia làm hai pha. Bốn công đoạn đầu thuộc pha lập chỉ mục (\textbf{Offline Indexing}), chạy trước một lần; hai công đoạn sau thuộc pha truy vấn (\textbf{Online Query}), chạy cho từng câu hỏi.
+\begin{enumerate}
+  \item \textbf{Nạp tài liệu (Document Ingestion):} đọc PDF, trang web và bảng dữ liệu, bỏ phần không phải nội dung, giữ tiêu đề cùng nguồn để trích dẫn về sau.
+  \item \textbf{Phân mảnh (Text Chunking):} cắt tài liệu thành các đoạn đủ ngắn cho mô hình nhúng và lời nhắc, theo một trong năm chiến lược Fixed-Size, Recursive, Structure-Aware, Semantic, Parent-Document. Hai đoạn liền nhau chồng lấn một phần để một ngưỡng xét nghiệm không bị tách đôi. Wikipedia trong chương được cắt đệ quy 180 từ, chồng lấn 30.
+  \item \textbf{Nhúng vector (Embedding Generation):} mã hóa mỗi đoạn thành vector $\mathbf{d}\in\mathbb{R}^{768}$ bằng multilingual-e5-base, câu gần nghĩa nằm gần nhau.
+  \item \textbf{Lưu trữ vector (Vector Storage):} ghi vector kèm văn bản gốc và metadata vào một chỉ mục tìm lân cận gần đúng. Chương này dùng chỉ mục HNSW của Neo4j; Milvus, Qdrant, FAISS là các lựa chọn khác.
+  \item \textbf{Truy xuất (Retrieval):} mã hóa câu hỏi bằng cùng mô hình, lấy top-$k$ theo $\cos(\mathbf{q},\mathbf{d})$, gộp với BM25 và đồ thị (Hybrid Search) rồi xếp lại (Re-ranking). Trên kho tiếng Việt, tổ hợp này đạt Hit@1 \SL{t2:retrieval_grid/grid/structure/hybrid_rerank/hit@1Pct}\%.
+  \item \textbf{Sinh phản hồi (Response Generation):} ghép chỉ dẫn, các đoạn đánh số và câu hỏi thành lời nhắc; LLM viết câu trả lời chỉ từ bằng chứng và ghi số hiệu trích dẫn.
+\end{enumerate}
+\end{traloi}
+
+\cauhoi{27}
+\begin{traloi}
+Ba phương pháp so khớp ba thứ khác nhau: mặt chữ, ý nghĩa và quan hệ. Số đo là Recall@5 ở Bảng~\ref{tab:ch5-ret}.
+\begin{itemize}
+  \item \textbf{Tìm theo từ khóa (Keyword Retrieval: BM25, TF-IDF):} \textit{Ưu điểm:} tìm trúng tên riêng và mã hiệu như ``Metformin'', ``5481'', mã cổ phiếu; chạy nhanh trên CPU. \textit{Nhược điểm:} không hiểu đồng nghĩa, tìm ``đường máu cao'' trượt tài liệu viết ``tăng glucose huyết''. Đạt \SL{ch5_sl/hetionet/BM25/recall5} ở Hetionet, \SL{ch5_sl/hotpot/BM25/recall5} ở HotpotQA.
+  \item \textbf{Tìm theo vector (Vector Similarity Search):} \textit{Ưu điểm:} hiểu ngữ nghĩa, đồng nghĩa và nhiều ngôn ngữ; đứng đầu ở HotpotQA với \SL{ch5_sl/hotpot/Dense/recall5}. \textit{Nhược điểm:} dễ lẫn mã hiệu gần giống nhau, có thể tách điều kiện ``nếu eGFR < 30'' khỏi câu trước, yếu ở quan hệ nhiều bước: câu giao hai bước của Hetionet chỉ đạt \SL{ch5_sl/hetionet/Dense/intersect_2hop}.
+  \item \textbf{Tìm trên đồ thị tri thức (Knowledge Graph Retrieval):} \textit{Ưu điểm:} cùng câu truy vấn luôn cho cùng kết quả, nối được nhiều quan hệ và lọc được theo ngưỡng số; đứng đầu ở Hetionet với \SL{ch5_sl/hetionet/GraphRAG/recall5}. \textit{Nhược điểm:} phải xây ontology và làm sạch dữ liệu trước, yếu khi tri thức còn nằm trong văn bản tự do: đồ thị trích bằng luật ở HotpotQA đạt \SL{ch5_sl/hotpot/GraphRAG/recall5}.
+\end{itemize}
+\end{traloi}
+
+\cauhoi{28}
+\begin{traloi}
+Khi thêm Neo4j làm nguồn truy xuất thứ hai cạnh kho văn bản, hệ RAG trở thành \textbf{GraphRAG}. Ba bước xử lý, minh họa với câu ``đang uống metformin, tối nay uống bia được không'':
+\begin{enumerate}
+  \item \textbf{Trích xuất thực thể và ý định:} so câu hỏi với bảng bí danh để nhận ra thuốc, chất và chỉ số; câu này cho \texttt{Metformin} và \texttt{Ruou\_Bia}.
+  \item \textbf{Truy xuất song song hai nhánh:} (a) \textit{Nhánh Neo4j Cypher} lấy quan hệ có hướng làm dữ kiện chắc chắn, với hai mã trên là tham số \texttt{\$ids}:
+\cyNam{ground}
+  Truy vấn trả \SL{th_ch5_neo4j/ground_n} dòng, dòng đầu ghi hậu quả ``\SL{th_ch5_neo4j/ground/0/hau_qua}'' và nguồn. (b) \textit{Nhánh văn bản} tìm bằng BM25 và vector, hợp nhất, xếp lại rồi giữ ba đoạn hướng dẫn giải thích cơ chế ở gan và cách xử trí trong bữa tiệc.
+  \item \textbf{Sinh câu trả lời có căn cứ (Grounded Generation):} các cạnh được viết thành câu, xếp chung với đoạn văn thành bằng chứng $[1],\dots,[n]$ trong lời nhắc, kèm chỉ thị chỉ dùng bằng chứng và ghi số hiệu. Bộ kiểm chứng đối chiếu trích dẫn và con số; câu trả lời không đạt được thay bằng bản liệt kê nguyên văn bằng chứng.
+\end{enumerate}
+\end{traloi}
+
+\cauhoi{29}
+\begin{traloi}
+\textbf{Tác tử thông minh (Intelligent Agent)} là hệ thống nhận thông tin từ môi trường, tự chọn hành động để tiến tới mục tiêu và dùng kết quả của hành động đó cho lần chọn sau. Sáu khái niệm dưới đây lấy ví dụ từ trợ lý ở Mục~\ref{sec:c5-troly}:
+\begin{itemize}
+  \item \textbf{Môi trường (Environment):} mọi thứ nằm ngoài tác tử mà nó quan sát hoặc tác động được: người dùng, hai đồ thị tri thức, kho văn bản, dữ liệu giá và các mô hình dự đoán.
+  \item \textbf{Cảm nhận (Perception):} thông tin tác tử nhận được ở mỗi bước: câu hỏi, kết quả xét nghiệm, đầu ra của công cụ.
+  \item \textbf{Trạng thái (State):} những gì tác tử đang nắm sau các lần cảm nhận: miền câu hỏi, thực thể đã nhận ra, hồ sơ người bệnh, danh sách bằng chứng.
+  \item \textbf{Hành động (Action):} việc tác tử được phép làm: gọi một trong \SL{t2:dem/tools} công cụ (mô hình học sâu, đồ thị, truy xuất văn bản, tính toán), trả lời, hoặc từ chối khi câu hỏi yêu cầu kê đơn.
+  \item \textbf{Mục tiêu (Goal):} điều kiện để coi là hoàn thành: câu trả lời đủ dữ kiện, có nguồn, nêu đủ các chống chỉ định. Mức đạt được đo bằng độ phủ dữ kiện, \SL{t2:agent/agg/all/coveragePct}\%.
+  \item \textbf{Ra quyết định (Decision-making):} hàm chọn hành động kế tiếp từ chuỗi cảm nhận đã có, $f:\mathcal{P}^{*}\to\mathcal{A}$. ReAct cài hàm này bằng LLM với vòng lặp Thought, Action, Observation.
+\end{itemize}
+\end{traloi}
+
+\cauhoi{30}
+\begin{traloi}
+Một tác tử thông minh thường gồm năm khối, nối thành vòng lặp từ cảm nhận tới hành động:
+\begin{enumerate}
+  \item \textbf{Đầu vào (Input):} đưa quan sát mới vào tác tử và chuyển nó về dạng các khối sau dùng được. Câu ``HbA1c 7.3, đường huyết lúc đói 138'' được trích thành hai trường số; ``tieu duong'' được nhận là \texttt{DTD\_Tip2}.
+  \item \textbf{Xử lý bên trong (Internal Processing):} cập nhật trạng thái theo quan sát mới và suy ra điều còn thiếu. Tác tử BDI làm việc này trên tập niềm tin, tác tử ReAct làm bằng chuỗi Thought của LLM.
+  \item \textbf{Tri thức (Knowledge):} gồm phần dùng lâu dài là đồ thị tri thức, kho văn bản, các luật, và phần chỉ sống trong một phiên là vết suy luận cùng hội thoại hiện tại.
+  \item \textbf{Cơ chế quyết định (Decision Mechanism):} chọn việc làm tiếp theo bằng luật viết sẵn, bằng LLM hoặc bằng chính sách học tăng cường. Bộ lập kế hoạch dùng luật trong chương gọi đủ công cụ cần thiết ở cả \SL{t2:dem/agent_scen} kịch bản.
+  \item \textbf{Đầu ra (Output):} biến quyết định thành tác động thật: gọi công cụ, ghi dữ liệu hoặc gửi câu trả lời đã qua kiểm chứng. Kết quả công cụ quay lại khối đầu vào, mở vòng tiếp theo.
+\end{enumerate}
+\end{traloi}
+
+\cauhoi{37}
+\begin{traloi}
+Ở phần mềm truyền thống, lập trình viên viết sẵn từng bước. \textbf{Tác tử AI (AI Agent)} chỉ được giao mục tiêu và tự chọn các bước để đạt tới. Hai loại khác nhau ở năm điểm:
+\begin{itemize}
+  \item \textbf{Tính tự chủ (Autonomy):} hàm quy đổi giá vàng chỉ chạy khi có lời gọi với đủ tham số. Tác tử đọc câu hỏi rồi tự quyết định có gọi hàm đó hay không.
+  \item \textbf{Hành vi hướng mục tiêu (Goal-directed Behavior):} phần mềm thực thi xong hàm là kết thúc. Tác tử lập kế hoạch nhiều bước và đổi cách làm khi một bước thất bại, tới khi đạt mục tiêu.
+  \item \textbf{Suy luận (Reasoning):} phần mềm rẽ nhánh \texttt{if-else} trên dữ liệu có cấu trúc. Tác tử hiểu được câu có phủ định như ``tôi không uống rượu'' và nối nhiều dữ kiện, chẳng hạn ba đường tác động từ lãi suất Fed tới vàng SJC.
+  \item \textbf{Sử dụng công cụ (Tool Usage):} thứ tự gọi API trong phần mềm thường là cố định. Tác tử chọn công cụ theo từng câu hỏi, tự điền tham số hoặc tự viết câu Cypher.
+  \item \textbf{Tương tác với tác tử khác (Inter-agent Interaction):} hai mô-đun phần mềm gọi hàm của nhau theo chữ ký đã định. Các tác tử giao việc và phản biện lẫn nhau, như hệ hội chẩn ở Chương~\ref{chap:ch6}.
+\end{itemize}
+\end{traloi}

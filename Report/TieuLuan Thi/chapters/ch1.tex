@@ -1,0 +1,342 @@
+% =====================================================================
+%  Chương 1: Lịch sử phát triển của trí tuệ nhân tạo
+% =====================================================================
+\chapter{Lịch Sử Phát Triển Của Trí Tuệ Nhân Tạo}\label{chap:lichsu}
+
+\section{Bức tranh chung: mười giai đoạn của AI}
+
+\textbf{Trí tuệ nhân tạo (Artificial Intelligence, AI)} nghiên cứu cách xây dựng hệ thống tính toán làm được những việc mà ở con người ta gọi là thông minh:
+nhận biết, suy luận, học từ kinh nghiệm, lập kế hoạch và hành động có mục đích. Giáo trình của Russell và Norvig lấy \emph{tác tử duy lý} (rational agent) làm
+khung chung, tức chủ thể chọn hành động có kết quả kỳ vọng cao nhất theo một thước đo hiệu năng cho trước~\cite{ch7:russell2021}.
+
+Lĩnh vực này phát triển theo chu kỳ. Một phương pháp mới thành công trong phạm vi hẹp, kỳ vọng tăng quá năng lực thật, việc mở rộng thất bại, tài trợ bị cắt, rồi
+AI trở lại bằng một phương pháp khác~\cite{ch1:nilsson2010}. Hai giai đoạn thoái trào sâu nhất được gọi là \textbf{mùa đông AI (AI winter)}.
+Hình~\ref{fig:ch1-timeline} chia tiến trình từ trước năm 1943 đến nay thành mười giai đoạn.
+
+\hinhtikz{ch1_timeline3d}{Mười giai đoạn phát triển của AI\phu{; chiều cao cột thể hiện định tính mức kỳ vọng và đầu tư.}}{ch1-timeline}
+
+Bảng~\ref{tab:ch1-tomtat} tóm tắt phương pháp chính của từng giai đoạn. Giới hạn ghi ở mỗi hàng là vấn đề mà hàng dưới tìm cách giải quyết: hệ luật giòn nên người ta
+để máy học từ dữ liệu, học máy cần đặc trưng làm tay nên học sâu tự học đặc trưng, mô hình ngôn ngữ thiếu bằng chứng nên cần truy xuất và công cụ. Mỗi lần AI phục hồi đều
+gắn với một thay đổi về dữ liệu, phần cứng hoặc thuật toán. Phương pháp từng bị bỏ rơi cũng có thể quay lại khi đủ điều kiện, như mạng nơ-ron sau hai lần bị gạt đi: năm 1969 vì
+thiếu cách huấn luyện, thập niên 1990 vì thiếu dữ liệu và máy tính.
+
+\begin{table}[!htbp]\centering\caption{Sự chuyển dịch phương pháp qua các giai đoạn và chương thực nghiệm tương ứng}\label{tab:ch1-tomtat}
+{\small\begin{tabular}{@{}L{0.11\linewidth}L{0.21\linewidth}L{0.24\linewidth}L{0.22\linewidth}L{0.11\linewidth}@{}}
+\toprule
+\textbf{Giai đoạn} & \textbf{Phương pháp chính} & \textbf{Hệ thống tiêu biểu} & \textbf{Giới hạn} & \textbf{Chương} \\
+\midrule
+1956--1974 & Tìm kiếm, logic ký hiệu & Logic Theorist, ELIZA & Bùng nổ tổ hợp & 1 \\
+1980--1987 & Hệ chuyên gia, luật & MYCIN, XCON & Giòn, khó bảo trì & 8 (tác tử luật) \\
+1993--2011 & Học máy thống kê & SVM, rừng ngẫu nhiên, Deep Blue, Watson & Đặc trưng thủ công & 2 \\
+2012--2017 & Học sâu & AlexNet, ResNet, AlphaGo & Cần nhiều dữ liệu có nhãn & 3, 4, 7 \\
+2017--2024 & Transformer, LLM & GPT-3, ChatGPT, DeepSeek-R1 & Sai với giọng chắc chắn, tri thức cũ & 5 \\
+2025--2026 & RAG, tác tử, đa tác tử & Tác tử gọi công cụ qua MCP & Chi phí, an toàn, kiểm soát & 5, 6 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Những nền móng đầu tiên và AI ký hiệu (1936 -- 1969)}
+
+\subsection{Máy vạn năng và phép thử Turing}
+
+Nền móng của AI có trước máy tính điện tử. Năm 1936, Alan Turing định nghĩa khái niệm tính toán bằng một cỗ máy trừu tượng và chứng minh tồn tại một máy vạn năng mô phỏng
+được mọi máy khác~\cite{ch1:turing1936}. Năm 1948, lý thuyết thông tin của Shannon~\cite{ch1:shannon1948} và điều khiển học của Wiener~\cite{ch1:wiener1948} đem lại ngôn ngữ
+toán học để nói về tín hiệu và phản hồi.
+
+Năm 1950, trong bài \emph{“Computing Machinery and Intelligence”}~\cite{turing1950}, Turing đặt câu hỏi \emph{“Máy móc có thể suy nghĩ không?”} (Can machines think?). Khái niệm “suy
+nghĩ” khó định nghĩa, nên ông thay câu hỏi bằng một phép thử kiểm chứng được tên là \emph{trò chơi bắt chước} (The Imitation Game). Đó chính là \textbf{phép thử Turing
+(Turing Test)}: một người thẩm vấn trò chuyện qua văn bản với hai đối tượng giấu mặt, nếu không phân biệt được máy với người thì máy được xem là có hành vi thông minh.
+
+Phép thử chỉ xét đầu ra, nên một chương trình nói trôi chảy vẫn có thể nói sai. Mô hình ngôn ngữ lớn rơi đúng vào tình huống này. Vì vậy Chương~5 và Chương~6 chấm câu trả lời của
+mô hình theo đáp án, không chấm theo độ trôi chảy.
+
+\subsection{Từ nơ-ron McCulloch--Pitts đến Hội thảo Dartmouth}
+
+Bảy năm trước bài báo của Turing, nhà thần kinh học Warren McCulloch và nhà logic học Walter Pitts mô tả nơ-ron như một đơn vị ngưỡng tính được các hàm logic~\cite{mcculloch1943},
+ý tưởng đầu tiên nối sinh học với tính toán:
+\begin{equation}
+  y = f\Big(\sum_{i=1}^{n} w_i x_i - \theta\Big), \qquad x_i \in \{0, 1\},
+  \label{eq:c1-mcp}
+\end{equation}
+trong đó $w_i$ là trọng số liên kết, $\theta$ là ngưỡng và $f$ là hàm bước, bằng 1 khi đối số không âm. Với hai đầu vào và $w_1 = w_2 = 1$, chọn $\theta = 2$ thì được hàm AND, chọn
+$\theta = 1$ thì được hàm OR. Thêm trọng số âm để có NOT là ghép được mọi hàm logic. Các trọng số này do người thiết kế đặt tay. Đến năm 1949, Donald Hebb nêu giả thuyết rằng liên
+kết giữa hai nơ-ron mạnh lên khi chúng cùng hoạt động~\cite{ch11:hebb1949}, gợi ý cho việc để máy tự chỉnh trọng số.
+
+Mùa hè năm 1956, John McCarthy, Marvin Minsky, Nathaniel Rochester và Claude Shannon tổ chức \textbf{Hội thảo Dartmouth}. Bản đề xuất của họ đặt ra thuật ngữ \textbf{“Artificial Intelligence”}
+với giả định rằng mọi khía cạnh của việc học hay của trí thông minh, về nguyên tắc, đều mô tả được chính xác tới mức một cỗ máy có thể mô phỏng~\cite{ch1:mccarthy2006}. Hội thảo này được coi là
+mốc khai sinh ngành AI.
+
+\hinhtikz{f1_perceptron}{Một nơ-ron Perceptron\phu{: đầu vào nhân trọng số, cộng độ lệch $b = -\theta$ rồi qua hàm bước; trọng số chỉ đổi khi đoán sai.}}{c1-perceptron}
+
+\subsection{Perceptron và những chương trình suy luận buổi đầu}
+
+Năm 1958, Frank Rosenblatt thêm khả năng tự cập nhật trọng số cho nơ-ron và gọi mô hình là \textbf{Perceptron}~\cite{rosenblatt1958}:
+\begin{equation}
+  \hat y=\operatorname{sign}(\mathbf{w}^\top\mathbf{x}+b),\qquad \mathbf{w}\leftarrow\mathbf{w}+\eta\,(y-\hat y)\,\mathbf{x},
+  \label{eq:c1-perceptron}
+\end{equation}
+trong đó $y$ là nhãn thật, $\hat y$ là nhãn dự đoán và tốc độ học (learning rate) $\eta > 0$ quy định mỗi lần sửa bao nhiêu. Đoán đúng thì $y - \hat y = 0$ nên trọng số giữ nguyên, chỉ đoán sai mới phải sửa
+(Hình~\ref{fig:c1-perceptron}). Định lý hội tụ Perceptron bảo đảm thuật toán dừng sau hữu hạn bước nếu dữ liệu khả tách tuyến tính (linearly separable), tức là có một siêu phẳng chia
+đúng mọi mẫu.
+
+Song song với hướng học này, hướng biểu tượng (symbolic AI) xem trí thông minh là thao tác trên ký hiệu theo luật, với tìm kiếm và logic là công cụ chính. Các chương trình tiêu biểu
+của giai đoạn này gồm:
+\begin{itemize}
+  \item \textbf{Logic Theorist (1956):} Newell và Simon giới thiệu tại Dartmouth, chứng minh được 38 trong 52 định lý đầu ở chương 2 cuốn \emph{Principia Mathematica}~\cite{ch1:newell1956}.
+  \item \textbf{General Problem Solver (1959):} giải bài toán đố bằng phân tích phương tiện và mục đích (means-ends analysis), tức so trạng thái hiện tại với đích rồi chọn phép biến đổi
+    làm giảm khác biệt~\cite{ch11:newell1959}.
+  \item \textbf{Chương trình cờ đam của Samuel (1959):} tự cải thiện qua các ván đấu và làm thuật ngữ học máy (machine learning) trở nên quen thuộc~\cite{ch1:samuel1959}.
+  \item \textbf{ELIZA (1966):} giả làm người trị liệu chỉ bằng so khớp mẫu, nhưng nhiều người dùng vẫn tin rằng nó hiểu mình~\cite{ch1:weizenbaum1966}.
+\end{itemize}
+Các chương trình ký hiệu viết bài toán thành trạng thái đầu, trạng thái đích và tập phép biến đổi hợp lệ, rồi tìm đường đi. Mỗi bước suy luận đều kiểm tra lại được. Thành công trong những
+thế giới thu nhỏ như vậy dẫn tới các dự đoán quá lạc quan về thời điểm máy bắt kịp con người.
+
+\section{Năm trường phái và đợt thoái trào đầu tiên (1969 -- 1980)}
+
+\subsection{Trí thông minh đến từ đâu: năm câu trả lời}
+
+Các nhóm nghiên cứu trả lời khác nhau cho câu hỏi trí thông minh sinh ra từ đâu. Hình~\ref{fig:ch1-schools} xếp năm câu trả lời chính, mỗi trường phái có một thời kỳ dẫn đầu:
+\begin{itemize}
+  \item \textbf{Ký hiệu (symbolic):} trí thông minh là suy luận trên ký hiệu. Hướng này dẫn đầu tới thập niên 1980 vì chạy được trên máy tính yếu.
+  \item \textbf{Kết nối (connectionist):} trí thông minh nằm trong trọng số của mạng nơ-ron. Hướng này cần nhiều dữ liệu và phép tính nên phải chờ tới sau năm 2010.
+  \item \textbf{Xác suất (probabilistic):} Pearl đưa suy luận dưới bất định vào mạng Bayes~\cite{ch1:pearl1988}.
+  \item \textbf{Tiến hóa (evolutionary):} tìm lời giải bằng chọn lọc và đột biến trên một quần thể.
+  \item \textbf{Hành vi (behavioral):} Brooks làm robot phản ứng thẳng với cảm biến và cho rằng không cần biểu diễn tri thức tường minh~\cite{ch1:brooks1991}.
+\end{itemize}
+
+\hinhtikz{ch1_schools}{Năm trường phái của AI\phu{: ý tưởng trung tâm, các hệ thống kinh điển và xu hướng hội tụ trong các hệ hiện đại.}}{ch1-schools}
+
+Các hệ thống lớn ngày nay thường trộn nhiều trường phái. Hệ hỏi đáp ở Chương~5 chẳng hạn dùng mạng nơ-ron để hiểu câu hỏi và đồ thị ký hiệu để tra dữ kiện.
+
+\subsection{Bài toán XOR và phê phán của Minsky, Papert}
+
+Năm 1969, Marvin Minsky và Seymour Papert chứng minh rằng Perceptron một tầng chỉ biểu diễn được hàm tách tuyến tính~\cite{minsky1969}. Phản ví dụ nhỏ nhất là hàm logic XOR (Bảng~\ref{tab:c1-xor}).
+
+\begin{table}[!htbp]\centering
+\caption{Bảng chân lý của hàm XOR\phu{: hai lớp nằm trên hai đường chéo nên không đường thẳng nào tách được}}\label{tab:c1-xor}
+{\small\begin{tabular}{cccl}
+\toprule
+\textbf{Đầu vào $x_1$} & \textbf{Đầu vào $x_2$} & \textbf{Đầu ra $y = x_1 \oplus x_2$} & \textbf{Vị trí trên mặt phẳng $\mathbb{R}^2$} \\
+\midrule
+0 & 0 & 0 & Gốc tọa độ $(0, 0)$, nhãn âm \\
+0 & 1 & 1 & Điểm $(0, 1)$, nhãn dương \\
+1 & 0 & 1 & Điểm $(1, 0)$, nhãn dương \\
+1 & 1 & 0 & Điểm $(1, 1)$, nhãn âm \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Giả sử có đường thẳng $w_1x_1 + w_2x_2 + b = 0$ tách được $\{(0,1), (1,0)\}$ khỏi $\{(0,0), (1,1)\}$. Khi đó $b < 0$, $w_1 + b > 0$ và $w_2 + b > 0$. Cộng hai bất đẳng thức sau được
+$w_1 + w_2 + b > -b > 0$, trái với yêu cầu điểm $(1,1)$ mang nhãn âm. Vì vậy ở Hình~\ref{fig:ch1-xor}a, đường thẳng nào cũng xếp sai ít nhất một điểm. Một tầng ẩn hai nơ-ron, mỗi nơ-ron vẽ
+một đường thẳng, là đủ để tạo dải phân tách như Hình~\ref{fig:ch1-xor}b. Minsky và Papert biết điều đó, nhưng khi ấy chưa có cách huấn luyện tầng ẩn được dùng rộng rãi, nên nghiên cứu mạng nơ-ron gần như ngừng lại.
+
+\hinhtikz{ch1_xor}{Bài toán XOR: (a) mọi đường thẳng đều xếp sai ít nhất một điểm\phu{; (b) hai nơ-ron ẩn tạo một dải tách đúng hai lớp.}}{ch1-xor}
+
+\subsection{Từ ALPAC đến Lighthill: nguồn tài trợ cạn dần}
+
+Dấu hiệu thoái trào đầu tiên đến từ dịch máy: báo cáo ALPAC (1966) của Hoa Kỳ kết luận lĩnh vực này không đạt kỳ vọng~\cite{ch1:alpac1966}. Năm 1973, \textbf{báo cáo
+Lighthill}~\cite{lighthill1973} gửi Hội đồng Nghiên cứu Khoa học Anh viết rằng các chương trình AI chỉ chạy được trên bài toán đồ chơi vì \textbf{bùng nổ tổ hợp (combinatorial explosion)}. Với hệ số
+rẽ nhánh $b$ và độ sâu $d$, số trạng thái phải xét cỡ $b^d$; chỉ cần $b = 10$ và $d = 12$ đã là $10^{12}$ trạng thái.
+
+Anh cắt tài trợ sau báo cáo này. Tại Mỹ, DARPA chuyển sang chỉ cấp vốn cho dự án có mục tiêu ứng dụng. Giai đoạn 1974 -- 1980 vì thế được gọi là \textbf{mùa đông AI lần thứ nhất}, với ba nguyên nhân kỹ thuật là
+năng lực tính toán thấp, bùng nổ tổ hợp và máy thiếu tri thức thường thức.
+
+\section{Hệ chuyên gia, lan truyền ngược và đợt thoái trào thứ hai (1980 -- 1993)}
+
+\subsection{Hệ chuyên gia bước vào doanh nghiệp}
+
+Thay vì giải bài toán tổng quát, các nhóm nghiên cứu thu hẹp về một miền và mã hóa tri thức chuyên gia thành luật. Một \textbf{hệ chuyên gia (expert system)} để riêng tri thức với phần suy luận:
+\begin{enumerate}
+  \item \textbf{Cơ sở tri thức (knowledge base):} chứa dữ kiện và các luật dạng \texttt{NẾU} điều kiện \texttt{THÌ} kết luận.
+  \item \textbf{Máy suy diễn (inference engine):} chạy luật theo chiều tiến (forward chaining, từ dữ kiện ra kết luận) hoặc chiều lùi (backward chaining, từ giả thuyết truy về dữ kiện cần có).
+\end{enumerate}
+Ba hệ chuyên gia tiêu biểu:
+\begin{itemize}
+  \item \textbf{DENDRAL (Đại học Stanford):} suy ra cấu trúc phân tử hữu cơ từ dữ liệu phổ khối~\cite{ch11:lindsay1993}.
+  \item \textbf{MYCIN (Đại học Stanford):} chẩn đoán nhiễm khuẩn huyết và gợi ý kháng sinh~\cite{ch1:shortliffe1976}. Khi các chuyên gia chấm mà không biết phác đồ nào của máy, phác đồ của
+    MYCIN được chấp nhận ở mức không thua các bác sĩ được so~\cite{ch11:yu1979}.
+  \item \textbf{R1/XCON (Đại học Carnegie Mellon và hãng DEC):} cấu hình máy VAX theo đơn hàng, một trong các hệ thương mại thành công đầu tiên~\cite{ch1:mcdermott1982}. Đến năm 1986, hệ này ước tính tiết
+    kiệm khoảng 40 triệu USD mỗi năm~\cite{ch7:russell2021}.
+\end{itemize}
+Thành công của XCON kéo vốn vào các công ty làm máy trạm chuyên chạy ngôn ngữ LISP. Năm 1982, Nhật Bản khởi động chương trình máy tính “thế hệ thứ năm” (FGCS), Mỹ và châu Âu
+cũng lập chương trình quốc gia để đáp lại.
+
+\subsection{Lan truyền ngược đưa mạng nơ-ron trở lại}
+
+Cũng trong thập niên 1980, mạng nơ-ron trở lại nhờ mạng Hopfield~\cite{ch1:hopfield1982} và bài \emph{“Learning representations by back-propagating errors”} của Rumelhart, Hinton và Williams trên
+\emph{Nature}~\cite{rumelhart1986}. Bài báo phổ biến thuật toán \textbf{lan truyền ngược (backpropagation)} cho mạng nhiều tầng (Multilayer Perceptron, MLP). Khi hàm kích hoạt khả vi, ví dụ sigmoid
+$\sigma(z) = 1/(1+e^{-z})$, quy tắc chuỗi cho đạo hàm của mất mát $\mathcal L$ theo mọi trọng số, kể cả ở tầng ẩn:
+\begin{equation}
+  \frac{\partial\mathcal L}{\partial w^{(l)}_{ij}}=\delta^{(l)}_i\,a^{(l-1)}_j,\qquad
+  \delta^{(l)}_i=\sigma'\big(z^{(l)}_i\big)\sum_{k}w^{(l+1)}_{ki}\,\delta^{(l+1)}_k,
+  \label{eq:c1-bp}
+\end{equation}
+trong đó $\delta^{(l)}_i$ là phần sai số mà nơ-ron $i$ ở tầng $l$ phải chịu, còn $a^{(l-1)}_j$ là kích hoạt nó nhận từ nơ-ron $j$ của tầng dưới. Tầng ẩn huấn luyện được nên giới hạn XOR được vượt qua. Chương~2 cài
+công thức này bằng NumPy và so với Keras, PyTorch.
+
+Trước đó, \textbf{Neocognitron} của Fukushima (1980) đã xếp xen kẽ tầng trích đặc trưng cục bộ (S-cells) với tầng chịu được dịch chuyển (C-cells)~\cite{fukushima1980}, cấu trúc mà mạng tích chập ở Chương~3 dùng lại.
+
+\subsection{Hệ chuyên gia thoái trào (1987 -- 1993)}
+
+Khi được triển khai rộng, hệ chuyên gia lộ ra ba điểm yếu:
+\begin{itemize}
+  \item \textbf{Nút thắt thu nhận tri thức (knowledge acquisition bottleneck):} muốn có hàng nghìn luật phải phỏng vấn chuyên gia, vừa đắt vừa chậm.
+  \item \textbf{Tính giòn (brittleness) và chi phí bảo trì:} gặp ca nằm ngoài miền đã mã hóa thì hệ trả lời sai. Luật mới có thể mâu thuẫn với luật cũ, nên hệ càng lớn càng khó sửa.
+  \item \textbf{Thị trường máy LISP sụp đổ (1987):} máy trạm phổ thông rẻ hơn và nhanh hơn máy chuyên dụng, kéo nhiều công ty AI phá sản.
+\end{itemize}
+Dự án thế hệ thứ năm cũng kết thúc mà không đạt mục tiêu, và tài trợ lại bị cắt. Hình~\ref{fig:ch1-hype} khái quát hai chu kỳ này. Cả hai lần, phương pháp chạy tốt ở quy mô nhỏ rồi thất bại khi mở rộng:
+lần đầu vì số trạng thái, lần sau vì số luật.
+
+\hinhtikz{ch1_hype}{Chu kỳ kỳ vọng và hai mùa đông AI trong giai đoạn 1950 đến 2026 (đường cong định tính).}{ch1-hype}
+
+\section{Học máy thống kê: để dữ liệu quyết định (1993 -- 2011)}
+
+Giai đoạn này bỏ cách viết luật bằng tay. Người thiết kế chọn một họ hàm, tham số do dữ liệu quyết định, và các mô hình được so với nhau trên tập kiểm thử chung.
+
+\subsection{SVM và cơ sở thống kê của việc học}
+
+\textbf{Lý thuyết học thống kê (statistical learning theory)} của Vapnik chỉ ra rằng sai số huấn luyện nhỏ là chưa đủ, phải kiểm soát thêm độ phức tạp của lớp hàm, đo bằng chiều
+VC~\cite{ch11:vapnik1995}. Ông gọi cách cân bằng hai yêu cầu đó là nguyên lý Structural Risk Minimization, tức cực tiểu hóa rủi ro cấu trúc.
+
+\textbf{Máy vector hỗ trợ (Support Vector Machine, SVM)}~\cite{cortes1995} áp dụng nó cho phân loại. Perceptron dừng ở bất kỳ mặt phân cách đúng nào, còn SVM tìm siêu phẳng có lề (margin) lớn nhất tới các
+điểm gần nhất, gọi là vector hỗ trợ:
+\begin{equation}
+  \min_{\mathbf{w}, b}\ \tfrac{1}{2}\lVert \mathbf{w} \rVert^2 \quad \text{thỏa mãn}\quad y_i(\mathbf{w}^\top\mathbf{x}_i + b) \ge 1,\ \forall i.
+  \label{eq:c1-svm}
+\end{equation}
+Bài toán này lồi nên không mắc cực tiểu địa phương. Với biên cong, \textbf{thủ thuật hàm nhân (kernel trick)} thay tích vô hướng bằng một hàm nhân, ví dụ nhân RBF
+$K(\mathbf{x}, \mathbf{x}') = \exp(-\gamma\lVert\mathbf{x}-\mathbf{x}'\rVert^2)$, tương đương ánh xạ dữ liệu lên không gian vô hạn chiều mà không phải tính tọa độ ở đó.
+
+\subsection{Cây quyết định, boosting và rừng ngẫu nhiên}
+
+Với dữ liệu bảng, các phương pháp dựa trên cây được dùng nhiều nhất:
+\begin{itemize}
+  \item \textbf{Cây quyết định (decision tree):} chia không gian bằng chuỗi câu hỏi đúng/sai~\cite{ch2:breiman1984,ch1:quinlan1986}. Cây dễ đọc nhưng chỉ cần đổi vài mẫu là cấu trúc có thể đổi theo.
+  \item \textbf{Boosting:} AdaBoost~\cite{freund1997} và gradient boosting~\cite{ch2:friedman2001} học tuần tự, cây sau sửa lỗi của các cây trước.
+  \item \textbf{Rừng ngẫu nhiên (Random Forest):} lấy trung bình nhiều cây, mỗi cây học trên một mẫu bootstrap và khi chia nút chỉ được chọn trong vài đặc trưng rút ngẫu nhiên~\cite{breiman2001}. Các cây ít tương quan nên phương
+    sai giảm mà độ chệch gần như không tăng.
+\end{itemize}
+Chương~2 so các mô hình này với hồi quy tuyến tính, Logistic, SVM và MLP trên dữ liệu y tế, bất động sản và văn bản.
+
+\subsection{LeNet-5 và những ý tưởng phải chờ thời}
+
+Năm 1998, Yann LeCun và cộng sự công bố \textbf{LeNet-5}~\cite{ch3-lecun1998}, mạng tích chập đọc chữ số trên séc ngân hàng, dựa trên ba ý tưởng:
+\begin{enumerate}
+  \item \textbf{Kết nối cục bộ (local receptive field):} mỗi nơ-ron chỉ nối với một ô nhỏ của ảnh.
+  \item \textbf{Dùng chung trọng số (shared weights):} cả ảnh được quét bằng cùng một bộ lọc, nên ít tham số và nhận ra cùng một nét ở mọi vị trí.
+  \item \textbf{Lấy mẫu giảm (sub-sampling, pooling):} giảm độ phân giải của bản đồ đặc trưng để chịu được dịch chuyển nhỏ.
+\end{enumerate}
+Máy tính và dữ liệu lúc đó chưa đủ để làm như vậy với ảnh tự nhiên. Một số ý tưởng khác của thời kỳ này cũng phải chờ nhiều năm mới được dùng rộng:
+\begin{itemize}
+  \item \textbf{LSTM (1997):} Bengio và cộng sự phân tích vì sao gradient suy giảm theo hàm mũ khi mạng hồi quy phải nhớ xa~\cite{bengio1994}; LSTM thêm ô nhớ có cổng để giữ gradient~\cite{hochreiter1997lstm}.
+  \item \textbf{Học tăng cường (reinforcement learning):} được Sutton và Barto trình bày thống nhất trên quá trình quyết định Markov~\cite{ch1:sutton2018}.
+  \item \textbf{Hệ đa tác tử:} giao thức mạng hợp đồng (1980) để tác tử đấu thầu nhận việc~\cite{ch11:smith1980}; Wooldridge và Jennings (1995) định nghĩa tác tử bằng bốn tính chất tự chủ, phản ứng, chủ
+    động và biết giao tiếp~\cite{ch11:wooldridge1995}.
+  \item \textbf{Tri thức dạng đồ thị:} Web ngữ nghĩa (2001) mô tả tri thức bằng bộ ba và bản thể học~\cite{bernerslee2001semantic}; mạng nơ-ron đồ thị được hình thức hóa năm 2009~\cite{ch11:scarselli2009}.
+\end{itemize}
+
+Công chúng biết tới AI qua Deep Blue thắng Kasparov năm 1997~\cite{ch1:campbell2002} và Watson thắng \emph{Jeopardy!} năm 2011~\cite{ch1:ferrucci2010}, cả hai đều được xây riêng cho đúng một trò chơi. Giới hạn chung của
+thời kỳ này là đặc trưng do con người thiết kế: chất lượng mô hình phụ thuộc vào công sức làm đặc trưng cho từng bài toán.
+
+\section{Học sâu (2012 -- 2020)}
+
+\subsection{AlexNet và cuộc thi ILSVRC 2012}
+
+Tại cuộc thi \textbf{ILSVRC 2012}, \textbf{AlexNet} của Krizhevsky, Sutskever và Hinton đạt sai số top-5 khoảng \textbf{15,3\,\%}, còn đội thứ hai dùng đặc trưng thủ công dừng ở
+\textbf{26,2\,\%}~\cite{krizhevsky2012}. Từ đó các đội dự thi chuyển dần sang mạng tích chập để mạng tự học đặc trưng. Kết quả này đến từ ba điều kiện gặp nhau:
+\begin{enumerate}
+  \item \textbf{Dữ liệu lớn:} ImageNet~\cite{ch1:deng2009} có hơn 1,2 triệu ảnh gán nhãn thuộc 1.000 lớp ở phần dùng cho cuộc thi.
+  \item \textbf{Phần cứng tính toán song song:} GPU nhân ma trận nhanh hơn CPU nhiều lần, nên mạng 60 triệu tham số huấn luyện xong trong vài ngày.
+  \item \textbf{Cải tiến thuật toán:} từ huấn luyện từng tầng~\cite{ch1:hinton2006} đến các kỹ thuật cho phép huấn luyện thẳng cả mạng~\cite{goodfellow2016}:
+    \begin{itemize}
+      \item \emph{ReLU} $f(x) = \max(0, x)$ không bão hòa ở vùng dương như sigmoid, nên gradient ít bị nhỏ dần qua các tầng.
+      \item \emph{Dropout}~\cite{srivastava2014} tắt ngẫu nhiên một phần nơ-ron ở mỗi bước huấn luyện để giảm quá khớp.
+      \item \emph{Chuẩn hóa theo lô} (2015) giữ phân phối kích hoạt ổn định, cho phép dùng tốc độ học lớn hơn.
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Mạng sâu hơn rồi nhẹ hơn: VGG, ResNet, MobileNet}
+
+Sau AlexNet, các nhóm tìm cách làm mạng sâu hơn mà vẫn huấn luyện được, rồi làm mạng nhẹ hơn:
+\begin{itemize}
+  \item \textbf{VGG (2014)}~\cite{simonyan2015} chỉ xếp chồng bộ lọc $3{\times}3$. Hai tầng như vậy nhìn được vùng $5{\times}5$ với $2\cdot3^2 = 18$ trọng số trên mỗi cặp kênh, trong khi một bộ lọc
+    $5{\times}5$ cần 25, tức giảm 28\,\%, lại có thêm một hàm phi tuyến.
+  \item \textbf{ResNet (2015)}~\cite{ch3-he2016}: khi xếp thêm nhiều tầng, sai số \emph{huấn luyện} lại tăng, nên nguyên nhân là khó tối ưu chứ không phải quá khớp. ResNet sửa bằng \textbf{kết nối tắt (skip connection)}
+    $\mathbf{y}=F(\mathbf{x})+\mathbf{x}$ để gradient đi thẳng về tầng trước. Mạng 152 tầng của họ đưa sai số top-5 xuống 3,57\,\%.
+  \item \textbf{MobileNet (2017)}~\cite{howard2017} nhắm tới điện thoại: tách tích chập thành lọc theo từng kênh (depthwise) rồi trộn kênh (pointwise $1{\times}1$), bớt khoảng 8 đến 9 lần phép tính.
+\end{itemize}
+Chương~3 huấn luyện VGG-11, ResNet-18 và MobileNetV2 từ trọng số ngẫu nhiên trên ba bộ ảnh.
+
+Học sâu cũng thay đổi học tăng cường và sinh ảnh. DQN học chơi 49 trò Atari từ điểm ảnh~\cite{ch11:mnih2015}. AlphaGo thắng Lee Sedol năm 2016~\cite{ch1:silver2016}, một năm sau AlphaGo Zero đạt trình độ cao hơn mà
+chỉ tự chơi với mình~\cite{ch1:silver2017}. GAN (2014) cho hai mạng thi đấu để sinh ảnh~\cite{ch1:goodfellow2014}, mở đầu cho các mô hình tạo sinh hiện đại.
+
+\subsection{Dữ liệu chuỗi: từ mạng hồi quy đến Transformer}
+
+Văn bản và chuỗi thời gian có thứ tự, nên mạng phải nhớ được các bước trước:
+\begin{itemize}
+  \item \textbf{RNN, LSTM và GRU:} mạng hồi quy giữ một trạng thái ẩn qua các bước, nhưng gradient lan truyền ngược qua thời gian là tích của nhiều ma trận nên dễ triệt tiêu. LSTM cập nhật ô nhớ bằng phép cộng, điều khiển bởi
+    ba cổng; GRU~\cite{cho2014} rút còn hai cổng.
+  \item \textbf{Seq2seq và attention:} seq2seq~\cite{ch1:sutskever2014} đưa mạng hồi quy vào dịch máy; attention~\cite{ch1:bahdanau2015} cho bộ giải mã nhìn lại từng từ của câu nguồn.
+  \item \textbf{Transformer (2017):} mạng hồi quy phải tính lần lượt từng bước nên khó tận dụng GPU. Transformer bỏ hẳn phần hồi quy, chỉ dùng tự chú ý (self-attention)~\cite{vaswani2017attention}:
+    \begin{equation}
+      \mathrm{Attention}(Q,K,V)=\mathrm{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V.
+    \end{equation}
+    Mọi vị trí được tính song song và nhìn thẳng vào nhau nên mô hình nắm được quan hệ xa. Đổi lại, chi phí tăng theo bình phương độ dài chuỗi.
+\end{itemize}
+BERT (2018) tiền huấn luyện Transformer trên văn bản không nhãn rồi tinh chỉnh cho nhiều nhiệm vụ~\cite{ch1:devlin2019}. Chương~4 so bốn loại ô hồi quy trên dữ liệu chuỗi thời gian.
+
+\section{Mô hình ngôn ngữ lớn, tác tử và đa tác tử (từ 2020)}
+
+\subsection{Vì sao mô hình ngôn ngữ ngày càng lớn}
+
+Kaplan và cộng sự (2020) đo thấy mất mát của mô hình ngôn ngữ giảm theo luật lũy thừa khi tăng số tham số, lượng dữ liệu hoặc ngân sách tính toán~\cite{kaplan2020}. Quan hệ này được gọi là \textbf{định luật
+tỷ lệ (scaling laws)}. Hoffmann và cộng sự (2022) bổ sung rằng với cùng ngân sách nên tăng dữ liệu theo cùng tỷ lệ với tham số; mô hình Chinchilla 70 tỷ tham số của họ tốt hơn các mô hình lớn gấp nhiều lần~\cite{hoffmann2022}.
+
+GPT-3 có 175 tỷ tham số và làm được việc mới từ vài ví dụ trong prompt, không cần cập nhật trọng số (in-context learning)~\cite{ch1:brown2020}. Yêu cầu mô hình viết ra các bước trung gian (chain-of-thought) giúp nó làm toán lời
+văn đúng nhiều hơn~\cite{wei2022cot}. Những khả năng chỉ thấy rõ ở mô hình đủ lớn như vậy được gọi là \textbf{năng lực nổi trội (emergent abilities)}. Các mốc tiếp theo:
+\begin{itemize}
+  \item \textbf{ChatGPT (cuối 2022)} dựa trên kỹ thuật học từ phản hồi của con người~\cite{ch1:ouyang2022}, đưa AI tới đại chúng.
+  \item \textbf{Mô hình khuếch tán} nâng chất lượng sinh ảnh~\cite{ch1:ho2020}; \textbf{AlphaFold~2} dự đoán cấu trúc protein~\cite{ch1:jumper2021}.
+  \item \textbf{Mô hình trọng số mở:} LLaMA~\cite{ch1:touvron2023} mở đầu cho các mô hình vài tỷ tham số chạy được trên một GPU phổ thông. Chương~5 và Chương~6 dùng loại này, mặc định là Qwen2.5-7B, để dữ liệu y tế và tài chính không phải gửi ra dịch vụ bên ngoài.
+  \item \textbf{Mô hình suy luận (từ 2024):} o1~\cite{ch1:openai2024o1} và DeepSeek-R1~\cite{ch1:deepseek2025} sinh một chuỗi suy luận dài trước khi trả lời.
+\end{itemize}
+Giải Nobel Vật lý năm 2024 trao cho Hopfield và Hinton~\cite{ch1:nobel2024phys}, giải Hóa học có Hassabis và Jumper vì AlphaFold~\cite{ch1:nobel2024chem}.
+
+\hinhtikz{ch1_nested}{Bốn lớp kỹ thuật lồng nhau: mỗi khung là một phần của khung bao ngoài nó.}{ch1-nested}
+
+Hình~\ref{fig:ch1-nested} xếp các thế hệ công nghệ thành những tập lồng nhau: học máy là phần của AI học từ dữ liệu, học sâu là phần của học máy tự học đặc trưng bằng mạng nhiều tầng, và mô hình tạo sinh nằm trong học sâu. Kỹ thuật ở vòng ngoài
+vẫn còn chỗ dùng: tác tử hiện nay cần luật và tìm kiếm để kiểm tra câu trả lời của mô hình ngôn ngữ.
+
+\subsection{Bổ sung tri thức bên ngoài cho mô hình: RAG và đồ thị tri thức}
+
+Mô hình ngôn ngữ lưu tri thức trong trọng số (parametric model) nên có ba giới hạn nội tại:
+\begin{enumerate}
+  \item \textbf{Ảo giác (hallucination):} mô hình được huấn luyện để đoán từ tiếp theo, nên có thể viết sai với giọng chắc chắn.
+  \item \textbf{Tri thức đóng băng (knowledge cutoff):} mô hình không biết chuyện xảy ra sau ngày huấn luyện, còn huấn luyện lại thì rất tốn kém.
+  \item \textbf{Không tự dẫn nguồn:} câu trả lời không kèm tài liệu gốc, trong khi y tế, pháp luật và tài chính cần kiểm tra được nguồn.
+\end{enumerate}
+Cách khắc phục là thêm \textbf{bộ nhớ phi tham số (non-parametric memory)}, tức kho tri thức nằm ngoài trọng số:
+\begin{itemize}
+  \item \textbf{Sinh có tăng cường truy xuất (Retrieval-Augmented Generation, RAG)}~\cite{lewis2020rag}: tìm tài liệu liên quan rồi đưa vào prompt lúc trả lời.
+  \item \textbf{Đồ thị tri thức (Knowledge Graph, KG):} lưu sự kiện thành bộ ba $(h, r, t)$ gồm thực thể đầu, quan hệ và thực thể cuối. Quan hệ tường minh nên truy được đường đi của suy luận.
+  \item \textbf{Mạng nơ-ron đồ thị (Graph Neural Network, GNN):} học trực tiếp trên đồ thị bằng cách truyền thông điệp (message passing) giữa các nút kề nhau.
+\end{itemize}
+Chương~5 triển khai RAG và đồ thị tri thức, Chương~7 triển khai mạng nơ-ron đồ thị.
+
+\subsection{Từ một tác tử đến nhiều tác tử (2025 -- 2026)}
+
+\textbf{Tác tử (agent)} đặt mô hình ngôn ngữ vào một vòng lặp: suy nghĩ, gọi công cụ, quan sát kết quả rồi quyết định bước tiếp (Hình~\ref{fig:ch1-agent}). Khung ReAct mô tả vòng này từ năm 2022~\cite{yao2023react}. Các
+năm sau có thêm hạ tầng để tác tử làm được việc dài hơn:
+\begin{itemize}
+  \item \textbf{Giao thức:} Model Context Protocol quy định cách tác tử nối với công cụ và dữ liệu~\cite{ch1:mcp2024}; Agent2Agent quy định cách các tác tử nhắn cho nhau~\cite{ch1:a2a2025}.
+  \item \textbf{Khung đa tác tử (multi-agent framework):} AutoGen tổ chức nhiều tác tử theo hội thoại~\cite{ch7:wu2023autogen}, và đã có khảo sát phân loại các cơ chế cộng tác~\cite{ch1:tran2025}.
+  \item \textbf{Độ dài nhiệm vụ:} METR đo thấy độ dài nhiệm vụ phần mềm mà mô hình hoàn thành được tăng theo hàm mũ qua các năm~\cite{ch1:kwa2025}.
+\end{itemize}
+
+\hinhtikz{ch1_agent}{Vòng lặp của một tác tử\phu{: LLM lập kế hoạch, gọi công cụ, nhận quan sát rồi tiếp tục cho đến khi đạt mục tiêu.}}{ch1-agent}
+
+Khi công việc gồm nhiều vai trò, có thể chia cho nhiều tác tử chuyên biệt, chẳng hạn một tác tử lập kế hoạch, một tác tử tra cứu và một tác tử phản biện. Đó là \textbf{hệ đa tác tử (Multi-Agent System, MAS)}. Các tác tử kiểm
+tra chéo kết quả của nhau, đổi lại hệ thống gọi mô hình nhiều lần hơn. Chương~6 đo lợi ích về độ đúng so với số token tăng thêm của cách phối hợp này.
+
+Năng lực tăng kéo theo yêu cầu quản trị. Liên minh châu Âu ban hành Đạo luật AI năm 2024~\cite{ch1:euaiact2024}. Việt Nam có Chiến lược quốc gia về AI theo Quyết định 127/QĐ-TTg năm 2021~\cite{ch1:qd127}. Báo cáo quốc tế về an toàn AI 2025 liệt
+kê các rủi ro đã thấy và những điều còn chưa chắc chắn~\cite{ch1:bengio2025}. AI tổng quát (AGI) vẫn đang tranh cãi, ngay cách đo trí thông minh cũng chưa thống nhất~\cite{ch1:chollet2019}.

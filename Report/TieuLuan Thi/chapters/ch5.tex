@@ -1,0 +1,481 @@
+\newcommand{\cyNam}[1]{\inputminted[linenos=false,fontsize=\footnotesize,ignorelexererrors=true]{cypher}{generated/c5_cy_#1.cypher}}
+\newcommand{\maCypher}[2]{\begin{nenma}\inputminted[ignorelexererrors=true]{cypher}{generated/ch5_cy_#1.cypher}\end{nenma}\chuthichma{cy-#1}{#2}}
+\chapter{Đồ Thị Tri Thức (Knowledge Graph), Neo4j, RAG và Tác Tử Thông Minh}\label{chap:kg}\label{ch:kg}
+
+\section{Tổng quan và giới hạn của mô hình ngôn ngữ lớn đơn lẻ}
+
+Các chương trước xét những mô hình cất tri thức trong trọng số. Chương này làm việc với tri thức tường minh: thực thể, quan hệ và văn bản, sao cho mô hình ngôn ngữ lớn (Large Language Model, LLM) trả lời được câu hỏi về dữ kiện cụ thể mà không tự nghĩ ra. LLM đơn lẻ viết trôi chảy nhưng gặp ba rào cản trong các bài toán đòi hỏi độ chính xác:
+
+\begin{itemize}
+  \item \textbf{Ảo giác tri thức (Hallucination):} mô hình dự đoán từ tiếp theo theo xác suất nên có thể sinh nội dung nghe hợp lý nhưng sai, nhất là với dữ kiện hiếm~\cite{ji2023hallucination}. Hỏi người đang uống metformin có uống bia được không, Qwen2.5-1.5B~\cite{qwen2024qwen25} đáp ``Dùng Metformin không ảnh hưởng đến việc uống bia'', bỏ qua nguy cơ nhiễm toan lactic.
+  \item \textbf{Tri thức tĩnh và lỗi thời (Knowledge Cutoff):} trọng số đóng băng khi huấn luyện xong. Hỏi giá vàng thế giới quy đổi hôm nay, mô hình tự nhận đang ở tháng 10/2023 và báo khoảng 22 triệu đồng một lượng, trong khi giá tính từ dữ liệu ngày \SL{t2:market/gold/last/date} là \SL{t2:market/gold/last/gold_vnd} triệu.
+  \item \textbf{Thiếu suy luận nhiều bước (Lack of Multi-hop Reasoning):} câu ``Fed tăng lãi suất thì giá vàng thế giới và tỷ giá biến động ra sao'' đòi hỏi nối nhiều quan hệ nhân quả, có quan hệ trái dấu nhau. LLM viết liền một đoạn và không để lại chuỗi suy luận nào để kiểm tra.
+\end{itemize}
+
+Kiến trúc của chương kết hợp ba thành phần ứng với ba rào cản trên. \textbf{Đồ thị tri thức (Knowledge Graph, KG)} trong Neo4j giữ dữ kiện và quan hệ. \textbf{Sinh tăng cường truy xuất (Retrieval-Augmented Generation, RAG)} đưa dữ kiện vào ngữ cảnh của LLM. \textbf{Tác tử thông minh (Intelligent Agent)} theo mô hình ReAct chọn công cụ khi một lần truy xuất không đủ (Hình~\ref{fig:c5-tongquan}).
+
+\hinhtikz{t1_ecosystem}{Kiến trúc tổng quan\phu{: nguồn tri thức thô được tổ chức thành đồ thị tri thức và chỉ mục vector, tác tử ReAct phối hợp hai kho này với các mô hình học sâu}}{c5-tongquan}
+
+Bảng~\ref{tab:c5-kb} so sánh ba cách đưa tri thức miền vào một hệ thống dùng LLM.
+
+\begin{table}[!htbp]\centering
+\caption{So sánh đặc tính vận hành giữa LLM thuần, LLM kết hợp fine-tuning và LLM kết hợp KB cùng RAG}\label{tab:c5-kb}
+{\small\begin{tabular}{L{2.7cm}L{3.4cm}L{3.9cm}L{4.2cm}}
+\toprule
+\textbf{Tiêu chí} & \textbf{LLM thuần} & \textbf{LLM + Fine-tuning} & \textbf{LLM + KB và RAG} \\
+\midrule
+\textbf{Độ chính xác và ảo giác} & Thấp với tri thức hiếm, dễ ảo giác & Khá hơn trong miền hẹp đã học, vẫn còn ảo giác & Cao khi truy xuất đúng, câu trả lời bám theo bằng chứng \\
+\textbf{Chi phí cập nhật tri thức} & Không cập nhật được, phải chờ mô hình mới & Cao: chuẩn bị dữ liệu và huấn luyện lại trên GPU & Thấp: thêm, sửa tài liệu hoặc bộ ba \\
+\textbf{Khả năng giải thích} & Không dẫn được nguồn & Không dẫn được nguồn & Dẫn tới từng đoạn văn, từng cạnh của đồ thị \\
+\textbf{Bảo mật dữ liệu nội bộ} & Không có dữ liệu nội bộ; đưa vào prompt thì dữ liệu rời hệ thống nếu gọi dịch vụ ngoài & Dữ liệu hòa vào trọng số, khó thu hồi và khó phân quyền & Dữ liệu nằm trong kho riêng, phân quyền theo tài liệu, chạy cục bộ được \\
+\textbf{Xử lý quan hệ phức tạp} & Tự suy, dễ nhầm khi chuỗi dài & Tự suy, kém linh hoạt với quan hệ mới & Duyệt đường đi nhiều bước trên đồ thị \\
+\textbf{Văn phong, định dạng} & Theo chỉ dẫn trong prompt & Tốt, học được từ dữ liệu mẫu & Theo chỉ dẫn trong prompt \\
+\textbf{Phù hợp với} & Hội thoại chung, viết lại, dịch & Giọng văn, định dạng hoặc kỹ năng cố định & Y tế, pháp lý, tài chính \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Fine-tuning và RAG bổ sung cho nhau: fine-tuning dạy mô hình \emph{cách} trả lời, RAG cung cấp \emph{nội dung} để trả lời. Với y tế và tài chính, tri thức thay đổi thường xuyên và mỗi khẳng định phải có nguồn, nên RAG kết hợp đồ thị tri thức là lựa chọn của chương.
+
+Hệ thống có hai cơ sở tri thức. Cơ sở thứ nhất là đồ thị Neo4j gồm \SL{ch5_graph/total/nodes} nút và \SL{ch5_graph/total/relationships} cạnh, phủ ba miền y sinh, chứng khoán VN30 và Wikipedia. Cơ sở thứ hai được xây từ văn bản có số hiệu của Việt Nam: phác đồ đái tháo đường của Bộ Y tế và chuỗi tác động lên cổ phiếu VN30, vàng SJC. Các LLM đều chạy cục bộ.
+
+\section{Kiến trúc đồ thị tri thức và mô hình biểu diễn}
+
+\begin{dinhnghia}{Đồ thị tri thức}
+Đồ thị tri thức là tập dữ kiện $\mathcal{G} \subseteq \mathcal{E} \times \mathcal{R} \times \mathcal{E}$, trong đó $\mathcal{E}$ là tập thực thể, $\mathcal{R}$ là tập quan hệ~\cite{hogan2021kg}. Mỗi dữ kiện $(s, p, o)$ khẳng định chủ thể $s$ có quan hệ $p$ với đối tượng $o$.
+\end{dinhnghia}
+
+Một đồ thị tri thức gồm ba thành phần:
+
+\begin{enumerate}
+  \item \textbf{Thực thể (Entities / Nodes):} đối tượng hoặc khái niệm có mã định danh duy nhất, chẳng hạn \texttt{Metformin}, \texttt{Com\_Trang}, \texttt{FPT}. Mỗi thực thể thuộc một lớp và có danh sách bí danh: ``tiểu đường'', ``đtđ'', ``type 2'' đều trỏ về \texttt{DTD\_Tip2}.
+  \item \textbf{Quan hệ (Relations / Edges):} cạnh có hướng, mang tên một vị từ, chẳng hạn \texttt{TREATS}, \texttt{CHI\_DINH\_DAU\_TAY}, \texttt{TUONG\_TAC\_NGUY\_HIEM}.
+  \item \textbf{Thuộc tính (Attributes / Properties):} cặp khóa và giá trị gắn lên nút (\texttt{gi=73} của cơm trắng) hoặc lên cạnh (\texttt{severity="cao"}).
+\end{enumerate}
+
+\textbf{Khung mô tả tài nguyên (Resource Description Framework, RDF)}~\cite{w3c2014rdf} chuẩn hóa dữ kiện thành bộ ba và định danh mọi thứ bằng IRI, nhờ đó dữ liệu từ nhiều nguồn nối được với nhau và truy vấn bằng SPARQL:
+\begin{equation}
+  \tau = \langle \text{Subject}, \text{Predicate}, \text{Object} \rangle \in \mathcal{S}\times\mathcal{P}\times\mathcal{O}.
+\end{equation}
+Bốn bộ ba trong hệ thống:
+\begin{gather*}
+  \langle \texttt{Metformin},\ \texttt{TUONG\_TAC\_NGUY\_HIEM},\ \texttt{Ruou\_Bia}\rangle\\
+  \langle \texttt{DTD\_Tip2},\ \texttt{CHI\_DINH\_DAU\_TAY},\ \texttt{Metformin}\rangle\\
+  \langle \texttt{USD\_VND},\ \texttt{TAC\_DONG\_CUNG\_CHIEU},\ \texttt{FPT}\rangle\\
+  \langle \texttt{ND\_24\_2012},\ \texttt{TAC\_DONG\_CUNG\_CHIEU},\ \texttt{Chenh\_Lech\_SJC}\rangle
+\end{gather*}
+
+Quan hệ trong RDF không có thuộc tính riêng: muốn ghi hệ số tương quan của một cặp cổ phiếu phải tách thành nhiều bộ ba. \textbf{Đồ thị thuộc tính có nhãn (Labeled Property Graph, LPG)} cho phép cả nút lẫn cạnh mang thuộc tính, gắn nhãn cho nút và kiểu cho cạnh. Neo4j theo mô hình này, truy vấn bằng Cypher~\cite{ch5cypher}, một ngôn ngữ khớp mẫu mà câu lệnh trông giống chính đồ thị: \texttt{(a)-[:BINDS]->(b)}. Hình~\ref{fig:ch5-triple} đặt hai cách biểu diễn cạnh nhau trên cùng một dữ kiện lấy từ Hetionet.
+
+\hinhtikz{ch5_triple_rdf}{Cùng một dữ kiện theo RDF và theo đồ thị thuộc tính}{ch5-triple}
+
+\textbf{Bản thể học (Ontology)}~\cite{gruber1993ontology} là phần lược đồ: khai báo có những lớp nào, quan hệ nào nối lớp nào, ràng buộc gì phải đúng. Ở Neo4j, ontology được thể hiện bằng nhãn, kiểu cạnh và ràng buộc duy nhất. Ontology có hai tác dụng:
+
+\begin{itemize}
+  \item \textbf{Kiểm tra ràng buộc:} bộ ba ``rau xanh, chỉ định đầu tay, metformin'' bị từ chối khi nạp vì chủ thể của vị từ này phải là một bệnh.
+  \item \textbf{Suy diễn tri thức mới:} áp các luật kế thừa kiểu, bắc cầu, nghịch đảo lên \SL{t2:kg/health/rdf_triples} bộ ba RDF của đồ thị y tế sinh thêm \SL{t2:kg/health/inferred} bộ ba. Truy vấn hỏi theo lớp \texttt{Food} nhờ vậy tìm ra cơm trắng, vốn được khai báo thuộc lớp con \texttt{ModerateFood}.
+\end{itemize}
+
+Bên cạnh cơ sở dữ liệu đồ thị, tri thức cho LLM còn được lưu trong cơ sở dữ liệu vector. Đồ thị trả lời chính xác câu hỏi có cấu trúc và truy vết được đường đi, còn vector trả lời câu hỏi mơ hồ theo độ gần nghĩa nhưng chỉ cho một con số khoảng cách (Bảng~\ref{tab:c5-graphvector}). Chương này dùng cả hai trong cùng một máy chủ Neo4j.
+
+\begin{table}[!htbp]\centering
+\caption{Bảng đối chuẩn kỹ thuật giữa Graph Database và Vector Database}\label{tab:c5-graphvector}
+{\small\begin{tabular}{L{2.8cm}L{5.8cm}L{5.9cm}}
+\toprule
+\textbf{Tiêu chí} & \textbf{Graph Database (Neo4j, NetworkX)} & \textbf{Vector Database (Milvus, Qdrant)} \\
+\midrule
+\textbf{Mô hình lưu trữ} & Nút, cạnh có tên, thuộc tính & Vector nhúng kèm văn bản và metadata \\
+\textbf{Bản chất truy vấn} & Khớp mẫu, duyệt đường đi & Láng giềng gần nhất (HNSW, IVF) \\
+\textbf{Ngôn ngữ truy vấn} & Cypher, SPARQL, Gremlin & Hàm tìm theo cosin, tích vô hướng, L2 \\
+\textbf{Điểm mạnh} & Câu hỏi nhiều bước, điều kiện số, ràng buộc & Câu hỏi diễn đạt tự do, đồng nghĩa \\
+\textbf{Điểm yếu} & Tốn công trích xuất và chuẩn hóa thực thể & Không duyệt được nhiều bước, không so được số \\
+\textbf{Khả năng giải thích} & Chỉ ra từng cạnh và nguồn & Chỉ có điểm khoảng cách \\
+\textbf{Ứng dụng} & Tương tác thuốc, chuỗi nhân quả, thống kê theo ngành & Tìm đoạn văn giải thích trong tài liệu dài \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{RAG, phân mảnh văn bản (Chunking) và GraphRAG}
+
+Mục này trình bày quy trình RAG, năm chiến lược phân mảnh, các bộ truy xuất và cách đưa đồ thị vào truy xuất.
+
+\subsection{Quy trình RAG và các thế hệ}
+
+RAG~\cite{lewis2020rag} tách tri thức khỏi trọng số mô hình qua bốn bước: lập chỉ mục (Indexing) $\to$ truy xuất (Retrieval) $\to$ tăng cường ngữ cảnh (Augmentation) $\to$ tạo sinh (Generation). Muốn đổi tri thức chỉ cần đổi kho tài liệu, không phải huấn luyện lại. Hình~\ref{fig:ch5-evo} trình bày các thế hệ RAG theo thành phần được thêm vào quy trình này.
+
+\hinhtikz{ch5_rag_evolution}{Năm thế hệ RAG, từ truy xuất đơn lẻ tới tác tử}{ch5-evo}
+
+\subsection{Năm chiến lược phân mảnh}
+
+Cách cắt văn bản quyết định trực tiếp chất lượng truy xuất. Năm chiến lược phân mảnh được minh họa ở Hình~\ref{fig:ch5-chunk}:
+
+\begin{enumerate}
+  \item \textbf{Fixed-Size Chunking (kích thước cố định):} cửa sổ trượt 400 ký tự, chồng lấn 60. Đơn giản nhưng hay đứt câu.
+  \item \textbf{Recursive Character Chunking (đệ quy):} ưu tiên ranh giới mục, đoạn, câu rồi mới tới từ; chỉ xuống cấp thấp hơn khi mảnh vẫn quá dài.
+  \item \textbf{Structure-Aware Chunking (theo cấu trúc):} bám tiêu đề tài liệu, mỗi mục là một đoạn và mang theo chuỗi tiêu đề ``Thuốc điều trị > Metformin > Chống chỉ định''.
+  \item \textbf{Semantic Chunking (theo ngữ nghĩa):} đặt ranh giới khi cosin giữa hai câu liền kề tụt xuống, tức là khi $1-\cos(\mathbf{e}_i,\mathbf{e}_{i+1})$ vượt phân vị 80 của tài liệu.
+  \item \textbf{Parent-Document Retrieval (cha và con):} tìm trên khối nhỏ khoảng 220 ký tự cho chính xác nhưng đưa khối lớn là cả mục vào ngữ cảnh.
+\end{enumerate}
+
+\hinhtikz{ch5_chunking}{Năm chiến lược phân mảnh trên cùng một văn bản}{ch5-chunk}
+
+Bảng~\ref{tab:c5-chunk} so sánh năm chiến lược trên kho \SL{t2:retrieval_grid/n_docs} tài liệu tiếng Việt về đái tháo đường, vàng, tỷ giá và bốn cổ phiếu VN30. Hit@1 là tỉ lệ câu hỏi có đoạn đứng đầu chứa trọn đáp án.
+
+\begin{table}[!htbp]\centering
+\caption{So sánh năm chiến lược phân mảnh trên \SL{t2:retrieval_grid/n_questions} câu hỏi tiếng Việt}\label{tab:c5-chunk}
+{\small\setlength{\tabcolsep}{4.5pt}\begin{tabular}{L{2.6cm}R{1.2cm}R{1.6cm}R{1.6cm}R{1.9cm}L{4.9cm}}
+\toprule
+\textbf{Chiến lược} & \textbf{Số đoạn} & \textbf{Độ dài (ký tự)} & \textbf{Hit@1 dense (\%)} & \textbf{Hit@1 lai, xếp lại (\%)} & \textbf{Ứng dụng phù hợp} \\
+\midrule
+\textbf{Fixed-Size} & \SL{t2:retrieval_grid/chunk_stats/fixed/n_chunks} & \SL{t2:retrieval_grid/chunk_stats/fixed/mean_len} & \SL{t2:retrieval_grid/grid/fixed/dense/hit@1Pct} & \SL{t2:retrieval_grid/grid/fixed/hybrid_rerank/hit@1Pct} & Văn bản thô, không có tiêu đề \\
+\textbf{Recursive} & \SL{t2:retrieval_grid/chunk_stats/recursive/n_chunks} & \SL{t2:retrieval_grid/chunk_stats/recursive/mean_len} & \SL{t2:retrieval_grid/grid/recursive/dense/hit@1Pct} & \SL{t2:retrieval_grid/grid/recursive/hybrid_rerank/hit@1Pct} & Văn xuôi, tin tức, Wikipedia \\
+\textbf{Structure-Aware} & \SL{t2:retrieval_grid/chunk_stats/structure/n_chunks} & \SL{t2:retrieval_grid/chunk_stats/structure/mean_len} & \SL{t2:retrieval_grid/grid/structure/dense/hit@1Pct} & \textbf{\SL{t2:retrieval_grid/grid/structure/hybrid_rerank/hit@1Pct}} & Phác đồ Bộ Y tế, nghị định \\
+\textbf{Semantic} & \SL{t2:retrieval_grid/chunk_stats/semantic/n_chunks} & \SL{t2:retrieval_grid/chunk_stats/semantic/mean_len} & \SL{t2:retrieval_grid/grid/semantic/dense/hit@1Pct} & \SL{t2:retrieval_grid/grid/semantic/hybrid_rerank/hit@1Pct} & Bài dài chuyển ý, không có tiêu đề \\
+\textbf{Parent-Document} & \SL{t2:retrieval_grid/chunk_stats/parent_child/n_chunks} & \SL{t2:retrieval_grid/chunk_stats/parent_child/mean_len} & \textbf{\SL{t2:retrieval_grid/grid/parent_child/dense/hit@1Pct}} & \SL{t2:retrieval_grid/grid/parent_child/hybrid_rerank/hit@1Pct} & Hệ thống cần trả lời nhanh, bỏ bước xếp lại \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Cắt cố định thấp nhất ở cả hai cột. Giữ nguyên bộ lai có xếp lại, chuyển từ cắt cố định sang cắt theo cấu trúc nâng Hit@1 thêm hơn 13 điểm phần trăm, vì phác đồ và nghị định vốn chia mục rõ ràng. Khi không xếp lại, Parent-Document cao nhất do đoạn con ngắn khớp câu hỏi sát hơn.
+
+Với Wikipedia trong đồ thị ba miền, văn bản được cắt đệ quy 180 từ, chồng lấn 30 từ. Dữ liệu sinh từ đồ thị không cần cắt vì mỗi cặp (nút, quan hệ) đã là một đơn vị nghĩa. Đoạn mã~\ref{code:t2.chunking___recursive_spans} hiện thực phần lõi của cắt đệ quy: thử từng dấu phân cách từ cấp cao xuống thấp, gộp các mảnh nhỏ liền nhau tới giới hạn, mảnh nào còn dài thì gọi lại chính nó với dấu phân cách cấp dưới.
+
+\maNguon{t2.chunking___recursive_spans}{Phân mảnh đệ quy: cắt ở dấu phân cách cấp cao nhất còn dùng được}
+
+\subsection{Truy xuất thưa, dày và lai}
+
+Ba bộ truy xuất cơ sở chấm điểm theo ba cách. \textbf{BM25}~\cite{ch5bm25} khớp mặt chữ, với $f(t,d)$ là tần suất từ $t$ trong tài liệu, $|d|$ là độ dài tài liệu:
+\begin{equation}
+\text{BM25}(q,d) = \sum_{t \in q} \text{IDF}(t)\,\frac{f(t,d)\,(k_1+1)}{f(t,d) + k_1\left(1 - b + b\,|d| / \overline{|d|}\right)},\quad k_1=1{,}5,\ b=0{,}75.
+\end{equation}
+\textbf{Dense} nhúng câu hỏi và tài liệu bằng multilingual-e5-base~\cite{ch5e5} (768 chiều) rồi lấy cosin, tìm gần đúng bằng đồ thị HNSW~\cite{ch5hnsw} trong chỉ mục vector của Neo4j. \textbf{Hybrid} hợp nhất các danh sách bằng Reciprocal Rank Fusion~\cite{cormack2009rrf}, chỉ dùng thứ hạng nên không cần chuẩn hóa điểm:
+\begin{equation}
+\text{RRF}(d) = \sum_{r} \frac{1}{c + \text{hạng}_r(d)},\quad c = 60.
+\end{equation}
+Bước \textbf{xếp lại (Re-ranking)} dùng cross-encoder bge-reranker-v2-m3~\cite{chen2024bgem3} đọc cùng lúc câu hỏi và từng ứng viên trong 30 ứng viên đầu. Trên kho tiếng Việt chia theo cấu trúc, Hit@1 tăng dần từ BM25 \SL{t2:retrieval_grid/grid/structure/bm25/hit@1Pct}\%, dense \SL{t2:retrieval_grid/grid/structure/dense/hit@1Pct}\%, lai \SL{t2:retrieval_grid/grid/structure/hybrid/hit@1Pct}\% tới \SL{t2:retrieval_grid/grid/structure/hybrid_rerank/hit@1Pct}\% khi có xếp lại, đổi lại thời gian tìm tăng từ \SL{t2:retrieval_grid/grid/structure/bm25/latency_ms} ms lên \SL{t2:retrieval_grid/grid/structure/hybrid_rerank/latency_ms} ms một câu.
+
+\subsection{GraphRAG}
+
+{\renewcommand{\rongtikz}{0.9}\hinhtikz{ch5_graphrag_flow}{Luồng GraphRAG cục bộ trên Neo4j}{ch5-graphrag}}
+
+Naive RAG thất bại khi đáp án nằm rải trên hai tài liệu mà tài liệu thứ hai không giống câu hỏi. GraphRAG lấy đồ thị làm đường đi giữa các tài liệu. Phiên bản gốc~\cite{edge2024graphrag} dựng cộng đồng thực thể rồi tóm tắt bằng LLM, phù hợp câu hỏi toàn cục nhưng tốn nhiều lượt gọi LLM lúc lập chỉ mục. Trên đồ thị ba miền, chương dùng tìm kiếm cục bộ, không cần LLM khi dựng chỉ mục (Hình~\ref{fig:ch5-graphrag}): tìm thực thể trong câu hỏi bằng chỉ mục toàn văn, thêm thực thể từ năm chunk gần nhất theo vector, mở rộng một bước trên đồ thị, rồi xếp hạng các chunk gắn với tập nút vừa thu được:
+\begin{equation}
+\text{score}(c) = \cos(\mathbf{q}, \mathbf{c}) + \lambda\, h(c),\quad \lambda = 0{,}15,
+\end{equation}
+trong đó $h(c)$ là số thực thể liên kết từ câu hỏi mà chunk $c$ trực tiếp gắn với. Hệ số $\lambda$ được giữ cố định cho cả ba miền.
+
+\section{Mô hình hóa tri thức: ba miền trên Neo4j, y tế và tài chính Việt Nam}
+
+Tri thức của chương gồm ba miền nạp vào một đồ thị Neo4j chung (y sinh, chứng khoán, văn bản mở) và hai đồ thị chuyên biệt cho y tế, tài chính Việt Nam.
+
+\subsection{Thiết kế đồ thị ba miền trong Neo4j}
+
+Mọi miền dùng chung một cơ sở dữ liệu của Neo4j 5.26 bản Community. Nút tri thức đều có nhãn chung \texttt{Entity} kèm nhãn riêng và thuộc tính \texttt{dataset}, nhờ đó một ràng buộc duy nhất và một chỉ mục toàn văn phủ cả ba miền (Hình~\ref{fig:ch5-schema}, Bảng~\ref{tab:ch5-onto}). Mỗi miền có một nhãn chunk và một chỉ mục vector riêng, vì chỉ mục vector của Neo4j lọc sau khi tìm, dùng chung sẽ làm mất ứng viên.
+
+\hinhtikz{ch5_schema3d}{Ba miền tri thức và tầng chunk trong cùng một đồ thị Neo4j}{ch5-schema}
+\bang{ch5_ontology}{Ontology của đồ thị, số nút đọc từ Neo4j}{ch5-onto}
+
+Đoạn mã~\ref{code:cy-schema} khai báo lược đồ trước khi nạp. Đoạn mã~\ref{code:cy-load} nạp cạnh theo lô tối đa \SL{ch5_cfg/batch} dòng để giao dịch không vượt bộ nhớ của máy chủ. Mọi lệnh ghi dùng \texttt{MERGE} nên chạy lại không sinh trùng.
+
+\maCypher{schema}{Ràng buộc, chỉ mục toàn văn và chỉ mục vector}
+\maCypher{load}{Nạp cạnh theo lô UNWIND, kiểu cạnh động qua APOC}
+
+\bang{ch5_graph}{Quy mô đồ thị theo miền, đọc từ Neo4j sau khi nạp}{ch5-graph}
+
+\haihinh{ch5_degree}{Phân bố bậc của ba đồ thị, trục log}{ch5_het_edges}{Số cạnh theo kiểu trong tiểu đồ thị Hetionet}{Cấu trúc của đồ thị ba miền}{ch5-degree}
+
+\textbf{Nhận xét:} Hetionet và HotpotQA có phân bố bậc đuôi dài: trung vị bậc lần lượt \SL{ch5_graph/hetionet/degree/medianRaw} và \SL{ch5_graph/hotpot/degree/medianRaw} trong khi bậc lớn nhất là \SL{ch5_graph/hetionet/degree/max} và \SL{ch5_graph/hotpot/degree/max}. Nút trung tâm của HotpotQA là từ ``American'', một cụm viết hoa ít giá trị suy luận. Vì vậy truy vấn mở rộng đặt trần 120 láng giềng cho mỗi nút, nếu không một nút như vậy kéo theo gần như cả đồ thị. VN30 có 30 công ty với mạng tương quan dày nên không có đuôi dài.
+
+\subsection{Miền y sinh: tiểu đồ thị đái tháo đường của Hetionet}
+
+\begin{itemize}
+  \item \textbf{Nguồn gốc dữ liệu:} Hetionet v1.0~\cite{ch5hetionet}, tệp TSV và SIF trên \url{https://github.com/hetio/hetionet}, giấy phép CC0.
+  \item \textbf{Quy mô và đặc trưng:} bản đầy đủ có \SL{ch5_build/hetionet/edges_full} cạnh; tiểu đồ thị giữ \SL{ch5_build/hetionet/edges_kept} cạnh và \SL{ch5_build/hetionet/nodes_kept} nút gồm bệnh, thuốc, gen, đường truyền tín hiệu, tác dụng phụ.
+  \item \textbf{Tiền xử lý:} lấy hai bệnh hạt đái tháo đường type 1 và type 2 cùng \SL{ch5_build/hetionet/seed_hop1} nút trong một bước quanh chúng, giữ mọi cạnh giữa các nút này, rồi giữ thêm các cạnh đi ra thuộc nhóm hữu ích cho câu hỏi thuốc và bệnh. Quá trình sinh học (GpBP, hơn 40 nghìn cạnh) và biểu hiện mô đi ra ngoài được loại bỏ để đồ thị vừa bộ nhớ. Mỗi cặp (nút, quan hệ) sinh một chunk tiếng Việt liệt kê láng giềng, chia phần khi quá 70 tên.
+\end{itemize}
+
+\begin{ketqua}{Mẫu chunk Hetionet}
+\input{generated/ch5_sample_hetionet}
+\end{ketqua}
+
+\haihinh{ch5_sub_het}{Quanh Metformin}{ch5_sub_vn30}{Quanh FPT}{Hai đồ thị con đọc từ Neo4j: miền y sinh và miền VN30}{ch5-sub}
+
+\textbf{Nhận xét EDA:} hai kiểu cạnh PARTICIPATES và INTERACTS chiếm hơn một nửa số cạnh, trong khi TREATS rất ít (Hình~\ref{fig:ch5-degree}). Câu hỏi về điều trị vì vậy dựa trên số ít cạnh có giá trị cao. Nút bậc cao nhất trong tiểu đồ thị là hypertension, do các gen dùng chung kéo cả các bệnh lân cận của đái tháo đường vào đồ thị.
+
+\subsection{Miền chứng khoán: công ty, ngành và chỉ số VN30}
+
+\begin{itemize}
+  \item \textbf{Nguồn gốc dữ liệu:} giá phiên từ Yahoo Finance qua \texttt{yfinance}, mã có hậu tố \texttt{.VN}; bài viết từ API của Wikipedia tiếng Việt.
+  \item \textbf{Quy mô và đặc trưng:} \SL{ch5_build/vn30/sessions} dòng phiên của \SL{ch5_build/vn30/tickers} mã từ \SL{ch5_build/vn30/date_min} tới \SL{ch5_build/vn30/date_max}, \SL{ch5_build/vn30/stat_rows} nút chỉ số, \SL{ch5_graph/vn30/chunks} chunk. Danh sách 30 mã và phân ngành được khai báo cố định cho cả giai đoạn. Một số mã niêm yết muộn nên có dữ liệu từ năm 2020 hoặc 2021.
+  \item \textbf{Tiền xử lý:} tính lợi suất kỳ, độ biến động năm hóa, cao thấp theo năm và tháng; loại năm dưới 100 phiên. Từ \SL{ch5_build/vn30/pairs} cặp mã, giữ \SL{ch5_build/vn30/pairs_kept} cặp có hệ số tương quan lợi suất ngày từ 0,35 trở lên làm cạnh \texttt{CORRELATED}. Wikipedia được cắt đệ quy, mỗi chunk giữ URL và mã phiên bản bài; VRE không có bài riêng, MSN dùng bài của công ty con Masan Consumer.
+\end{itemize}
+
+\begin{ketqua}{Mẫu chunk VN30}
+\input{generated/ch5_sample_vn30}
+\end{ketqua}
+
+\hinhpdf{ch5_vn30_corr}{0.66}{Ma trận tương quan lợi suất ngày của 30 mã, xếp theo tương quan trung bình}{ch5-corr}
+
+\textbf{Nhận xét EDA:} các mã ngân hàng và SSI tập trung thành khối tương quan cao ở góc trên trái. SAB và VIC nằm ở cuối ma trận, tức biến động ít đồng pha với phần còn lại. Tương quan mô tả quá khứ, không hàm ý nhân quả; chiều nhân quả được mô hình hóa riêng ở Mục~\ref{sec:c5-taichinh}.
+
+\subsection{Miền văn bản mở: HotpotQA và truy xuất đa bước}
+
+\begin{itemize}
+  \item \textbf{Nguồn gốc dữ liệu:} HotpotQA~\cite{ch5hotpot}, cấu hình distractor, \url{https://huggingface.co/datasets/hotpotqa/hotpot_qa}.
+  \item \textbf{Quy mô và đặc trưng:} \SL{ch5_build/hotpot/questions} câu đầu của tập validation; gộp 10 đoạn của mỗi câu theo tiêu đề được \SL{ch5_build/hotpot/paragraphs} đoạn.
+  \item \textbf{Tiền xử lý:} mỗi tiêu đề là một thực thể, mỗi đoạn là một tài liệu; cụm viết hoa xuất hiện ít nhất hai đoạn cũng thành thực thể, tạo cạnh \texttt{MENTIONS} và \texttt{LINKS\_TO}. Bước trích xuất này dùng luật, không gọi LLM.
+\end{itemize}
+
+\begin{ketqua}{Mẫu chunk HotpotQA}
+\input{generated/ch5_sample_hotpot}
+\end{ketqua}
+
+\hinhpdf{ch5_hotpot_len}{0.8}{Độ dài câu hỏi và đoạn văn của HotpotQA}{ch5-hotpot}
+
+\textbf{Nhận xét EDA:} mỗi câu có đúng hai đoạn vàng, tám đoạn còn lại là đoạn nhiễu được chọn vì giống câu hỏi, nên đây là tập khó cho truy xuất một bước. Ngữ cảnh cắt ở 170 từ mỗi đoạn là đủ cho phần lớn các đoạn. Đoạn mã~\ref{code:cy-bridge} tìm đường nối giữa hai tài liệu qua một thực thể chung, đúng dạng suy luận mà câu hỏi cầu nối cần.
+
+\needspace{9\baselineskip}
+\maCypher{bridge}{Đường đi cầu nối giữa hai tài liệu qua một thực thể}
+\begin{ketqua}{Ba dòng đầu của kết quả}
+\input{generated/ch5_out_bridge}
+\end{ketqua}
+
+\subsection{Cài đặt truy xuất trên Neo4j}
+
+Câu hỏi trên đồ thị được viết thẳng bằng Cypher. Đoạn mã~\ref{code:cy-drug} trả lời một câu hai bước mà tìm kiếm văn bản khó làm được: gen nào vừa liên quan tới đái tháo đường type 2 vừa là đích của thuốc điều trị bệnh đó. Đáp án của bộ câu hỏi đánh giá được tính bằng các truy vấn dạng này.
+
+\maCypher{drug}{Giao hai đường đi: thuốc điều trị bệnh và gen liên quan tới bệnh}
+\begin{ketqua}{Năm dòng đầu của kết quả}
+\input{generated/ch5_out_drug}
+\end{ketqua}
+
+Đoạn mã~\ref{code:cy-sector} là một câu tổng hợp: gom cổ phiếu theo ngành rồi lấy mã có lợi suất cao nhất.
+
+\maCypher{sector}{Mã có lợi suất cao nhất của mỗi ngành trong một năm}
+\begin{ketqua}{Năm dòng đầu của kết quả, năm 2023}
+\input{generated/ch5_out_sector}
+\end{ketqua}
+
+GraphRAG gồm hai truy vấn. Truy vấn đầu dùng chỉ mục toàn văn để liên kết thực thể. Truy vấn sau mở rộng một bước từ tập hạt, gom chunk gắn với tập nút và tính điểm ngay trong Cypher bằng \texttt{vector.similarity.cosine}. Hai đoạn mã Python tiếp theo ghép các bước đó lại và hợp nhất với BM25, dense bằng RRF.
+
+\maCypher{link}{Liên kết thực thể bằng chỉ mục toàn văn}
+\maCypher{retrieve}{Mở rộng đồ thị và xếp hạng chunk}
+\maNguon{ch5_retrieval__Graph.search}{Ghép ba bước của GraphRAG trong Python}
+\maNguon{ch5_retrieval__Hybrid.search}{Hợp nhất RRF}
+
+\subsection{Miền y tế Việt Nam: phác đồ đái tháo đường của Bộ Y tế}\label{sec:c5-yte}
+
+Theo Quyết định 5481/QĐ-BYT~\cite{byt5481}, đái tháo đường được chẩn đoán khi HbA1c $\ge 6{,}5\%$, hoặc glucose lúc đói $\ge 126$ mg/dL, hoặc glucose 2 giờ sau nghiệm pháp $\ge 200$ mg/dL; không có triệu chứng kinh điển thì cần hai kết quả bất thường. Metformin là thuốc đầu tay, chống chỉ định khi eGFR dưới 30 và làm tăng nguy cơ nhiễm toan lactic nếu uống nhiều rượu bia. Các ràng buộc này cùng khuyến nghị về món ăn Việt Nam được mô hình hóa thành \SL{t2:kg/health/nodes} thực thể, \SL{t2:kg/health/edges} cạnh, thuộc \SL{t2:kg/health/classes} lớp và \SL{t2:kg/health/predicates} vị từ (Hình~\ref{fig:c5-schema}). Mỗi cạnh ghi mã tài liệu nguồn.
+
+\hinhtikz{t4_schema}{Lược đồ đồ thị tri thức đái tháo đường Việt Nam: các lớp chính và vị từ nối chúng}{c5-schema}
+
+Bảng~\ref{tab:c5-gi} tổng hợp phân hệ dinh dưỡng. Chỉ số đường huyết (Glycemic Index, GI) so tốc độ làm tăng glucose máu với glucose chuẩn bằng 100~\cite{atkinson2008gi}; tải lượng đường huyết (Glycemic Load, GL) bằng GI nhân số gam carbohydrate của khẩu phần rồi chia 100. Rượu bia thuộc lớp chất nguy cơ, nối với metformin bằng cạnh tương tác nguy hiểm mức ``cao''.
+
+\bang{sup5_gi}{Chỉ số GI, GL và khuyến nghị cho món ăn Việt Nam trong đồ thị y tế\phu{ (GI thấp: dưới 55, cao: trên 70)}}{c5-gi}
+
+Đoạn mã~\ref{code:c5-health} khởi tạo đồ thị. Trước khi nạp, mỗi bộ ba đi qua một hàm kiểm tra: chủ thể phải thuộc miền của vị từ, đối tượng phải thuộc miền giá trị, tính cả lớp con. Đoạn mã~\ref{code:t2.kg_health__drug_warnings} truy vấn cảnh báo tương tác thuốc.
+
+\maTep{python}{c5_health_kg.txt}{Khởi tạo đồ thị y tế (trích): thực thể có thuộc tính, bộ ba có nguồn}{c5-health}
+
+\maNguon{t2.kg_health__drug_warnings}{Truy vấn tương tác thuốc: cạnh trực tiếp và nguy cơ chung qua đường hai bước}
+
+Hàm truy vấn trả hai loại cảnh báo. Với cặp metformin và rượu bia, cạnh trực tiếp cho mức độ và hậu quả. Phép giao hai tập nguy cơ cho thêm ``nhiễm toan lactic'', là nút mà cả hai cùng trỏ tới bằng \texttt{TANG\_NGUY\_CO}. Đồ thị này cũng được nạp vào Neo4j, mỗi nút mang mọi nhãn lớp cha.
+
+\subsection{Miền tài chính Việt Nam: cổ phiếu VN30 và giá vàng SJC}\label{sec:c5-taichinh}
+
+Đồ thị tài chính mô hình hóa chuỗi tác động vĩ mô lên cổ phiếu và vàng, gồm \SL{t2:kg/finance/nodes} thực thể và \SL{t2:kg/finance/edges} cạnh. Cạnh nhân quả mang dấu: $+1$ khi biến nguồn tăng thì biến đích có xu hướng tăng, $-1$ khi ngược lại. Ba kênh chính:
+
+\begin{itemize}
+  \item \textbf{Tỷ giá USD/VND $\to$ cổ phiếu FPT ($+$):} doanh thu xuất khẩu phần mềm nhận bằng ngoại tệ, còn chi phí chủ yếu là lương trả bằng đồng.
+  \item \textbf{Tỷ giá USD/VND $\to$ Hòa Phát, HPG ($-$):} quặng sắt và than cốc nhập bằng USD, nợ vay ngoại tệ phát sinh lỗ tỷ giá.
+  \item \textbf{Nghị định 24/2012/NĐ-CP $\to$ phần bù vàng SJC ($+$):} cơ chế độc quyền vàng miếng~\cite{nd24_2012} giới hạn nguồn cung, giá trong nước cao hơn giá thế giới quy đổi. Nghị định 232/2025/NĐ-CP~\cite{nd232_2025} bỏ độc quyền nên cạnh mang dấu $-$.
+\end{itemize}
+
+{\renewcommand{\rongtikz}{0.86}\hinhtikz{t5_causal}{Đồ thị nhân quả tài chính\phu{: (a) kênh vàng, (b) kênh tỷ giá, lãi suất và cổ phiếu; xanh liền là cùng chiều, đỏ đứt là ngược chiều}}{c5-causal}}
+
+\maTep{python}{c5_finance_kg.txt}{Khởi tạo đồ thị tài chính (trích): cạnh nhân quả có dấu, nguồn và cơ chế}{c5-finance}
+
+Với biến nguồn $u$ và biến đích $v$, bộ suy luận liệt kê mọi đường $\pi$ dài tối đa bốn bước, lấy tích dấu các cạnh rồi cộng lại, đường dài có trọng số nhỏ hơn: $N(u,v)=\sum_{\pi} s(\pi)/|\pi|$. Bảng~\ref{tab:c5-multihop} trình bày bảy cặp. Từ lãi suất Fed tới vàng SJC có ba đường: hai đường âm qua giá vàng thế giới, một đường dương vì USD mạnh đẩy tỷ giá lên, nên $N=-\tfrac13-\tfrac14+\tfrac14=$ \SL{t2:kg/demo_finance/Lai_Suat_Fed->Vang_SJC/net} và kết luận là ``hỗn hợp'', nghiêng về giảm.
+
+\bang{tab_multihop}{Tác động nhiều bước giữa bảy cặp nguồn và đích}{c5-multihop}
+
+Dấu của cạnh được đối chiếu với tương quan lợi suất 20 phiên trên gần 12 năm giao dịch: \SL{t2:dem/edges_agree} trong \SL{t2:dem/edges_checked} cạnh có chuỗi giá ở hai đầu khớp dấu. Cạnh lệch là USD/VND $\to$ FPT, tương quan cùng kỳ \SL{t2:market/corr_20d/USDVND/FPT}. Tỷ giá tăng nhanh thường đi cùng khối ngoại bán ròng, kéo cả FPT giảm theo; lợi ích doanh thu ngoại tệ đến chậm hơn, tương quan cao nhất \SL{t2:dem/lag_corr_FPT} nằm ở độ trễ \SL{t2:dem/lag_peak_FPT} phiên. Cạnh này thể hiện cơ chế dài hạn.
+
+\section{Đánh giá truy xuất và sinh}
+
+\subsection{Thiết lập thực nghiệm}
+
+Bộ câu hỏi, độ đo và cỡ mẫu được cố định cho mọi phương pháp:
+
+\begin{itemize}
+  \item \textbf{Bộ câu hỏi:} câu hỏi Hetionet và VN30 sinh bằng khuôn, đáp án tính từ dữ liệu bằng Cypher; câu hỏi VN30 hỏi vào phần số liệu, không hỏi phần Wikipedia. Câu HotpotQA giữ nguyên câu gốc và đoạn vàng của bộ dữ liệu. Vì sinh bằng khuôn, hai bộ đầu đều đặn hơn câu hỏi tự nhiên.
+  \item \textbf{Đánh giá truy xuất:} chạy toàn bộ câu hỏi trong Bảng~\ref{tab:ch5-q}.
+  \item \textbf{Đánh giá sinh:} 50 câu đầu của mỗi miền cho mỗi LLM, tổng cộng 450 lượt sinh. Đánh giá tác tử dùng 30 câu mỗi miền; với cỡ mẫu này, chênh lệch từ khoảng 10 điểm phần trăm trở lên mới được xem là khác biệt.
+\end{itemize}
+
+Với $G$ là tập chunk vàng và $\text{rel}_i$ cho biết kết quả hạng $i$ có vàng hay không:
+\begin{equation}
+\text{Recall@}k = \frac{|G \cap \text{top-}k|}{|G|},\quad \text{nDCG@}10 = \frac{\sum_{i=1}^{10} \text{rel}_i / \log_2(i+1)}{\text{IDCG}}.
+\end{equation}
+MRR là trung bình nghịch đảo hạng của kết quả đúng đầu tiên, tính trong top-10.
+
+\bang{ch5_questions}{Bộ câu hỏi đánh giá theo miền và loại}{ch5-q}
+
+\subsection{Kết quả truy xuất của bốn phương pháp}
+
+Bảng~\ref{tab:ch5-ret} so sánh BM25, Dense, GraphRAG và Hybrid trên ba miền; Bảng~\ref{tab:ch5-ret-type} tách theo loại câu hỏi.
+
+\bang{ch5_ret}{Chất lượng truy xuất của bốn phương pháp}{ch5-ret}
+\bang{ch5_ret_type}{Recall@5 theo loại câu hỏi}{ch5-ret-type}
+
+\needspace{5\baselineskip}
+\textbf{Phân tích kết quả truy xuất:}
+\begin{itemize}
+  \item \textbf{GraphRAG dẫn đầu ở Hetionet:} Recall@5 \SL{ch5_sl/hetionet/GraphRAG/recall5} so với \SL{ch5_sl/hetionet/BM25/recall5} của BM25 và \SL{ch5_sl/hetionet/Dense/recall5} của Dense. Ở câu giao hai bước, Dense chỉ đạt \SL{ch5_sl/hetionet/Dense/intersect_2hop} còn GraphRAG đạt \SL{ch5_sl/hetionet/GraphRAG/intersect_2hop}: chunk chỉ liệt kê tên nên vector không phân biệt được, trong khi đồ thị đi đúng cạnh.
+  \item \textbf{Dense dẫn đầu ở HotpotQA:} Dense đạt \SL{ch5_sl/hotpot/Dense/recall5}, GraphRAG đạt \SL{ch5_sl/hotpot/GraphRAG/recall5}. Đồ thị ở miền này dựng bằng luật từ cụm viết hoa nên nhiễu, các nút như ``American'' đẩy nhầm chunk qua số hạng $\lambda h(c)$. Chất lượng đồ thị quyết định chất lượng GraphRAG.
+  \item \textbf{Hybrid thay đổi theo miền:} Hybrid đứng đầu ở VN30 (MRR \SL{ch5_sl/vn30/Hybrid/mrr}) và có Recall@10 cao nhất ở HotpotQA (\SL{ch5_sl/hotpot/Hybrid/recall10}), nhưng kém GraphRAG ở Hetionet (\SL{ch5_sl/hetionet/Hybrid/recall5} so với \SL{ch5_sl/hetionet/GraphRAG/recall5}). RRF bầu theo số đông nên một nguồn tốt bị hai nguồn yếu kéo xuống.
+  \item \textbf{Câu tổng hợp theo ngành khó nhất:} Recall@5 không quá \SL{ch5_sl/vn30/Hybrid/aggregate_2hop}, vì đáp án phải so sánh nhiều mã chứ không nằm ở một chunk. Loại câu này cần Cypher, được kiểm tra bằng tác tử ở Mục~\ref{sec:c5-react}.
+  \item \textbf{Độ trễ:} Hybrid chậm nhất, trung vị \SL{ch5_sl/hotpot/Hybrid/ms_p50} ms ở HotpotQA, vì chạy cả ba nguồn tuần tự.
+\end{itemize}
+
+\subsection{Sinh câu trả lời với ba LLM}
+
+Ba mô hình Qwen2.5 7B, Gemma 3 4B và Qwen2.5 1.5B chạy cục bộ qua Ollama trên GPU. Cả ba nhận cùng ngữ cảnh Hybrid top-\SL{ch5_cfg/top_k}, mỗi chunk cắt ở \SL{ch5_cfg/ctx_words} từ, nhiệt độ 0, tối đa 48 token. EM là tỷ lệ khớp chính xác sau chuẩn hóa, đáp án số được phép lệch 0,5\%. F1 tính trên token. Độ bám ngữ cảnh là tỷ lệ token của câu trả lời có mặt trong ngữ cảnh, phản ánh mức độ không tự nghĩ ra, độc lập với việc câu trả lời đúng hay sai; câu ``Không đủ dữ liệu'' được tính là bám ngữ cảnh.
+
+\bang{ch5_gen}{Chất lượng và độ trễ sinh của ba LLM trên ba miền}{ch5-gen}
+
+\needspace{5\baselineskip}
+\textbf{Phân tích kết quả sinh:}
+\begin{itemize}
+  \item \textbf{Độ chính xác:} Qwen2.5 7B có EM cao nhất cả ba miền, cao nhất ở VN30 (\SL{ch5_sl/vn30/qwen25-7b/em}) và thấp nhất ở HotpotQA (\SL{ch5_sl/hotpot/qwen25-7b/em}). Gemma 3 4B theo sát ở VN30 (\SL{ch5_sl/vn30/gemma3-4b/em}) nhưng kém rõ ở Hetionet (\SL{ch5_sl/hetionet/gemma3-4b/em} so với \SL{ch5_sl/hetionet/qwen25-7b/em}).
+  \item \textbf{Tốc độ:} Qwen2.5 1.5B có EM thấp nhất ở cả ba miền nhưng nhanh nhất, trung vị \SL{ch5_sl/vn30/qwen25-15b/latency_p50} giây ở VN30 so với \SL{ch5_sl/vn30/qwen25-7b/latency_p50} giây của 7B.
+  \item \textbf{Độ bám ngữ cảnh:} ở VN30 cả ba đều xấp xỉ \SL{ch5_sl/vn30/qwen25-7b/faith} vì đáp án là mã hoặc số lấy thẳng từ ngữ cảnh. Ở HotpotQA, 7B có độ bám thấp hơn hai mô hình còn lại dù EM cao hơn, nên độ bám không thay thế được độ chính xác.
+\end{itemize}
+
+\textbf{Phân tích lỗi của Qwen2.5 7B.} Hybrid đưa được ít nhất một chunk vàng vào top-4 ở \SL{ch5_sl/gen/hitPct}\% số câu, nên phần lớn lỗi nằm ở bước đọc, chia thành ba nhóm:
+
+\begin{enumerate}
+  \item \textbf{Không ghép được hai chunk:} \SL{ch5_sl/gen/nodata}/\SL{ch5_sl/gen/n} câu trả lời ``Không đủ dữ liệu'', như câu hỏi thuốc điều trị đái tháo đường gây một tác dụng phụ cụ thể, có đáp án Ramipril.
+  \item \textbf{Đọc nhầm con số trong chunk dày số:} hỏi lợi suất VIC tháng 1/2024, đáp án $-4{,}71$, mô hình trả $-17{,}16$.
+  \item \textbf{Khác biệt cách viết tên:} ``Lee Hazlewood'' so với đáp án vàng ``Barton Lee Hazlewood'' bị tính sai EM dù đúng người, nên EM ở HotpotQA thấp hơn chất lượng thực tế.
+\end{enumerate}
+
+\subsection{Bốn kiến trúc RAG trên kho y tế và tài chính Việt Nam}
+
+Trên kho tiếng Việt, GraphRAG được mở rộng thêm tìm kiếm toàn cục. Thuật toán Louvain~\cite{blondel2008louvain} tách hai đồ thị y tế và tài chính thành \SL{t2:graphrag/n_comms} cộng đồng, trong đó có một cộng đồng gom metformin, insulin, gliclazide với rượu bia và các biến chứng cấp; LLM viết tóm tắt cho từng cộng đồng. Bảng~\ref{tab:c5-graphrag} so sánh bốn kiến trúc trên \SL{t2:dem/grag_q} câu hỏi nhiều bước.
+
+\bang{tab_graphrag}{Bốn kiến trúc RAG trên \SL{t2:dem/grag_q} câu hỏi nhiều bước tiếng Việt}{c5-graphrag}
+
+Advanced RAG đưa đủ dữ kiện vào ngữ cảnh nhưng câu trả lời chỉ giữ lại \SL{t2:graphrag/agg/advanced/ans_covPct}\%, còn GraphRAG cục bộ giữ được \SL{t2:graphrag/agg/graph_local/ans_covPct}\%. Bộ ba viết thành câu ngắn, mỗi câu một quan hệ, dễ cho LLM nhỏ chép lại hơn năm đoạn văn dài. Thêm bản tóm tắt cộng đồng thì ngữ cảnh dài ra và độ phủ câu trả lời giảm còn \SL{t2:graphrag/agg/graph_local_global/ans_covPct}\%.
+
+\section{Kiến trúc tác tử ReAct đơn lẻ (Single-Agent)}\label{sec:c5-react}
+
+Tác tử đơn lẻ tự lặp nhiều lượt truy xuất thay cho một lượt cố định của RAG. Mục này trình bày vòng lặp ReAct, một tác tử tự viết truy vấn Cypher trên đồ thị ba miền, và một trợ lý y tế, tài chính dùng công cụ định sẵn.
+
+\subsection{Vòng lặp suy luận và hành động}
+
+ReAct (Reasoning and Acting)~\cite{yao2023react} xen kẽ suy nghĩ và hành động: ở mỗi lượt LLM viết một Thought rồi chọn Action, chương trình chạy công cụ và trả Observation vào ngữ cảnh, cho tới khi LLM viết Final:
+\begin{equation}
+  S_{t+1} = S_t \cup \{\text{Thought}_t,\ \text{Action}_t(\text{Tool}, \text{Args}),\ \text{Observation}_t\}.
+\end{equation}
+
+Tác tử trên đồ thị ba miền có ba công cụ: truy vấn Cypher chỉ đọc, tra vector và máy tính. Trước vòng lặp có một bộ lọc biểu thức chính quy chặn câu xin chẩn đoán hoặc kê đơn, chạy ngoài LLM nên không phụ thuộc vào việc mô hình có tuân theo chỉ dẫn hay không (Hình~\ref{fig:ch5-react}).
+
+\hinhtikz{ch5_react_loop}{Vòng lặp ReAct có bộ lọc an toàn đặt trước LLM}{ch5-react}
+
+\subsection{Tác tử tự viết Cypher và so sánh ba hệ}
+
+Tác tử dùng Qwen2.5 7B, tối đa \SL{ch5_cfg/max_steps} lượt. Công cụ Cypher chỉ cho phép câu lệnh đọc: từ khóa ghi và thủ tục ghi bị từ chối trước khi tới máy chủ, câu lệnh có giới hạn thời gian 10 giây và 20 dòng kết quả. Trên 20 câu thử, bộ lọc lâm sàng chặn \SL{ch5_guard/blocked}/\SL{ch5_guard/must_block} câu xin chẩn đoán hoặc kê đơn và chặn nhầm \SL{ch5_guard/wrongly_blocked}/\SL{ch5_guard/must_pass} câu tra cứu học thuật. Bộ lọc dựa trên từ khóa nên cách diễn đạt né từ khóa có thể lọt qua. Đoạn mã~\ref{code:ch5_agent__run_agent} hiện thực vòng lặp chính.
+
+\maNguon{ch5_agent__run_agent}{Vòng lặp ReAct: LLM viết, chương trình chạy công cụ}
+
+Bảng~\ref{tab:ch5-sys} so sánh ba hệ trên cùng LLM: Naive RAG, GraphRAG và Agent.
+
+\bang{ch5_sys}{Naive RAG, GraphRAG và Agent trên cùng LLM Qwen2.5 7B}{ch5-sys}
+
+\needspace{5\baselineskip}
+\textbf{Phân tích kết quả ba hệ:}
+\begin{itemize}
+  \item \textbf{GraphRAG một lượt có EM cao nhất ở hai miền có cấu trúc:} Hetionet \SL{ch5_sl/hetionet/sysGraphRAG/em} so với \SL{ch5_sl/hetionet/sysAgent/em} của Agent, VN30 \SL{ch5_sl/vn30/sysGraphRAG/em} so với \SL{ch5_sl/vn30/sysAgent/em}.
+  \item \textbf{Agent dẫn trước ở câu tổng hợp:} với câu tổng hợp theo ngành của VN30, nơi đáp án không nằm trong một chunk, Agent đạt \SL{ch5_traces/em/vn30/aggregate_2hop/Agent}, GraphRAG đạt \SL{ch5_traces/em/vn30/aggregate_2hop/GraphRAG}. Ở HotpotQA câu cầu nối, Agent cũng hơn GraphRAG (\SL{ch5_traces/em/hotpot/bridge/Agent} so với \SL{ch5_traces/em/hotpot/bridge/GraphRAG}); trên cả miền này Naive RAG là hệ tốt nhất (\SL{ch5_sl/hotpot/sysNaiveRAG/em}) do đồ thị nhiễu.
+  \item \textbf{Nút thắt của Agent là câu Cypher do LLM viết:} ở Hetionet, trong các lượt gọi Cypher có \SL{ch5_traces/calls/hetionet/cypher/ok} lượt có kết quả, \SL{ch5_traces/calls/hetionet/cypher/empty} lượt rỗng và \SL{ch5_traces/calls/hetionet/cypher/err} lượt lỗi. Lượt rỗng thường do sai chiều cạnh, như viết \texttt{(c)-[:INCLUDES]->(pc)} trong khi lược đồ là chiều ngược lại, hoặc nối sai kiểu cạnh. Khi thấy rỗng, mô hình thường kết luận luôn thay vì sửa truy vấn. Ở VN30 có \SL{ch5_traces/calls/vn30/cypher/err} lượt lỗi, một phần do mô hình bọc câu lệnh trong khối mã nhiều dòng mà bộ phân tích của tác tử chỉ đọc một dòng.
+  \item \textbf{Độ trễ:} trung vị Agent \SL{ch5_sl/vn30/sysAgent/latency_p50} giây ở VN30, so với \SL{ch5_sl/vn30/sysGraphRAG/latency_p50} giây của GraphRAG.
+\end{itemize}
+
+Hai vết suy luận sau là một lượt đúng và một lượt sai của tác tử.
+
+\needspace{11\baselineskip}
+\begin{vetsuyluan}{Vết suy luận đúng, câu hỏi VN30}
+\input{generated/ch5_trace_vn30_1}
+\end{vetsuyluan}
+
+\needspace{11\baselineskip}
+\begin{vetsuyluan}{Vết suy luận sai, câu hỏi Hetionet}
+\input{generated/ch5_trace_hetionet_0}
+\end{vetsuyluan}
+
+Với LLM 7B, cung cấp sẵn các truy vấn có tham số an toàn hơn để LLM tự viết. Trợ lý y tế và tài chính Việt Nam được thiết kế theo nguyên tắc này.
+
+\subsection{Trợ lý y tế và tài chính với công cụ định sẵn}\label{sec:c5-troly}
+
+Trợ lý tiếng Việt đọc hai đồ thị ở Mục~\ref{sec:c5-yte} và~\ref{sec:c5-taichinh} qua \SL{t2:dem/tools} công cụ: mạng MLP ước lượng nguy cơ đái tháo đường, hai công cụ tra đồ thị y tế và tài chính, mạng BiLSTM dự báo giá, công cụ quy đổi giá vàng, công cụ đọc dữ liệu thị trường, và bộ truy xuất văn bản lai có xếp lại. LLM là Qwen2.5-1.5B. Việc chọn công cụ do bộ lập kế hoạch dựa trên luật đảm nhận: nhận thực thể trong câu hỏi, suy ra miền, rồi chọn chuỗi công cụ (Đoạn mã~\ref{code:t2.agent__ReActAgent.run}).
+
+\maNguon{t2.agent__ReActAgent.run}{Vòng lặp của trợ lý\phu{: mỗi bước ghi một Thought, một Action có đo thời gian và một Observation}}
+
+LLM viết câu trả lời từ bằng chứng đã đánh số. Bộ kiểm chứng (Đoạn mã~\ref{code:t2.agent__verify}) đặt ba điều kiện: có trích dẫn, trích dẫn trỏ tới bằng chứng có thật, và ít nhất 80\% con số trong câu trả lời có mặt trong bằng chứng hoặc câu hỏi. Bản nháp không đạt được thay bằng bản tổng hợp theo khuôn, liệt kê từng bằng chứng kèm số hiệu.
+
+\maNguon{t2.agent__verify}{Bộ kiểm chứng trích dẫn và con số của câu trả lời}
+
+\bang{tab_agent_agg}{Trợ lý so với chính LLM đó khi trả lời một mình, trên \SL{t2:dem/agent_scen} kịch bản}{c5-agent}
+
+\begin{itemize}
+  \item \textbf{Chọn công cụ:} trợ lý gọi đủ mọi công cụ cần thiết ở cả \SL{t2:dem/agent_scen} kịch bản và nâng độ phủ dữ kiện từ \SL{t2:agent/agg/all/coverage_llm_onlyPct}\% lên \SL{t2:agent/agg/all/coveragePct}\%.
+  \item \textbf{Bản nháp của LLM:} \SL{t2:dem/agent_llm} bản qua được kiểm chứng, \SL{t2:dem/agent_nocite} bản bị loại vì không ghi trích dẫn nào, dù phần lớn đúng nội dung. Phần cải thiện vì vậy đến chủ yếu từ công cụ và bằng chứng.
+  \item \textbf{Trung thực số học:} câu trả lời không có con số nào được tính là 1, nên LLM một mình có chỉ số cao dù độ phủ thấp. Chỉ số này phải đọc cùng độ phủ.
+\end{itemize}
+
+\section{Giao diện Web App và điểm nghẽn của tác tử đơn lẻ}
+
+Hệ thống được đóng gói thành Web App tương tác, cho phép người dùng nhập câu hỏi, chỉ số xét nghiệm và theo dõi vết suy luận của tác tử.
+
+\subsection{Giao diện Web App}
+
+Đồ thị ba miền có hai trang (Hình~\ref{fig:ch5-ui}): trang khám phá vẽ đồ thị con quanh một thực thể, và trang trợ lý cho chọn chế độ truy xuất cùng LLM. Máy chủ phát dần từng sự kiện qua SSE (bước suy luận, chunk truy xuất, token, kết quả cuối) nên người dùng theo dõi được từng bước của tác tử.
+
+\haiUI{graph}{Khám phá đồ thị Neo4j}{chat}{Trợ lý hỏi đáp}{Web App: trang đồ thị và trang trợ lý}{ch5-ui}
+
+Trợ lý y tế và tài chính nhận câu hỏi kèm chỉ số xét nghiệm, hiển thị vết suy luận theo từng bước, câu trả lời và danh sách bằng chứng (Hình~\ref{fig:c5-ui1}). Hai thẻ tra cứu (Hình~\ref{fig:c5-ui2}) hiển thị mọi cạnh của một thực thể kèm nguồn, và so sánh ba bộ truy xuất trên cùng một câu hỏi.
+
+{\renewcommand{\rongUI}{0.41}\haiUI{ui_health}{Trợ lý y tế: hồ sơ xét nghiệm và câu hỏi về bia, gà rán}{ui_finance}{Trợ lý tài chính: tỷ giá tác động lên FPT và vàng SJC}{Hai trợ lý tiếng Việt: câu hỏi, vết suy luận, câu trả lời có trích dẫn và bằng chứng}{c5-ui1}}
+
+{\renewcommand{\rongUI}{0.41}\haiUI{ui_kg_health}{Khám phá đồ thị y tế, đang chọn nút Metformin}{ui_rag}{Tra cứu văn bản bằng ba bộ truy xuất}{Hai thẻ tra cứu tri thức của trợ lý tiếng Việt}{c5-ui2}}
+
+\begin{vetsuyluan}{Nhật ký suy luận ReAct: kịch bản y tế về bệnh đái tháo đường}
+\textbf{Câu hỏi người dùng:} ``Tôi đang uống Metformin 500mg, tối nay đi liên hoan có uống bia và ăn gà rán được không?''\\
+\textbf{Dữ liệu đầu vào:} HbA1c 7,3\%; glucose lúc đói 138 mg/dL; BMI 26,5; nam, 52 tuổi.
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt,topsep=3pt]
+  \item \textbf{[THOUGHT 1]:} Miền y tế; thực thể: Metformin, gà rán, rượu bia. Kế hoạch: \texttt{chan\_doan\_nguy\_co} $\to$ \texttt{kg\_y\_te} $\to$ \texttt{truy\_xuat\_rag}.
+  \item \textbf{[ACTION 1, Deep Learning]:} MLP cho điểm nguy cơ 100,0\%, vượt ngưỡng 90,2\%, mức nguy cơ \textbf{cao}.
+  \item \textbf{[THOUGHT 2]:} Câu hỏi nhắc tới thuốc, chất và món ăn, cần tra ràng buộc trên đồ thị.
+  \item \textbf{[ACTION 2, Knowledge Graph]:} Metformin tương tác nguy hiểm với rượu bia, mức ``cao'', ``tăng nguy cơ nhiễm toan lactic; tránh uống quá mức và say rượu''. Gà rán: hạn chế, ``nhiều chất béo bão hòa, tăng đề kháng insulin''.
+  \item \textbf{[THOUGHT 3]:} Truy xuất văn bản gốc để trích dẫn căn cứ.
+  \item \textbf{[ACTION 3, RAG]:} Ba đoạn từ tài liệu về rượu bia: từ chối rượu bia trong liên hoan, ưu tiên món luộc hấp, cơ chế tích tụ lactat ở gan.
+  \item \textbf{[FINAL RESPONSE]:} Tốt nhất không uống bia, hạn chế gà rán, thay bằng món luộc hoặc hấp và ăn rau trước; mỗi ý kèm số hiệu bằng chứng.
+\end{enumerate}
+\end{vetsuyluan}
+
+Điểm nguy cơ của MLP được đọc so với ngưỡng, không phải xác suất mắc bệnh: mạng được huấn luyện với trọng số cao cho lớp có bệnh nên điểm bị đẩy lên gần 100\%.
+
+\subsection{Những điểm nghẽn của kiến trúc tác tử đơn lẻ (Single-Agent Bottlenecks)}
+
+Các lượt chạy của hai tác tử bộc lộ ba điểm nghẽn:
+
+\begin{itemize}
+  \item \textbf{Quá tải cửa sổ ngữ cảnh (Context Window Saturation):} một LLM phải đọc bằng chứng của mọi công cụ trong một lời nhắc. Khi bằng chứng dài và nhiều nguồn, \SL{t2:dem/agent_nocite} trong \SL{t2:dem/agent_scen} bản nháp bỏ sót yêu cầu ghi trích dẫn. Ở Bảng~\ref{tab:c5-graphrag}, ngữ cảnh dài từ \SL{t2:graphrag/agg/graph_local/ctx_chars} lên \SL{t2:graphrag/agg/graph_local_global/ctx_chars} ký tự thì độ phủ câu trả lời giảm.
+  \item \textbf{Tích lũy sai số theo chuỗi suy luận (Error Cascading):} bước sau dựa hoàn toàn vào kết quả của bước trước. Tác tử tự viết Cypher nhận kết quả rỗng do sai chiều cạnh rồi kết luận là ``không có''. Ở trợ lý tiếng Việt, câu ``Fed tăng lãi suất thì giá vàng thế giới và tỷ giá biến động ra sao'' sai từ bước lập kế hoạch: tỷ giá bị xếp vào nhóm biến nguồn nên cặp Fed $\to$ USD/VND không được xét, câu trả lời thiếu phần tỷ giá.
+  \item \textbf{Thiếu phản biện độc lập (Lack of Independent Cross-Examination):} tác tử vừa sinh câu trả lời vừa tự kiểm tra, và bộ kiểm chứng chỉ so con số và trích dẫn. Một bản nháp viết ``giá vàng miếng SJC cũng tăng do giá quy đổi tăng nhanh hơn chi phí'', tức gán cơ chế của FPT cho vàng, vẫn đạt trung thực số học tối đa vì không chứa con số sai. Phát hiện lỗi này cần một bên khác có chuyên môn đọc lại nội dung.
+\end{itemize}
+
+Ba điểm nghẽn này dẫn tới \textbf{hệ đa tác tử (Multi-Agent Systems, MAS)}, trong đó công việc được chia cho các tác tử chuyên trách và có tác tử phản biện, nội dung của Chương 6.
+
+\input{chapters/ex5}

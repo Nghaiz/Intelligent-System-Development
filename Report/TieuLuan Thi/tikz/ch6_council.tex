@@ -1,0 +1,30 @@
+\begin{tikzpicture}[x=0.88cm,y=0.92cm, nh/.style={font=\scriptsize, text=black!80, align=center},
+  b/.style={hop=#1, font=\scriptsize, inner sep=4pt}]
+  \node[vung=cTeal, minimum width=8.5cm, minimum height=7.1cm] at (3.1,0) {};
+  \node[vung=cRed, minimum width=5.9cm, minimum height=7.1cm] at (11.75,0) {};
+  \node[vung=cGreen, minimum width=5.35cm, minimum height=7.1cm] at (18.6,0) {};
+  \node[tieude] at (3.1,4.25) {Vòng 1: đề xuất độc lập};
+  \node[tieude] at (11.75,4.25) {Vòng 2: phản biện chéo};
+  \node[tieude] at (18.6,4.25) {Vòng 3: quyết định};
+  % nguồn dữ liệu và ba vai
+  \foreach \y/\c/\d/\r/\m in {
+    2.4/cBlue/{lợi suất, MA, RSI, MACD}/Kỹ thuật/a1,
+    0/cOrange/{tỷ giá, DXY, đồ thị tri thức}/Vĩ mô/a2,
+    -2.4/cPurple/{biến động, mức sụt, tần suất tăng}/Rủi ro/a3} {
+    \node[b=cSlate, text width=3.3cm, minimum height=11mm] (d\m) at (0.6,\y) {\d};
+    \node[b=\c, text width=2.6cm, minimum height=11mm] (\m) at (5.9,\y) {\textbf{\r}\\ ý kiến và JSON};
+    \draw[mui] (d\m) -- (\m);
+  }
+  % cổng bất đồng và phản biện
+  \node[diamond, aspect=1.6, draw=cRed!70!black, fill=cRed!18, thick, font=\scriptsize, align=center, inner sep=0pt] (g) at (10.1,0) {cùng\\ hướng?};
+  \foreach \m in {a1,a2,a3} \draw[mui] (\m.east) -- (g);
+  \node[b=cRed, text width=4.1cm] (pb) at (12.3,2.55) {\textbf{Đọc chéo một lượt}\\ nêu điểm yếu của hai vai kia, rồi giữ hoặc đổi ý};
+  \draw[muiM=cRed] (g.north) -- node[right, nh, pos=0.45] {không} (g.north |- pb.south);
+  % điều phối
+  \node[b=cGreen, text width=4.3cm] (dp) at (18.6,1.6) {\textbf{Điều phối}\\ cân nhắc bằng chứng trong biên bản, không đếm phiếu};
+  \draw[muiM=cRed] (pb.east) -- (dp.west |- pb.east) -- ([yshift=2mm]dp.west);
+  \draw[muiM=cGreen] (g.east) -- node[below, nh, pos=0.35] {có} (dp.south west);
+  \node[fill=cNavy!92!black, rounded corners=4pt, text=white, font=\scriptsize\ttfamily, align=left, inner sep=6pt] (js) at (18.6,-2.0)
+    {\{"huong": "TANG",\\ \phantom{\{}"ty\_trong": 60,\\ \phantom{\{}"ly\_do": "..."\}};
+  \draw[mui] (dp) -- (js);
+\end{tikzpicture}

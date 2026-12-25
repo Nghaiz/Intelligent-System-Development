@@ -1,0 +1,103 @@
+{
+ "patient": {
+  "nodes_created": 2,
+  "rels_created": 1,
+  "props_set": 8,
+  "left": 0
+ },
+ "nodes": 108749,
+ "rels": 902689,
+ "chunks": 51161,
+ "llm_edges": 313,
+ "hetionet_edges": 259998,
+ "t2d": {
+  "mentions": 19576,
+  "treats": 23,
+  "genes": 275
+ },
+ "gi_items": 9,
+ "triples": {
+  "0": {
+   "s": "Metformin",
+   "p": "TREATS",
+   "o": "type 2 diabetes mellitus",
+   "origin": "llm",
+   "chunk": "who:pdf_who-ucn-ncd-20.1#22",
+   "url": "https://iris.who.int/server/api/core/bitstreams/2a0b4f68-7155-4ad1-b543-945791e31830/content"
+  },
+  "1": {
+   "s": "Tobacco smoking",
+   "p": "RISK_FACTOR_FOR",
+   "o": "type 2 diabetes mellitus",
+   "origin": "llm",
+   "chunk": "europepmc:37315161#1",
+   "url": "https://europepmc.org/article/MED/37315161"
+  },
+  "2": {
+   "s": "type 2 diabetes mellitus",
+   "p": "DIAGNOSED_BY",
+   "o": "HbA1c",
+   "origin": "llm",
+   "chunk": "bo_y_te:Quy_trình_lâm_sàng_chẩn_đoán_và_điều_trị#22",
+   "url": "https://files01.duytan.edu.vn/svruploads/kdieuduong-duytan/upload/2024/3/31/Quy trình lâm sàng chẩn đoán và điều trị Đái tháo đường típ 2.pdf"
+  },
+  "3": {
+   "s": "HbA1c",
+   "p": "HAS_THRESHOLD",
+   "o": "HbA1c >= 6.5 %",
+   "origin": null,
+   "chunk": null,
+   "url": null
+  },
+  "4": {
+   "s": "retinopathy",
+   "p": "COMPLICATION_OF",
+   "o": "type 2 diabetes mellitus",
+   "origin": "llm",
+   "chunk": "europepmc:34338416#1",
+   "url": "https://europepmc.org/article/MED/34338416"
+  },
+  "5": {
+   "s": "type 2 diabetes mellitus",
+   "p": "ASSOCIATES",
+   "o": "KCNJ11",
+   "origin": "hetionet",
+   "chunk": null,
+   "url": null
+  },
+  "6": {
+   "s": "Gliclazide",
+   "p": "BINDS",
+   "o": "KCNJ11",
+   "origin": "hetionet",
+   "chunk": null,
+   "url": null
+  }
+ },
+ "labels": {
+  "Entity": 34406,
+  "Gene": 9277,
+  "Compound": 1302,
+  "Disease": 53,
+  "Symptom": 157,
+  "Anatomy": 180,
+  "SideEffect": 2346,
+  "PharmacologicClass": 66,
+  "Pathway": 1562,
+  "MolecularFunction": 1814,
+  "CellularComponent": 849,
+  "BiologicalProcess": 8245,
+  "Source": 8,
+  "Article": 22518,
+  "Document": 568,
+  "MeshTerm": 8379,
+  "Chunk": 51161,
+  "Test": 32,
+  "RiskFactor": 28,
+  "Complication": 87,
+  "Lifestyle": 29,
+  "Threshold": 22,
+  "Feature": 22,
+  "Rule": 44
+ }
+}

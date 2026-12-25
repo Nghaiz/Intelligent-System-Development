@@ -1,0 +1,54 @@
+\needspace{8\baselineskip}
+\section{Examination}
+
+\cauhoi{15}
+\begin{traloi}
+\textbf{Mạng nơ-ron hồi quy (Recurrent Neural Network, RNN)} là kiến trúc dành cho dữ liệu có thứ tự như chuỗi thời gian, văn bản hay hành vi người dùng, trong đó đầu ra tại bước $t$ phụ thuộc cả đầu vào hiện tại lẫn ngữ cảnh quá khứ.
+\begin{itemize}
+  \item \textbf{Trạng thái ẩn (hidden state $h_t$):} vector đóng vai trò bộ nhớ của mạng, tóm tắt những gì đã đọc từ $x_1$ đến $x_t$. Nó được tính từ đầu vào hiện tại và trạng thái trước đó: $h_t=\tanh(W_{xh}x_t+W_{hh}h_{t-1}+b_h)$.
+  \item \textbf{Lan truyền thông tin qua chuỗi (propagation):} tại mỗi bước, tế bào nhận $x_t$ và $h_{t-1}$, cập nhật $h_t$, rồi dùng $h_t$ để dự đoán $\hat y_t=W_{hy}h_t+b_y$ hoặc truyền sang bước $t+1$. Mọi bước dùng chung bộ trọng số $(W_{xh},W_{hh},b_h)$, nên khi trải theo thời gian (unrolling, Hình~\ref{fig:ch4_unfold}) số tham số không tăng theo độ dài chuỗi. \emph{Ví dụ trong báo cáo:} RNN dự báo FPT có 8 đặc trưng vào và 32 đơn vị ẩn, tầng hồi quy chỉ có \SL{th_ex4_rnn/params_rnn} tham số cho cửa sổ 60 phiên; mạng đọc hết 60 phiên rồi dùng $h_{60}$ để dự báo 10 phiên tới.
+\end{itemize}
+\end{traloi}
+
+\cauhoi{16}
+\begin{traloi}
+RNN được huấn luyện bằng \textbf{lan truyền ngược qua thời gian (Backpropagation Through Time, BPTT)}. Gradient của mất mát tại bước $T$ đối với trạng thái quá khứ $h_k$ chứa một tích các ma trận Jacobi: $\frac{\partial h_T}{\partial h_k}=\prod_{t=k+1}^{T}\mathrm{diag}(1-h_t^2)\,W_{hh}^{\top}$.
+\begin{itemize}
+  \item \textbf{Tiêu biến gradient (vanishing gradient):} khi giá trị kỳ dị lớn nhất của $W_{hh}$ nhỏ hơn 1 (đạo hàm $\tanh$ luôn không quá 1), tích giảm về 0 theo hàm mũ của khoảng cách $T-k$. Nếu mỗi bước còn 0,9 thì sau 50 bước chỉ còn \SL{th_ex4_rnn/p09}.
+  \item \textbf{Bùng nổ gradient (exploding gradient):} khi giá trị này đủ lớn hơn 1, tích có thể tăng theo hàm mũ, ví dụ $1{,}1^{50}=\SL{th_ex4_rnn/p11}$, làm trọng số dao động mạnh hoặc tràn số thành NaN. Chương 4 xử lý bằng \textbf{cắt gradient (gradient clipping)} với ngưỡng chuẩn $\theta=1$ (\texttt{clip\_grad\_norm\_}).
+\end{itemize}
+\textbf{Vì sao ảnh hưởng tới phụ thuộc dài hạn (long-term dependency)?} Khi tiêu biến, phần gradient từ các bước xa gần bằng 0, trọng số chỉ được cập nhật theo các bước gần, nên mạng không học được quan hệ giữa đầu chuỗi và cuối chuỗi. Khi bùng nổ, việc học mất ổn định và những gì đã học bị phá vỡ. \emph{Ví dụ trong báo cáo} (Hình~\ref{fig:ex4-grad}): ở bài thử nhớ phần tử đầu chuỗi 50 bước, RNN chỉ đúng \SL{th_ex4_rnn/mem/rnn/T50/meanPct}\,\%, ngang chọn ngẫu nhiên, còn LSTM đạt \SL{th_ex4_rnn/mem/lstm/T50/meanPct}\,\%.
+\end{traloi}
+
+\cauhoi{17}
+\begin{traloi}
+\textbf{LSTM (Long Short-Term Memory)} giảm hiện tượng tiêu biến gradient bằng cách thêm một ô nhớ chạy dọc chuỗi và ba cổng dùng hàm sigmoid, mỗi cổng cho giá trị từ 0 đến 1 quyết định lượng thông tin được đi qua (Hình~\ref{fig:ch4_lstm}). Ví dụ kèm theo là một bước của ô một chiều với $x_t=1$, $h_{t-1}=0{,}5$, $c_{t-1}=0{,}8$.
+\begin{itemize}
+  \item \textbf{Cổng quên (forget gate $f_t$):} quyết định giữ lại bao nhiêu thông tin cũ trong $c_{t-1}$, $f_t=\sigma(W_f[h_{t-1},x_t]+b_f)$. Ví dụ $f_t=\SL{th_ex4_rnn/lstm/f}$, tức giữ khoảng 85\,\%.
+  \item \textbf{Cổng vào (input gate $i_t$):} quyết định ghi bao nhiêu thông tin mới, $i_t=\sigma(W_i[h_{t-1},x_t]+b_i)$, với nội dung ứng viên $\tilde c_t=\tanh(W_c[h_{t-1},x_t]+b_c)$. Ví dụ $i_t=\SL{th_ex4_rnn/lstm/i}$, $\tilde c_t=\SL{th_ex4_rnn/lstm/g}$.
+  \item \textbf{Cổng ra (output gate $o_t$):} quyết định đưa bao nhiêu nội dung ô nhớ ra ngoài, $o_t=\sigma(W_o[h_{t-1},x_t]+b_o)$. Ví dụ $o_t=\SL{th_ex4_rnn/lstm/o}$.
+  \item \textbf{Ô nhớ (cell state $c_t$):} bộ nhớ dài hạn, cập nhật bằng phép nhân từng phần tử và phép cộng, $c_t=f_t\odot c_{t-1}+i_t\odot\tilde c_t=\SL{th_ex4_rnn/lstm/c}$. Theo đường này $\partial c_t/\partial c_{t-1}=f_t$, không nhân lặp với $W_{hh}$, nên gradient đi được qua nhiều bước khi $f_t$ gần 1.
+  \item \textbf{Trạng thái ẩn (hidden state $h_t$):} bộ nhớ ngắn hạn, $h_t=o_t\odot\tanh(c_t)=\SL{th_ex4_rnn/lstm/h}$, dùng để dự đoán ở bước hiện tại và truyền sang bước sau.
+\end{itemize}
+\end{traloi}
+
+\cauhoi{18}
+\begin{traloi}
+\textbf{RNN} và \textbf{LSTM} khai thác quan hệ theo thời gian nhờ trạng thái ẩn, còn \textbf{CNN} khai thác quan hệ cục bộ nhờ bộ lọc dùng chung:
+\begin{itemize}
+  \item \textbf{RNN:} \emph{Điểm mạnh:} cấu trúc gọn, ít tham số, xử lý được chuỗi có độ dài thay đổi. \emph{Hạn chế:} phải tính tuần tự, khó học phụ thuộc xa do tiêu biến gradient. \emph{Ứng dụng:} chuỗi mà thông tin nằm ở các bước gần; trên chuỗi công suất điện, RNN được chọn với RMSE \SL{ch4_summary/power/rmse} kW.
+  \item \textbf{LSTM:} \emph{Điểm mạnh:} giữ được phụ thuộc dài hạn nhờ ô nhớ và các cổng. \emph{Hạn chế:} tầng LSTM nhiều tham số gấp bốn lần RNN, vẫn tính tuần tự nên chậm hơn CNN. \emph{Ứng dụng:} chuỗi thời gian, văn bản, hành vi người dùng; trên KKBox, LSTM đạt AUC \SL{t1:ch4_torch/churn/lstm/auc}, RNN đạt \SL{t1:ch4_torch/churn/rnn/auc}.
+  \item \textbf{CNN:} \emph{Điểm mạnh:} trích đặc trưng cục bộ, tính song song tốt trên GPU, ít tham số nhờ chia sẻ bộ lọc. \emph{Hạn chế:} muốn nắm quan hệ xa phải xếp nhiều tầng để mở rộng vùng cảm nhận. \emph{Ứng dụng:} phân loại ảnh và tín hiệu 1D; trên EuroSAT (Chương 3), ResNet-18 đạt F1 macro \SL{ch3_summary/eurosat/resnet18/f1}.
+\end{itemize}
+\textbf{Vì sao RNN hoặc LSTM phù hợp với chuỗi giá cổ phiếu?} Giá là chuỗi có thứ tự, chịu ảnh hưởng của xu hướng, độ biến động và các chỉ báo tích lũy qua nhiều phiên (SMA20, RSI14). Mạng đọc cửa sổ 60 phiên theo đúng thứ tự, nhận nhiều chỉ báo cùng lúc và tóm tắt chúng vào trạng thái ẩn; LSTM còn chọn lọc được thông tin cần giữ từ các phiên xa. Mức chính xác đạt được phụ thuộc tín hiệu có trong chuỗi: trên FPT, \SL{ch4_summary/FPT/best} có RMSE \SL{ch4_summary/FPT/rmse} VNĐ, tương đương mốc Persistence \SL{ch4_summary/FPT/rmse_pers} VNĐ vì lợi suất gần như không tự tương quan; trên nhiệt độ Hà Nội, chuỗi có chu kỳ rõ, mạng hồi quy giảm RMSE \SL{ch4_summary/weather/skill_pct}\,\% so với mốc này.
+\end{traloi}
+
+\cauhoi{41}
+\begin{traloi}
+Ba ứng dụng đã xây dựng trong Chương 2 và Chương 4 khác nhau ở dữ liệu vào, mục tiêu dự đoán, đầu ra và thước đo:
+\begin{itemize}
+  \item \textbf{1. Ứng dụng dự đoán tiểu đường (Chương 2):} \emph{Dữ liệu vào:} bảng tĩnh, mỗi hàng là một người. Bộ khảo sát CDC có \SL{ch2_datasets/cdc/n_clean} hồ sơ với \SL{ch2_datasets/datasets/0/n_features} đặc trưng (\SL{ch2_datasets/cdc/pos_ratePct}\,\% dương tính); bộ xét nghiệm có \SL{t1:eda/diabetes/n} hồ sơ với \SL{t1:eda/diabetes/n_features} thuộc tính gồm tuổi, giới tính, BMI, tăng huyết áp, bệnh tim, hút thuốc, HbA1c và đường huyết (\SL{t1:eda/diabetes/pos_ratePct}\,\% dương tính). \emph{Mục tiêu:} phân loại nhị phân (classification). \emph{Mô hình và đầu ra:} MLP cho xác suất $P(y=1\mid x)\in[0,1]$, so với ngưỡng để ra nhãn có hoặc không có nguy cơ. \emph{Thước đo:} recall, precision, F1, ma trận nhầm lẫn và ROC-AUC, ưu tiên recall để tránh bỏ sót ca bệnh. MLP PyTorch đạt recall \SL{ch2_summary/cdc/mlp_torch/recall_pos}, AUC \SL{ch2_summary/cdc/mlp_torch/roc_auc} trên bộ khảo sát và recall \SL{t1:ch2_mlp_torch/diabetes/recall}, AUC \SL{t1:ch2_mlp_torch/diabetes/auc} trên bộ xét nghiệm.
+  \item \textbf{2. Ứng dụng dự báo giá cổ phiếu FPT (Chương 4):} \emph{Dữ liệu vào:} chuỗi thời gian đa biến có thứ tự, đóng khung thành tensor cửa sổ trượt $X\in\mathbb R^{60\times 8}$ và chia tập theo thời gian để không nhìn trước tương lai. \emph{Mục tiêu:} hồi quy chuỗi thời gian (time-series forecasting). \emph{Mô hình và đầu ra:} RNN, LSTM, GRU, BiLSTM dự báo giá đóng cửa của 10 phiên kế tiếp, kèm khoảng 90\,\%. \emph{Thước đo:} RMSE, MAE, tỉ lệ đúng hướng, đối chiếu với mốc Persistence. \SL{ch4_summary/FPT/best} đạt RMSE \SL{ch4_summary/FPT/rmse} VNĐ, Persistence \SL{ch4_summary/FPT/rmse_pers} VNĐ, đúng hướng \SL{ch4_summary/FPT/dir_accPct}\,\%.
+  \item \textbf{3. Ứng dụng dự đoán giá nhà (Chương 2):} \emph{Dữ liệu vào:} bảng tĩnh, \SL{ch2_datasets/housing/n} tin rao với \SL{ch2_datasets/datasets/1/n_features} đặc trưng (diện tích, vị trí, số phòng ngủ, mặt tiền, đường vào), chia tập theo địa chỉ. \emph{Mục tiêu:} hồi quy giá trị liên tục (regression). \emph{Mô hình và đầu ra:} XGBoost và MLP cho một số là giá nhà, đơn vị tỷ đồng. \emph{Thước đo:} MAE, RMSE và hệ số xác định $R^2$. MLP PyTorch đạt MAE \SL{ch2_summary/housing/mlp_torch/mae} tỷ, RMSE \SL{ch2_summary/housing/mlp_torch/rmse} tỷ, $R^2=\SL{ch2_summary/housing/mlp_torch/r2}$; XGBoost đạt RMSE \SL{ch2_summary/housing/xgb/rmse} tỷ, $R^2=\SL{ch2_summary/housing/xgb/r2}$.
+\end{itemize}
+\end{traloi}

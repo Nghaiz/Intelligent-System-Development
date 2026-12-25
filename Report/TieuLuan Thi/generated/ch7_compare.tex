@@ -1,0 +1,24 @@
+\begin{tabular}{llccrrr}
+\toprule
+Đồ thị & Mô hình & Độ đúng & F1 macro & \makecell[r]{F1\\illicit} & Seed & Giây/lượt \\
+\midrule
+Cora & Label Propagation & 0{,}703 $\pm$ 0{,}000 & 0{,}704 $\pm$ 0{,}000 & -- & 5 & 0{,}0 \\
+Cora & MLP & 0{,}590 $\pm$ 0{,}013 & 0{,}570 $\pm$ 0{,}012 & -- & 5 & 1{,}6 \\
+Cora & GCN & 0{,}824 $\pm$ 0{,}005 & \textbf{0{,}812 $\pm$ 0{,}004} & -- & 5 & 5{,}9 \\
+Cora & GraphSAGE & 0{,}804 $\pm$ 0{,}006 & 0{,}800 $\pm$ 0{,}005 & -- & 5 & 6{,}1 \\
+Cora & GAT & 0{,}819 $\pm$ 0{,}008 & 0{,}810 $\pm$ 0{,}006 & -- & 5 & 6{,}1 \\
+Cora & GCN NumPy & 0{,}817 $\pm$ 0{,}004 & 0{,}806 $\pm$ 0{,}005 & -- & 5 & 28{,}5 \\
+\midrule
+Amazon Photo & Label Propagation & 0{,}802 $\pm$ 0{,}020 & 0{,}783 $\pm$ 0{,}016 & -- & 5 & 0{,}5 \\
+Amazon Photo & MLP & 0{,}776 $\pm$ 0{,}008 & 0{,}758 $\pm$ 0{,}010 & -- & 5 & 3{,}9 \\
+Amazon Photo & GCN & 0{,}878 $\pm$ 0{,}015 & 0{,}861 $\pm$ 0{,}012 & -- & 5 & 32{,}8 \\
+Amazon Photo & GraphSAGE & 0{,}897 $\pm$ 0{,}017 & \textbf{0{,}884 $\pm$ 0{,}014} & -- & 5 & 38{,}5 \\
+Amazon Photo & GAT & 0{,}895 $\pm$ 0{,}014 & 0{,}878 $\pm$ 0{,}011 & -- & 5 & 51{,}8 \\
+\midrule
+Elliptic & Label Propagation & 0{,}935 $\pm$ 0{,}000 & 0{,}483 $\pm$ 0{,}000 & 0{,}000 & 5 & 4{,}3 \\
+Elliptic & MLP & 0{,}918 $\pm$ 0{,}007 & 0{,}713 $\pm$ 0{,}012 & 0{,}470 & 5 & 15{,}9 \\
+Elliptic & GCN & 0{,}939 $\pm$ 0{,}004 & 0{,}749 $\pm$ 0{,}021 & 0{,}530 & 5 & 48{,}2 \\
+Elliptic & GraphSAGE & 0{,}933 $\pm$ 0{,}006 & \textbf{0{,}753 $\pm$ 0{,}012} & 0{,}542 & 5 & 42{,}0 \\
+Elliptic & GAT & 0{,}917 $\pm$ 0{,}002 & 0{,}707 $\pm$ 0{,}007 & 0{,}459 & 5 & 95{,}4 \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,17 @@
+\begin{tabular}{llrrrr}
+\toprule
+Miền & LLM & EM & F1 & Độ bám & \makecell[r]{Trễ p50\\(s)} \\
+\midrule
+Hetionet (n=50) & qwen2.5-7b & \textbf{0{,}560} & \textbf{0{,}560} & \textbf{0{,}960} & 0{,}36 \\
+ & gemma3-4b & 0{,}320 & 0{,}320 & 0{,}760 & 0{,}42 \\
+ & qwen2.5-1.5b & 0{,}240 & 0{,}256 & 0{,}855 & 0{,}09 \\
+\midrule
+VN30 (n=50) & qwen2.5-7b & \textbf{0{,}780} & 0{,}727 & \textbf{0{,}980} & 0{,}95 \\
+ & gemma3-4b & 0{,}740 & \textbf{0{,}740} & \textbf{0{,}980} & 0{,}82 \\
+ & qwen2.5-1.5b & 0{,}580 & 0{,}604 & \textbf{0{,}980} & 0{,}25 \\
+\midrule
+HotpotQA (n=50) & qwen2.5-7b & \textbf{0{,}420} & \textbf{0{,}506} & 0{,}640 & 0{,}71 \\
+ & gemma3-4b & 0{,}360 & 0{,}448 & \textbf{0{,}760} & 0{,}71 \\
+ & qwen2.5-1.5b & 0{,}240 & 0{,}349 & 0{,}750 & 0{,}15 \\
+\bottomrule
+\end{tabular}

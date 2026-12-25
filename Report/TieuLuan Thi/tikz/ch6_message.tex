@@ -1,0 +1,33 @@
+\begin{tikzpicture}[x=1cm,y=1cm,
+  k/.style={anchor=west, font=\small\ttfamily\bfseries, text=cNavy},
+  v/.style={anchor=west, font=\small, text=black!85},
+  j/.style={anchor=west, font=\small\ttfamily, text=white},
+  jk/.style={anchor=west, font=\small\ttfamily\bfseries, text=cSky},
+  noi/.style={{Circle[length=1.6mm]}-{Stealth[length=2.4mm]}, thick, #1, shorten <=1pt, shorten >=2pt}]
+  % (a) FIPA-ACL
+  \node[tieude] at (4.15,0.55) {(a) FIPA-ACL};
+  \fill[cBlue!6, draw=cBlue!60, thick, rounded corners=6pt] (0,0) rectangle (8.3,-6.3);
+  \foreach \y/\a/\b in {
+    -0.6/sender/chuyên khoa Thận,
+    -1.45/receiver/Supervisor,
+    -2.3/performative/inform (cung cấp),
+    -3.15/content/{kê đơn sai, kèm lý do},
+    -4.0/language/ngôn ngữ của nội dung,
+    -4.85/ontology/{bản thể học: thuốc, chỉ số},
+    -5.7/conversation-id/mã của ca hội chẩn}
+    {\node[k] at (0.2,\y) {\a}; \node[v] at (4.0,\y) {\b};}
+  % (b) JSON
+  \node[tieude] at (15.9,0.55) {(b) JSON của hệ hội chẩn};
+  \fill[cNavy!92!black, draw=cNavy, thick, rounded corners=6pt] (10.4,0) rectangle (21.4,-6.3);
+  \node[jk] at (10.7,-0.6) {"from":};     \node[j] at (13.6,-0.6) {"Thận-Nội tiết",};
+  \node[jk] at (10.7,-1.45) {"to":};      \node[j] at (13.6,-1.45) {"Supervisor",};
+  \node[jk] at (10.7,-2.3) {"content":};  \node[j] at (13.6,-2.3) {"\textcolor{cYellow}{Final Answer: SAI}};
+  \node[j, align=left] at (13.6,-3.35) {Lý do: eGFR của bệnh nhân là\\ 62 mL/phút/1,73m2 [...]",};
+  \node[jk] at (10.7,-4.85) {"tokens":};  \node[j] at (13.6,-4.85) {498,};
+  \node[jk] at (10.7,-5.7) {"type":};     \node[j] at (13.6,-5.7) {"message"};
+  % trường tương ứng
+  \draw[noi=cGreen] (8.3,-0.6) -- (10.6,-0.6);
+  \draw[noi=cGreen] (8.3,-1.45) -- (10.6,-1.45);
+  \draw[noi=cOrange] (8.3,-2.3) -- node[above, font=\scriptsize, text=black!75] {từ khóa} (10.6,-2.3);
+  \draw[noi=cGreen] (8.3,-3.15) -- (10.6,-3.15);
+\end{tikzpicture}

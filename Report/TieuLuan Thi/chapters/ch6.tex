@@ -1,0 +1,308 @@
+% =====================================================================
+%  Chương 6: Hệ đa tác tử
+% =====================================================================
+\chapter{Hệ Đa Tác Tử (Multi-Agent Systems)}\label{chap:ch6}
+
+Chương~\ref{chap:kg} xây dựng một tác tử ReAct có khả năng dùng công cụ. Chương này mở rộng lên hệ đa tác tử: trình bày cơ sở lý thuyết, các cấu trúc phối hợp và giao thức truyền thông, sau đó hiện thực hóa ba kiến trúc trên cùng một LLM, áp dụng vào hội chẩn y tế và quyết định đầu tư, rồi đánh giá độ đúng cùng chi phí token trên ba bộ câu hỏi.
+
+\section{Tổng quan và cơ sở lý thuyết}
+
+\subsection{Từ tác tử đơn lẻ sang hệ đa tác tử}
+
+Một tác tử đơn lẻ phải tự làm mọi việc: đọc đề, chọn công cụ, suy luận, kiểm tra lại. Khi số công cụ và độ dài hội thoại tăng, ngữ cảnh đầy dần, một lỗi ở bước đầu kéo theo các bước sau, và người kiểm tra cũng chính là người vừa viết ra câu trả lời. Hệ đa tác tử (Multi-Agent System, MAS) tách công việc theo ba nguyên tắc:
+
+\begin{itemize}
+  \item \textbf{Chia để trị (Divide-and-Conquer):} bài toán lớn được tách thành các phần hẹp, mỗi phần có mục tiêu rõ. Trong hội chẩn, câu hỏi về thận và câu hỏi về tim mạch được xét riêng.
+  \item \textbf{Chuyên môn hóa vai trò (Role Specialization):} mỗi tác tử có vai, chỉ dẫn, công cụ và nguồn tri thức riêng, nên ngữ cảnh của nó ngắn và đúng trọng tâm.
+  \item \textbf{Kiểm chứng chéo (Cross-Verification):} một tác tử khác đọc lại, phản biện hoặc bác bỏ kết quả trước khi trả cho người dùng.
+\end{itemize}
+
+Ba nguyên tắc này chỉ có lợi khi các tác tử thực sự khác nhau về thông tin, công cụ hoặc cách suy luận. Nếu tất cả dùng chung một LLM và nhìn cùng một đề, chúng dễ sai giống nhau. Phần đo ở Mục~\ref{sec:ch6-danhgia} kiểm tra điều này.
+
+\subsection{Cơ sở hình thức: Dec-POMDP và cân bằng Nash}
+
+Khi nhiều tác tử cùng theo đuổi một mục tiêu nhưng mỗi tác tử chỉ thấy một phần sự việc, khung chuẩn là quá trình quyết định Markov quan sát một phần phi tập trung (Decentralized Partially Observable Markov Decision Process, Dec-POMDP)~\cite{ch6bernstein2002,ch6oliehoek2016}:
+\begin{equation}
+\mathcal{M}=\langle \mathcal{I},\mathcal{S},\{\mathcal{A}^i\},P,R,\{\Omega^i\},O,\gamma\rangle ,
+\end{equation}
+trong đó:
+\begin{itemize}
+  \item $\mathcal{I}=\{1,\dots,N\}$ là tập tác tử, $\mathcal{S}$ là không gian trạng thái của môi trường.
+  \item $\mathcal{A}^i$ là tập hành động của tác tử $i$. Hành động chung $\mathbf{a}_t=(a^1_t,\dots,a^N_t)$ đưa hệ sang trạng thái mới theo $P(s_{t+1}\mid s_t,\mathbf{a}_t)$.
+  \item $R(s_t,\mathbf{a}_t)$ là phần thưởng mọi tác tử nhận chung.
+  \item $\Omega^i$ là tập quan sát của tác tử $i$; quan sát riêng $o^i_t$ sinh từ $O(\mathbf{o}_t\mid s_{t+1},\mathbf{a}_t)$.
+  \item $\gamma\in[0,1)$ là hệ số chiết khấu.
+\end{itemize}
+
+Chính sách $\pi^i$ chỉ được dựa trên lịch sử riêng $h^i_t$ của tác tử $i$. Mục tiêu là tìm bộ chính sách cho tổng phần thưởng kỳ vọng lớn nhất:
+\begin{equation}
+\pi^*=\arg\max_{\pi}\ \mathbb{E}\Big[\sum_{t=0}^{T}\gamma^t R(s_t,\mathbf{a}_t)\Big],\qquad \pi=(\pi^1,\dots,\pi^N),\ \ a^i_t\sim\pi^i(\cdot\mid h^i_t).
+\end{equation}
+Với chân trời hữu hạn và từ hai tác tử trở lên, bài toán này thuộc lớp NEXP-đầy đủ~\cite{ch6bernstein2002}, khó hơn hẳn POMDP một tác tử. Vì vậy hệ thực tế không tìm chính sách tối ưu mà đặt sẵn một cấu trúc phối hợp, như các kiến trúc ở Mục~\ref{sec:ch6-topo}.
+
+\hinhtikz{ch6_decpomdp}{Dec-POMDP: mỗi tác tử chỉ thấy quan sát riêng\phu{, cùng tác động lên trạng thái ẩn và chia chung phần thưởng}}{ch6-decpomdp}
+
+Áp vào tác tử LLM, trạng thái ẩn là đáp án đúng, quan sát riêng là phần ngữ cảnh mỗi tác tử được nhìn thấy, hành động là văn bản hoặc lời gọi công cụ, phần thưởng là đúng hay sai ở cuối. Khác biệt là chính sách ở đây không được học: nó cố định bởi chỉ dẫn hệ thống và trọng số LLM, nên việc thiết kế kiến trúc thay cho việc tối ưu $\pi$.
+
+Khi mỗi tác tử có phần thưởng riêng $R^i$, ta có Markov game~\cite{ch6littman1994}: hợp tác hoàn toàn là trường hợp $R^1=\dots=R^N$, đối kháng tổng không là $R^1=-R^2$. Lúc này không còn một tối ưu chung, lời giải là cân bằng Nash~\cite{ch6nash1951}, nơi không tác tử nào được lợi khi đơn phương đổi chính sách:
+\begin{equation}
+J^i(\pi^{i*},\pi^{-i*})\ \ge\ J^i(\pi^{i},\pi^{-i*})\qquad \forall \pi^i,\ \forall i .
+\end{equation}
+Kiến trúc tranh luận mượn hình thức đối kháng này nhưng mục tiêu cuối vẫn là hợp tác: hai bên phản biện nhau để trọng tài có đáp án tốt hơn.
+
+\subsection{Mô hình nhận thức BDI và khả năng suy đoán ý định}
+
+Dec-POMDP mô tả hệ nhìn từ ngoài, còn mô hình BDI mô tả một tác tử nhìn từ trong. BDI bắt nguồn từ lý thuyết lý trí thực tiễn của Bratman~\cite{ch6bratman1987} và được Rao, Georgeff đưa thành kiến trúc~\cite{ch6rao1995}:
+
+\begin{itemize}
+  \item \textbf{Niềm tin (Beliefs):} điều tác tử tin là đúng về môi trường và về các tác tử khác, được cập nhật khi có quan sát mới.
+  \item \textbf{Mong muốn (Desires):} các trạng thái tác tử muốn đạt tới, có thể mâu thuẫn nhau.
+  \item \textbf{Ý định (Intentions):} kế hoạch tác tử đã cam kết thực hiện.
+\end{itemize}
+
+Nhờ có cam kết, tác tử không cân nhắc lại mọi thứ ở mỗi bước, trừ khi niềm tin thay đổi đủ để bỏ ý định. Vòng ReAct~\cite{yao2023react} gần với mô hình này: lịch sử Observation là niềm tin, chỉ dẫn hệ thống là mong muốn, Action là ý định một bước (Hình~\ref{fig:ch6-bdi}).
+
+\hinhtikz{ch6_bdi}{Chu trình BDI: nhận thức cập nhật niềm tin, cân nhắc chọn ý định, ý định sinh hành động}{ch6-bdi}
+
+Trong hệ nhiều tác tử, niềm tin còn gồm cả phỏng đoán về bên kia: họ biết gì, đang muốn gì, sẽ làm gì tiếp. Khả năng này gọi là Theory of Mind. Một tác tử có khả năng đó sẽ gửi đúng thông tin mà bên nhận đang thiếu, hoặc nhận ra hai bên đang nói về hai điều khác nhau. Trong các kiến trúc của chương, phần này được thay bằng quy ước tường minh: mỗi thông điệp phải nêu nhãn và lý do để bên kia không phải đoán.
+
+\section{Kiến trúc phối hợp và giao thức}\label{sec:ch6-topo}
+
+\subsection{Các cấu trúc phối hợp}
+
+Các cấu trúc phối hợp khác nhau ở chỗ ai quyết định bước tiếp theo (Hình~\ref{fig:ch6-topologies}). Tác tử đơn lẻ là mốc so sánh cho các cấu trúc còn lại.
+
+\begin{enumerate}
+  \item \textbf{Tác tử đơn lẻ (Single ReAct):} một tác tử tự gọi công cụ và tự kết luận. \emph{Ưu điểm:} chi phí phối hợp bằng không. \emph{Hạn chế:} không có ai kiểm tra lại.
+  \item \textbf{Tập trung (Supervisor):} một tác tử điều phối giao việc cho chuyên gia, nhận báo cáo rồi tổng hợp. \emph{Ưu điểm:} luồng dễ kiểm soát, dễ ghi vết. \emph{Hạn chế:} điều phối sai thì cả đội sai theo.
+  \item \textbf{Phân cấp (Hierarchical):} Supervisor nhiều tầng, gốc giao cho trưởng nhóm, trưởng nhóm giao cho người làm. \emph{Ưu điểm:} hợp với bài toán lớn, nhiều nhóm chuyên môn. \emph{Hạn chế:} mỗi tầng thêm một lần tóm tắt, độ trễ tăng và thông tin dễ rơi rụng.
+  \item \textbf{Tranh luận ngang hàng (Multi-Agent Debate):} các tác tử giải độc lập rồi đọc chéo lời giải của nhau~\cite{ch6du2023,ch6liang2023}. \emph{Ưu điểm:} lỗi của một bên có cơ hội bị bên kia bắt. \emph{Hạn chế:} mất tác dụng khi hai bên sai giống nhau.
+\end{enumerate}
+
+Bên cạnh đó là cấu trúc dây chuyền tuần tự (Sequential Pipeline), trong đó đầu ra của tác tử trước là đầu vào của tác tử sau. Cấu trúc này dễ kiểm thử từng khâu nhưng khó quay lại sửa khi khâu sau phát hiện lỗi của khâu trước.
+
+\hinhtikz{ch6_topologies}{Bốn cấu trúc phối hợp của hệ đa tác tử\phu{; (a), (b), (d) là ba cấu trúc được hiện thực hóa trong chương}}{ch6-topologies}
+
+\subsection{Giao thức truyền thông và cấu trúc thông điệp}
+
+\begin{itemize}
+  \item \textbf{Chuẩn FIPA-ACL (Agent Communication Language)}~\cite{ch6fipa2002}: xây trên lý thuyết hành vi ngôn ngữ. Mỗi thông điệp mang một \emph{performative} cho biết ý định, như \texttt{request} (yêu cầu), \texttt{inform} (cung cấp), \texttt{propose} (đề xuất), kèm người gửi, người nhận, nội dung và bản thể học dùng để hiểu nội dung.
+  \item \textbf{Thông điệp JSON có cấu trúc:} tác tử LLM hiện đại thay phần nội dung hình thức bằng văn bản tự do cộng vài trường có kiểu. Hệ của chương dùng một JSON phẳng \texttt{\{type, from, to, content, tokens\}}. Các hành vi được quy ước bằng từ khóa trong nội dung: \texttt{ASSIGN} để giao việc, \texttt{PASS} và \texttt{FAIL} để kiểm chứng, \texttt{Action} để gọi công cụ, \texttt{Final Answer} để kết luận.
+\end{itemize}
+
+Hình~\ref{fig:ch6-message} viết cùng một báo cáo của chuyên khoa Thận theo hai chuẩn. Người gửi, người nhận và nội dung có trường tương ứng. Ý định thì được ghi khác nhau: FIPA-ACL khai báo bằng \texttt{performative}, còn thông điệp JSON đọc ý định từ từ khóa đứng đầu nội dung. FIPA-ACL còn ghi ngôn ngữ, bản thể học và mã hội thoại; thông điệp JSON bỏ ba trường này và thêm số token.
+
+LLM không giữ trạng thái, nên mỗi lượt gọi phải gửi lại toàn bộ ngữ cảnh mà tác tử đó cần. Tổng chi phí của một câu hỏi là
+\begin{equation}
+T=\sum_{c\in\text{lượt gọi}}\big(|\text{prompt}_c|+|\text{output}_c|\big).
+\end{equation}
+Thêm tác tử vì vậy làm số token tăng gần tuyến tính theo số lượt gọi, bất kể lượt đó có đóng góp gì. Trường \texttt{tokens} trong thông điệp giúp đếm được chi phí của từng lời nói.
+
+{\renewcommand{\rongtikz}{0.96}
+\taicho{\hinhtikz{ch6_message}{Một báo cáo chuyên khoa viết theo FIPA-ACL và theo JSON có cấu trúc}{ch6-message}}}
+
+\section{So sánh các framework đa tác tử}
+
+Bảng~\ref{tab:ch6-framework} so sánh bốn framework mã nguồn mở theo tài liệu giới thiệu chính thức của từng dự án, còn Hình~\ref{fig:ch6-frameworks} vẽ cách phối hợp đặc trưng của mỗi framework. LangGraph chạy theo đồ thị trạng thái, có cạnh điều kiện nên quay lại được bước trước. AutoGen có một tác tử quản lý chọn người nói tiếp trong nhóm. CrewAI gắn từng nhiệm vụ với một vai. MetaGPT chuyền tài liệu từ vai này sang vai kế tiếp theo quy trình của một công ty phần mềm.
+
+{\renewcommand{\rongtikz}{0.98}
+\hinhtikz{ch6_frameworks}{Cách phối hợp đặc trưng của bốn framework đa tác tử}{ch6-frameworks}}
+
+\begin{table}[!htbp]\centering\caption{So sánh bốn framework xây dựng hệ đa tác tử}\label{tab:ch6-framework}
+{\footnotesize\begin{tabular}{@{}L{1.75cm}L{3.15cm}L{3.15cm}L{3.0cm}L{3.15cm}@{}}
+\toprule
+\textbf{Tiêu chí} & \textbf{LangGraph}~\cite{ch6langgraph} & \textbf{AutoGen}~\cite{ch6autogen} & \textbf{CrewAI}~\cite{ch6crewai} & \textbf{MetaGPT}~\cite{ch7:hong2024metagpt} \\
+\midrule
+Tư tưởng & Điều phối cấp thấp cho tác tử có trạng thái, lấy cảm hứng từ Pregel và Apache Beam & Kiến trúc phân tầng: Core API truyền thông điệp, AgentChat cho hội thoại nhóm & Nhóm tác tử theo vai (Crews) cộng luồng hướng sự kiện (Flows) & Mô phỏng công ty phần mềm: áp quy trình chuẩn (SOP) lên một đội LLM \\
+Phối hợp & Tự định nghĩa bằng đồ thị & Hội thoại hai tác tử hoặc theo nhóm & Quy trình tuần tự hoặc phân cấp có quản lý & Các vai quản lý sản phẩm, kiến trúc sư, quản lý dự án, kỹ sư nối tiếp nhau \\
+Bền vững, con người & Thực thi bền (durable execution), cho người can thiệp, bộ nhớ ngắn và dài hạn & Chạy tự chủ hoặc cùng con người & Flows kiểm soát luồng chính xác & Mỗi khâu xuất tài liệu trung gian như yêu cầu, thiết kế, API \\
+Tình trạng & Đang phát triển, dùng được không cần LangChain & Đã lưu trữ, không còn bảo trì; khuyên chuyển sang Microsoft Agent Framework & Đang phát triển & Mã nguồn vẫn mở, trọng tâm là sinh phần mềm \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+LangGraph hợp với luồng có rẽ nhánh và vòng lặp cần kiểm soát chặt. CrewAI dựng nhanh khi các vai và thứ tự công việc đã rõ. MetaGPT nhắm vào bài toán sinh phần mềm. Hệ thống trong chương được xây dựng trực tiếp bằng Python để kiểm soát từng lượt gọi LLM, đếm chính xác số token và lưu toàn bộ thông điệp trao đổi.
+
+\section{Hiện thực hóa hệ đa tác tử}
+
+\subsection{Thiết kế lõi}
+
+Hình~\ref{fig:ch6-stack3d} là các tầng của hệ. Mỗi kiến trúc được viết thành một generator Python: \texttt{yield Call} để xin LLM trả lời, \texttt{yield Note} để ghi một thông điệp không tốn token. Tác tử không tự gọi LLM nên cũng không tự khai được số token của mình; lớp \texttt{Run} giữ sổ chung. Nhờ vậy cùng một mã kiến trúc chạy được theo hai cách: chạy hết một mạch khi đánh giá, hoặc phát từng thông điệp lên trang web khi trình diễn. Mô hình là Qwen2.5-7B phục vụ qua Ollama. Token đầu ra lấy từ Ollama, token đầu vào đếm lại bằng bộ tách từ của mô hình.
+
+\hinhtikz{ch6_stack3d}{Các tầng của hệ đa tác tử}{ch6-stack3d}
+
+\subsection{Tác tử ReAct}
+
+Đoạn mã~\ref{code:ch6_arch__react} lặp Thought, Action, Observation và được dùng lại làm thân của mọi chuyên gia lẫn tác tử tranh luận. Mỗi miền có một công cụ: \texttt{calc} tính biểu thức qua cây cú pháp nên không chạy được mã tùy ý, \texttt{find} tìm câu trong tóm tắt bài báo, \texttt{guideline} trả luật dùng của một thuốc. Luật không nằm trong đề, nên với ca lâm sàng tác tử buộc phải gọi công cụ mới có căn cứ.
+
+Hết số lượt cho phép mà chưa kết luận thì tác tử bị yêu cầu viết một dòng \texttt{Final Answer}; vẫn chưa có nhãn thì bị hỏi lại đúng nhãn. Các lượt này cũng được tính token. Luật đọc nhãn đặt ở một hàm dùng chung cho lúc chạy và lúc chấm. Với ca tiếng Việt, mọi chỉ dẫn cho tác tử cũng bằng tiếng Việt.
+
+\maDai{ch6_arch__react}{Vòng lặp ReAct dùng chung cho mọi tác tử}
+
+\subsection{Kiến trúc Supervisor}
+
+Trong Đoạn mã~\ref{code:ch6_arch__supervisor}, điều phối viên đọc đề và viết dòng \texttt{ASSIGN} để chọn tối đa hai chuyên gia. Mỗi chuyên gia chạy ReAct với cùng bộ công cụ. Sau đó một tác tử kiểm chứng (Verifier) độc lập trả \texttt{PASS}, hoặc \texttt{FAIL} kèm lỗi cụ thể; bị bác thì nhóm làm lại một lần.
+
+\maDai{ch6_arch__supervisor}{Kiến trúc Supervisor: giao việc, chuyên gia giải, kiểm chứng và làm lại}
+
+\subsection{Kiến trúc Debate}
+
+Trong Đoạn mã~\ref{code:ch6_arch__debate}, tác tử A giải trực tiếp, tác tử B được dặn hoài nghi và giải theo đường khác để hai bên bớt sai giống nhau. Chỉ khi hai nhãn đọc được và trùng nhau mới tính là đồng thuận, lúc đó hệ dừng ngay và không tốn lượt trọng tài. Nếu bất đồng, hai bên đọc chéo một vòng; vẫn chưa thống nhất thì trọng tài quyết.
+
+\maDai{ch6_arch__debate}{Kiến trúc Debate: hai tác tử giải độc lập, đọc chéo và trọng tài}
+
+\section{Phân hệ 1: hội chẩn y tế đa chuyên khoa}
+
+\subsection{Dữ liệu và luật lâm sàng}
+
+Bộ ca lâm sàng là dữ liệu tổng hợp, sinh từ \SL{ch6_compare/n_rules} luật cứng về thuốc: Metformin theo eGFR và rượu, Lisinopril, Spironolactone, Ibuprofen, Propranolol, Hydrochlorothiazide, Amlodipine. Mỗi ca gồm tuổi, bệnh nền, eGFR, kali máu, huyết áp, nhịp tim, lượng rượu và một đơn thuốc đề xuất; nhiệm vụ là phán đơn đúng hay sai. Mọi ca đều ghi đủ các chỉ số dù thuốc chỉ liên quan vài chỉ số, và giá trị được lấy mẫu dày quanh ngưỡng để bài toán không quá dễ.
+
+Các ngưỡng được rút gọn từ hướng dẫn sử dụng thuốc, và nhãn đúng hay sai của mỗi ca là đầu ra của hàm luật (Đoạn mã~\ref{code:ch6_rules__verdict}).
+
+\maNguon{ch6_rules__verdict}{Hàm luật gán nhãn đúng hoặc sai cho một đơn thuốc}
+
+\subsection{Nhóm tác tử chuyên khoa}
+
+Đoạn mã~\ref{code:ch6_domain__CLINICAL} khai báo nhiệm vụ, công cụ và ba chuyên khoa của hội chẩn. Mỗi chuyên khoa xét một nhóm chỉ số:
+
+\begin{itemize}
+  \item \textbf{Thận-Nội tiết:} so eGFR, liều dùng và kali máu với luật của thuốc.
+  \item \textbf{Tim mạch:} so huyết áp, nhịp tim và bệnh nền với luật của thuốc.
+  \item \textbf{Dược lâm sàng:} tra luật và kiểm các tương tác như rượu, warfarin, thai kỳ.
+\end{itemize}
+
+\maNguon{ch6_domain__CLINICAL}{Khai báo miền hội chẩn: nhiệm vụ, công cụ tra luật và ba chuyên khoa}
+
+Các vai này được đưa vào kiến trúc Supervisor (Hình~\ref{fig:ch6-clinical}). Điều phối viên chọn tối đa hai chuyên khoa cho mỗi ca. Mỗi chuyên khoa chạy vòng ReAct và phải tra công cụ \texttt{guideline}. Khi có hai báo cáo, điều phối viên ghép chúng thành một kết luận đề xuất rồi chuyển cho Verifier. Kết luận bị bác được trả về chính các chuyên khoa đó kèm lỗi cụ thể để làm lại một lần.
+
+{\renewcommand{\rongtikz}{0.98}
+\hinhtikz{ch6_clinical}{Quy trình hội chẩn đa chuyên khoa theo kiến trúc Supervisor}{ch6-clinical}}
+
+\subsection{Tình huống lâm sàng}
+
+\begin{dinhnghia}{Tình huống hội chẩn}
+\input{generated/ch6_case}
+\end{dinhnghia}
+
+Theo luật, đơn này \textbf{\SL{ch6_scenario/gold}}: bệnh nhân uống từ 3 ly rượu mỗi ngày nên không được dùng Metformin. Chỉ số eGFR 62 lại không phải lý do từ chối, vì mức này chưa cần giảm liều. Tình huống này đòi hỏi tác tử xét đủ các chỉ số thay vì dừng ở con số eGFR.
+
+\subsection{Diễn biến hội chẩn}
+
+Hai biên bản dưới đây ghi lại quá trình trao đổi của hai kiến trúc trên cùng tình huống; ký hiệu \texttt{[...]} là phần được rút gọn, \texttt{[chữ Hán]} là đoạn mô hình sinh lẫn tiếng Trung.
+
+\begin{vetsuyluan}{Supervisor: điều phối, chuyên khoa, kiểm chứng}
+\input{generated/ch6_trace_supervisor}
+\end{vetsuyluan}
+\begin{vetsuyluan}{Debate: hai tác tử và trọng tài}
+\input{generated/ch6_trace_debate}
+\end{vetsuyluan}
+
+Cả ba kiến trúc đều cho nhãn đúng: ReAct dùng \SL{ch6_scenario/summary/single/tokens} token, Supervisor \SL{ch6_scenario/summary/supervisor/tokens}, Debate \SL{ch6_scenario/summary/debate/tokens}. Tuy nhiên phần lập luận còn sai ở nhiều chỗ: chuyên khoa Thận và tác tử B xếp eGFR 62 vào khoảng 30 đến 45, tác tử A viện dẫn kali, còn Verifier trả \texttt{FAIL} cả hai lần cho một nhãn đúng. Kết quả này cho thấy cần kiểm tra cả lập luận của từng vai, không chỉ nhãn cuối cùng.
+
+\section{Phân hệ 2: hội đồng quyết định đầu tư}\label{sec:sup6}
+
+\subsection{Cơ chế tranh luận}
+
+Phân hệ đầu tư áp dụng cơ chế tranh luận đa tác tử (Multi-Agent Debate) với ba tác tử đọc ba nguồn dữ liệu khác nhau. Bài toán là dự đoán giá sau 20 phiên tăng hay giảm, cho quỹ ETF mô phỏng VN30 và cho giá vàng thế giới quy đổi ra đồng. Một quyết định đi qua ba vòng (Hình~\ref{fig:ch6-council}):
+
+\begin{enumerate}
+  \item \textbf{Đề xuất độc lập:} tác tử \emph{Kỹ thuật} đọc lợi suất, đường trung bình, RSI, MACD; tác tử \emph{Vĩ mô} đọc biến động tỷ giá và chỉ số DXY kèm dấu tác động lấy từ đồ thị tri thức tài chính ở Chương~\ref{chap:kg}; tác tử \emph{Rủi ro} đọc độ biến động, mức sụt từ đỉnh và tần suất tăng trong quá khứ. Mỗi vai viết ý kiến và một dòng JSON gồm hướng, tỷ trọng, lý do.
+  \item \textbf{Phản biện chéo:} nếu bất đồng về hướng, mỗi vai đọc hai vai kia rồi giữ hoặc đổi ý.
+  \item \textbf{Quyết định:} người điều phối đọc biên bản và chốt JSON cuối.
+\end{enumerate}
+
+{\renewcommand{\rongtikz}{0.98}
+\hinhtikz{ch6_council}{Cơ chế tranh luận ba vòng của hội đồng đầu tư}{ch6-council}}
+
+Đoạn mã~\ref{code:th.finance_debate__council} hiện thực hóa ba vòng này. Hệ thống đọc hướng từ dòng JSON của từng vai và chỉ mở vòng phản biện khi có từ hai hướng khác nhau. Trong vòng đó, mỗi vai nhận lại dữ liệu và ý kiến cũ của mình cùng ý kiến của hai vai kia.
+
+\maDai{th.finance_debate__council}{Hội đồng đầu tư: đề xuất độc lập, phản biện chéo và quyết định}
+
+Có \SL{th_finance_debate/n_dates} thời điểm, phiên đầu mỗi tháng từ 7/2025 tới 8/2026, nhân hai tài sản thành \SL{th_finance_debate/n} quyết định. Mốc đầu nằm sau ngày phát hành Qwen2.5 (9/2024) để mô hình không nhớ sẵn giá, và chỉ dẫn không cho biết ngày. Mỗi công cụ chỉ nhận bảng giá cắt tới hết ngày quyết định. Đối chứng là một tác tử thấy cả ba nguồn trong một lượt gọi.
+
+\subsection{Kết quả}
+
+\bang{sup6_results}{Kết quả trên 28 quyết định\phu{. Lợi suất là trung bình mỗi 20 phiên nếu mua hết khi đoán tăng và giữ tiền khi đoán giảm, chưa trừ phí; token tính trung bình mỗi quyết định}}{sup6-res}
+
+Hội đồng đoán đúng \SL{th_finance_debate/systems/council/hits} trên \SL{th_finance_debate/n} lần, một tác tử đúng \SL{th_finance_debate/systems/single/hits} (Bảng~\ref{tab:sup6-res}, Hình~\ref{fig:sup6-dec}). Các nhận xét chính:
+
+\begin{itemize}
+  \item \textbf{Độ đúng:} hội đồng thắng tác tử đơn \SL{th_finance_debate/pairs/single/win} lần và thua \SL{th_finance_debate/pairs/single/lose} lần, kiểm định McNemar cho $p=\SL{th_finance_debate/pairs/single/p}$. So với quy tắc quán tính (20 phiên qua tăng thì đoán tăng), đúng \SL{th_finance_debate/systems/momentum/hits} lần và không tốn token, hội đồng chưa hơn rõ ($p=\SL{th_finance_debate/pairs/momentum/p}$) mà lợi suất còn thấp hơn.
+  \item \textbf{Chi phí:} hội đồng tốn gấp khoảng 5,5 lần token và 4,6 lần thời gian của một tác tử.
+  \item \textbf{Tác động của phản biện:} có \SL{th_finance_debate/process/debated} lần bất đồng với 54 lượt phản biện, chỉ \SL{th_finance_debate/process/flips_all} lượt đổi hướng.
+  \item \textbf{Vai trò của điều phối viên:} nó đi ngược đa số phiếu vòng một \SL{th_finance_debate/process/against_vote} lần và đúng \SL{th_finance_debate/process/against_vote_right}.
+\end{itemize}
+
+\hinhpdf{sup6_decisions}{0.95}{Từng quyết định của hội đồng và tác tử đơn\phu{. Cột là lợi suất thật sau 20 phiên; tam giác lên là đoán tăng, xuống là đoán giảm, đặc là đúng, rỗng là sai}}{sup6-dec}
+
+Biên bản quyết định VN30 ngày 1/4/2026 minh họa một lượt đổi hướng không nhất quán:
+
+\begin{vetsuyluan}{Trích biên bản, VN30 ngày 1/4/2026, lợi suất thật sau 20 phiên $+9{,}0\%$}
+\vetBuoc{cGreen}{Kỹ thuật}{MACD trên đường tín hiệu, xu hướng tăng ngắn hạn. \texttt{TANG}, 40.}
+\vetBuoc{cPurple}{Vĩ mô}{Tỷ giá và DXY cùng tăng, tác động tiêu cực đến VN30. \texttt{GIAM}, 70.}
+\vetBuoc{cOrange}{Rủi ro, v1}{Biến động cao nhưng 73\% số cửa sổ có lợi suất dương. \texttt{TANG}, 60.}
+\vetBuoc{cRed}{Rủi ro, v2}{``Tôi sẽ giữ ý kiến ban đầu của mình''. Nhưng dòng JSON ghi \texttt{GIAM}, 70, chép nguyên lý do của Vĩ mô.}
+\vetBuoc{cNavy}{Điều phối}{Chốt \texttt{GIAM}, 70, cũng bằng đúng lý do của Vĩ mô. Sai.}
+\end{vetsuyluan}
+
+Phần lời và phần JSON của tác tử Rủi ro trái nhau; hệ thống đọc JSON nên lỗi này đi thẳng vào quyết định cuối. Trường tỷ trọng cũng bị hiểu thành độ tự tin: trong 11 lần dự đoán giảm, hội đồng vẫn đặt từ 50\% vốn trở lên \SL{th_finance_debate/systems/council/down_heavy} lần. Vì vậy Bảng~\ref{tab:sup6-res} chấm theo hướng dự đoán. Trong \SL{th_finance_debate/n} quyết định có \SL{th_finance_debate/up} lần giá tăng và hai tài sản cùng ngày không độc lập, nên kết quả chỉ đại diện cho giai đoạn 14 tháng được khảo sát.
+
+\section{Web App giám sát hệ đa tác tử}
+
+Hệ thống được tích hợp vào ứng dụng web qua trang Agent Arena (Hình~\ref{fig:c6-arena}). Người dùng nhập câu hỏi, chọn kiến trúc và xem các tác tử trao đổi theo thời gian thực. Mỗi thông điệp hiện ngay khi được sinh ra, kèm tên tác tử, loại hành vi và số token. Ba kiến trúc có thể được đặt cạnh nhau trên cùng một câu để so chi phí, và mỗi phiên đã ghi có thể phát lại. Cách truyền sự kiện từ máy chủ về trình duyệt được trình bày ở Chương~\ref{chap:web}.
+
+\anhUI{arena}{Trang Agent Arena: trao đổi giữa các tác tử, số token và kết luận của từng kiến trúc}{c6-arena}
+
+\section{Đánh giá thực nghiệm: tác tử đơn và đa tác tử}\label{sec:ch6-danhgia}
+
+\subsection{Ba bộ câu hỏi}
+
+Ngoài ca lâm sàng tổng hợp, hai bộ công khai được dùng để kết quả không phụ thuộc vào dữ liệu tự sinh:
+
+\begin{itemize}
+  \item \textbf{GSM8K}~\cite{ch6cobbe2021}: toán lời văn bậc phổ thông, đáp án là một số.
+  \item \textbf{PubMedQA}~\cite{ch6jin2019}: câu hỏi nghiên cứu y sinh kèm tóm tắt bài báo, nhãn yes, no hoặc maybe do chuyên gia gán.
+\end{itemize}
+
+\bang{ch6_datasets}{Ba bộ câu hỏi dùng để đánh giá; hai bộ công khai có giấy phép MIT}{ch6-datasets}
+\bang{ch6_samples}{Một mẫu thật của mỗi bộ, đã cắt ngắn}{ch6-samples}
+
+\textbf{Tiền xử lý:} mỗi bộ được xáo bằng hạt giống cố định rồi lấy các câu đầu, nên mọi kiến trúc gặp đúng cùng câu hỏi và so sánh theo cặp được. Đáp án GSM8K lấy số sau dấu \texttt{\#\#\#\#}; đáp án của mô hình lấy số cuối cùng sau \texttt{Final Answer}. Với PubMedQA, các đoạn tóm tắt được nối lại và đưa nguyên vào chỉ dẫn.
+
+\hinhpdf{ch6_dist}{0.95}{Phân bố của phần dữ liệu dùng để đo\phu{: số bước lời giải GSM8K, nhãn PubMedQA và nhãn ca lâm sàng}}{ch6-dist}
+
+\textbf{Nhận xét EDA:} PubMedQA lệch lớp (Hình~\ref{fig:ch6-dist}) nên độ đúng phải đọc cùng F1 macro và lớp đa số. Ca lâm sàng được sinh gần cân bằng. GSM8K không có lớp đa số, mốc so sánh của nó là một lượt gọi LLM.
+
+\subsection{Thiết lập đo}
+
+Mọi kiến trúc dùng Qwen2.5-7B, nhiệt độ 0, trên cùng \SL{ch6_compare/summary/gsm8k/single/n} câu GSM8K, \SL{ch6_compare/summary/pubmed/single/n} câu PubMedQA và \SL{ch6_compare/summary/clinical/single/n} ca lâm sàng. Mốc thấp nhất là một lượt gọi LLM, không công cụ, không suy luận từng bước. Vì cỡ mẫu nhỏ, độ đúng đi kèm khoảng tin cậy Wilson 95\%. So sánh hai kiến trúc dùng kiểm định McNemar chính xác trên các câu hai bên bất đồng, hiệu độ đúng có khoảng bootstrap, và $p$ được hiệu chỉnh Holm vì có chín phép so sánh.
+
+\subsection{Kết quả đối chuẩn}
+
+\bang{ch6_compare}{Đối chuẩn các kiến trúc trên ba bộ câu hỏi}{ch6-compare}
+\bang{ch6_pairs}{Kiểm định cặp McNemar; thắng là số câu kiến trúc bên phải đúng còn bên trái sai}{ch6-pairs}
+\hinhpdf{ch6_cost}{0.78}{Đánh đổi giữa số token và độ đúng}{ch6-cost}
+
+\subsection{Phân tích kết quả}
+
+\begin{enumerate}
+  \item \textbf{Độ đúng:} Tác tử ReAct đơn lẻ cao nhất hoặc ngang cao nhất trên cả ba bộ: GSM8K \SL{ch6_compare/summary/gsm8k/single/accuracyPct}\% (Supervisor \SL{ch6_compare/summary/gsm8k/supervisor/accuracyPct}\%, Debate \SL{ch6_compare/summary/gsm8k/debate/accuracyPct}\%), PubMedQA \SL{ch6_compare/summary/pubmed/single/accuracyPct}\% (\SL{ch6_compare/summary/pubmed/supervisor/accuracyPct}\%, \SL{ch6_compare/summary/pubmed/debate/accuracyPct}\%), ca lâm sàng \SL{ch6_compare/summary/clinical/single/accuracyPct}\% (\SL{ch6_compare/summary/clinical/supervisor/accuracyPct}\%, \SL{ch6_compare/summary/clinical/debate/accuracyPct}\%). Tuy vậy chưa so sánh nào đạt mức 5\% sau hiệu chỉnh Holm. Giá trị $p$ nhỏ nhất là \SL{ch6_compare/best_pair/p} (Holm \SL{ch6_compare/best_pair/p_holm}), giữa Debate và ReAct trên PubMedQA: Debate thắng \SL{ch6_compare/best_pair/wins} câu, thua \SL{ch6_compare/best_pair/losses} câu. Như vậy, trên \SL{ch6_compare/n_questions} câu mỗi bộ, việc thêm tác tử chưa mang lại cải thiện độ đúng.
+
+  \item \textbf{Chi phí token:} So với ReAct, Supervisor tốn gấp \SL{ch6_compare/summary/gsm8k/supervisor/tokens_x_s} lần token trên GSM8K, \SL{ch6_compare/summary/pubmed/supervisor/tokens_x_s} lần trên PubMedQA và \SL{ch6_compare/summary/clinical/supervisor/tokens_x_s} lần trên ca lâm sàng; Debate tốn gấp \SL{ch6_compare/summary/gsm8k/debate/tokens_x_s}, \SL{ch6_compare/summary/pubmed/debate/tokens_x_s} và \SL{ch6_compare/summary/clinical/debate/tokens_x_s} lần.
+
+  \item \textbf{Vai trò của công cụ:} So với một lượt gọi, vòng ReAct nâng độ đúng từ \SL{ch6_compare/summary/gsm8k/direct/accuracyPct}\% lên \SL{ch6_compare/summary/gsm8k/single/accuracyPct}\% trên GSM8K và từ \SL{ch6_compare/summary/clinical/direct/accuracyPct}\% lên \SL{ch6_compare/summary/clinical/single/accuracyPct}\% trên ca lâm sàng.
+
+  \item \textbf{Tác tử kiểm chứng:} Verifier bác gần như mọi lời giải. Nó trả \texttt{FAIL} ở \SL{ch6_compare/diagnostics/gsm8k/verifier_fail_ratePct}\% lượt trên GSM8K, \SL{ch6_compare/diagnostics/pubmed/verifier_fail_ratePct}\% trên PubMedQA và \SL{ch6_compare/diagnostics/clinical/verifier_fail_ratePct}\% trên ca lâm sàng, vì không có công cụ và chỉ suy luận lại bằng chính LLM đó. Lượt làm lại sửa đúng \SL{ch6_compare/diagnostics/gsm8k/rev_fixed} câu và làm hỏng \SL{ch6_compare/diagnostics/gsm8k/rev_broken} trên GSM8K; sửa \SL{ch6_compare/diagnostics/pubmed/rev_fixed}, hỏng \SL{ch6_compare/diagnostics/pubmed/rev_broken} trên PubMedQA; chỉ sửa \SL{ch6_compare/diagnostics/clinical/rev_fixed} mà hỏng \SL{ch6_compare/diagnostics/clinical/rev_broken} trên ca lâm sàng. Ở bộ cuối, đây là nguyên nhân chính khiến Supervisor thua ReAct.
+
+  \item \textbf{Đồng thuận trong tranh luận:} Hai tác tử bất đồng ở \SL{ch6_compare/diagnostics/gsm8k/disputed_ratePct}\% câu GSM8K, \SL{ch6_compare/diagnostics/pubmed/disputed_ratePct}\% câu PubMedQA và \SL{ch6_compare/diagnostics/clinical/disputed_ratePct}\% ca lâm sàng. Trên PubMedQA, khi hai bên đồng thuận thì độ đúng chỉ là \SL{ch6_compare/diagnostics/pubmed/consensus_accPct}\%: cùng một LLM nên sai giống nhau, hoặc một bên nhận sai dù đang đúng. Trọng tài chọn đúng \SL{ch6_compare/diagnostics/pubmed/disputed_correct} trong \SL{ch6_compare/diagnostics/pubmed/disputed} ca PubMedQA, nhưng chỉ \SL{ch6_compare/diagnostics/clinical/disputed_correct} trong \SL{ch6_compare/diagnostics/clinical/disputed} ca lâm sàng.
+
+  \item \textbf{Lỗi so sánh ngưỡng:} Trên ca lâm sàng, ReAct và Debate vượt lớp đa số \SL{ch6_compare/majority/clinicalPct}\%, Supervisor thì không. Lỗi còn lại chủ yếu là so một chỉ số với ngưỡng, như trường hợp eGFR 62 bị xếp vào khoảng 30 đến 45. Thêm tác tử cùng mô hình không sửa được lỗi này.
+\end{enumerate}
+
+Xu hướng này cũng xuất hiện ở mô hình khác. Với mô hình nhỏ hơn là \SL{ch6_compare/prior_gsm8k/model}, hệ đa tác tử đạt \SL{ch6_compare/prior_gsm8k/multi_accPct}\% trên \SL{ch6_compare/prior_gsm8k/n} câu GSM8K, còn một tác tử suy luận từng bước đạt \SL{ch6_compare/prior_gsm8k/cot_accPct}\% trên \SL{ch6_compare/prior_gsm8k/cot_n} câu. Hai tập câu hỏi khác nhau, nhưng chiều của kết quả giống nhau.
+
+\section{Tóm tắt chương}
+
+Chương đã trình bày Dec-POMDP, Markov game, BDI, các cấu trúc phối hợp và giao thức, rồi hiện thực hóa ba kiến trúc trên cùng một LLM cho hai bài toán hội chẩn y tế và quyết định đầu tư. Với Qwen2.5-7B, thêm tác tử làm token tăng nhiều lần mà độ đúng không tăng; tác tử ReAct có công cụ vẫn cao nhất hoặc ngang cao nhất trên cả ba bộ câu hỏi. Hội đồng đầu tư, nơi mỗi vai có nguồn dữ liệu riêng, đúng nhiều hơn tác tử đơn nhưng chênh lệch chưa có ý nghĩa thống kê. Đa tác tử có cơ hội khi các tác tử khác nhau thật về thông tin hoặc công cụ, và khi bên kiểm chứng có căn cứ độc lập thay vì chỉ suy luận lại.
+
+\input{chapters/ex6}

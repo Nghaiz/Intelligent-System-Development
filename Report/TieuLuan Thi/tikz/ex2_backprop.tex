@@ -1,0 +1,21 @@
+\begin{tikzpicture}[x=1cm, y=1cm, tr/.style={font=\footnotesize, text=cBlue!80!black, fill=white, inner sep=1.5pt},
+    gr/.style={font=\footnotesize, text=cRed!85!black}]
+  \node[cau=cTeal, minimum size=11mm] (x1) at (0,1.5) {$1$};
+  \node[cau=cTeal, minimum size=11mm] (x2) at (0,-1.5) {$2$};
+  \node[cau=cBlue, minimum size=11mm] (h1) at (5,1.5) {$1{,}0$};
+  \node[cau=cBlue, minimum size=11mm] (h2) at (5,-1.5) {$0{,}6$};
+  \node[cau=cOrange, minimum size=13mm] (p) at (10,0) {$\SL{th_ex2/q5/p}$};
+  \node[hop=cRed, font=\footnotesize] (L) at (13.6,0) {BCE, $y=1$\\$L=\SL{th_ex2/q5/loss}$};
+  \draw[mui] (x1) -- node[tr, pos=0.5] {$0{,}5$} (h1);
+  \draw[mui] (x2) -- node[tr, pos=0.24] {$0{,}25$} (h1);
+  \draw[mui] (x1) -- node[tr, pos=0.24] {$-0{,}5$} (h2);
+  \draw[mui] (x2) -- node[tr, pos=0.5] {$0{,}5$} (h2);
+  \draw[mui] (h1) -- node[tr, pos=0.45] {$0{,}8$} (p);
+  \draw[mui] (h2) -- node[tr, pos=0.45] {$-0{,}5$} (p);
+  \draw[mui] (p) -- (L);
+  \node[nhan, above=1mm of x1] {$x_1$}; \node[nhan, below=1mm of x2] {$x_2$};
+  \node[nhan, above=1mm of h1] {$h_1$ ($b=0$)}; \node[gr, right=1mm of h1, yshift=4mm] {$\delta_1=\SL{th_ex2/q5/d1a}$};
+  \node[nhan, below=1mm of h2] {$h_2$ ($b=0{,}1$)}; \node[gr, right=1mm of h2, yshift=-4mm] {$\delta_2=\SL{th_ex2/q5/d1b}$};
+  \node[nhan, above=1mm of p, align=center] {$\hat y=\sigma(z)$\\$z=0{,}6$ ($b=0{,}1$)};
+  \node[gr, below=1mm of p] {$\delta=\hat y-y=\SL{th_ex2/q5/d2}$};
+\end{tikzpicture}

@@ -1,0 +1,96 @@
+\needspace{8\baselineskip}
+\section{Examination}\label{sec:ex6}
+
+\cauhoi{31}
+\begin{traloi}
+\textbf{Hệ đơn tác tử (Single-Agent System)} chỉ có một bộ quyết định: cùng một tác tử đọc yêu cầu, chọn công cụ, suy luận và tự kiểm tra kết quả, như tác tử ReAct ở Chương~\ref{chap:kg}. \textbf{Hệ đa tác tử (Multi-Agent System, MAS)} gồm từ hai tác tử tự chủ trở lên cùng hoạt động trong một môi trường. Mỗi tác tử có vai trò, thông tin hoặc công cụ riêng, và chúng phải trao đổi để đi tới kết quả chung. \textbf{Những bài toán MAS giải quyết hiệu quả hơn:}
+\begin{itemize}
+  \item \textbf{Bài toán liên chuyên môn (Role Specialization):} mỗi phần cần tri thức và công cụ khác nhau. Trong hội chẩn, chuyên khoa thận xét eGFR và kali, chuyên khoa tim mạch xét nhịp tim và huyết áp.
+  \item \textbf{Bài toán có thông tin phân tán (Distributed Information):} không tác tử nào thấy toàn bộ dữ liệu. Ở hội đồng đầu tư, ba tác tử đọc ba nguồn là chỉ báo kỹ thuật, vĩ mô và rủi ro; hội đồng dự đoán đúng \SL{th_finance_debate/systems/council/hits}/\SL{th_finance_debate/n} quyết định, một tác tử đúng \SL{th_finance_debate/systems/single/hits}/\SL{th_finance_debate/n}.
+  \item \textbf{Bài toán cần kiểm chứng độc lập (Cross-Verification):} bên kiểm tra tách khỏi bên giải và có căn cứ riêng, chẳng hạn một bộ luật hoặc công cụ tra cứu.
+  \item \textbf{Bài toán chia nhỏ và chạy song song được (Parallelizable Tasks):} khảo sát nhiều tài liệu, giám sát nhiều khu vực, điều khiển nhiều robot.
+\end{itemize}
+Với bài toán ngắn và một nguồn thông tin, tác tử đơn vẫn là lựa chọn hợp lý: trên GSM8K, ReAct đạt \SL{ch6_compare/summary/gsm8k/single/accuracyPct}\% còn Supervisor đạt \SL{ch6_compare/summary/gsm8k/supervisor/accuracyPct}\% với \SL{ch6_compare/summary/gsm8k/supervisor/tokens_x_s} lần số token.
+\end{traloi}
+
+\cauhoi{32}
+\begin{traloi}
+Kiến trúc của một hệ đa tác tử gồm các tác tử, môi trường chung và năm cơ chế gắn chúng lại với nhau:
+\begin{itemize}
+  \item \textbf{Vai trò (Agent Roles):} mỗi tác tử có mục tiêu, chỉ dẫn, tri thức và công cụ riêng. Kiến trúc Supervisor trong chương có ba loại vai: điều phối viên, chuyên gia và người kiểm chứng.
+  \item \textbf{Giao tiếp (Communication):} các tác tử trao đổi qua thông điệp có cấu trúc (FIPA-ACL, JSON) hoặc qua một vùng trạng thái chung. Hệ trong chương dùng thông điệp \texttt{\{type, from, to, content, tokens\}}.
+  \item \textbf{Điều phối (Coordination):} quy định thứ tự thực hiện, điều kiện rẽ nhánh, điều kiện dừng và cách xử lý bất đồng. Ví dụ, Verifier trả \texttt{FAIL} thì nhóm làm lại một lần; hai bên tranh luận chưa thống nhất sau một vòng thì trọng tài quyết định.
+  \item \textbf{Hợp tác (Cooperation):} các tác tử cùng tối đa hóa một mục tiêu chung, tức chia sẻ hàm thưởng $R(s_t,\mathbf{a}_t)$ trong Dec-POMDP. Ý kiến của ba vai kỹ thuật, vĩ mô và rủi ro cùng góp vào một quyết định đầu tư.
+  \item \textbf{Phân bổ nhiệm vụ (Task Allocation):} việc con được giao cho tác tử phù hợp nhất. Điều phối viên có thể chỉ định trực tiếp bằng lệnh \texttt{ASSIGN}, hoặc các tác tử đấu thầu nhận việc theo giao thức Contract Net khi năng lực của chúng chưa biết trước.
+\end{itemize}
+\textbf{Luồng hoạt động:} yêu cầu đi vào điều phối viên, được tách thành việc con và giao cho chuyên gia; chuyên gia gọi công cụ rồi nộp báo cáo; người kiểm chứng đọc lại; điều phối viên tổng hợp câu trả lời.
+\end{traloi}
+
+\cauhoi{33}
+\begin{traloi}
+Ba kiến trúc khác nhau ở nơi đặt quyền quyết định:
+\begin{enumerate}
+  \item \textbf{Kiến trúc tập trung (Centralized):} một bộ điều phối giữ trạng thái chung và ra lệnh cho mọi tác tử. \emph{Ưu điểm:} dễ kiểm soát thứ tự, dễ ghi vết, đặt được luật an toàn ở một chỗ; $n$ tác tử chỉ cần $n$ kênh liên lạc. \emph{Nhược điểm:} bộ điều phối là nút thắt và là điểm hỏng duy nhất (Single Point of Failure); điều phối sai thì cả hệ sai theo. \emph{Ví dụ:} Supervisor.
+  \item \textbf{Kiến trúc phi tập trung (Decentralized / Peer-to-Peer):} các tác tử ngang hàng, tự quyết định và thương lượng trực tiếp. \emph{Ưu điểm:} không có điểm hỏng chung, dễ thêm tác tử, giữ được nhiều góc nhìn. \emph{Nhược điểm:} số kênh liên lạc tăng theo $\tfrac{n(n-1)}{2}$, khó hội tụ và khó gỡ lỗi. \emph{Ví dụ:} hai cửa hàng tự định giá ở Chương~\ref{chap:rl}; khi cả hai cùng học, môi trường của bên này thay đổi theo bên kia.
+  \item \textbf{Kiến trúc phân cấp (Hierarchical):} tổ chức nhiều tầng, cấp trên lập kế hoạch và giao cho trưởng nhóm, trưởng nhóm giao tiếp cho tác tử thực thi. \emph{Ưu điểm:} mỗi cấp chỉ lo một phạm vi nhỏ, phù hợp hệ có nhiều nhóm chuyên môn. \emph{Nhược điểm:} độ trễ cộng dồn qua các tầng, thông tin rơi rụng sau mỗi lần tóm tắt, trưởng nhóm hỏng thì cả nhánh dừng.
+\end{enumerate}
+Kiến trúc tranh luận (Debate) kết hợp hai loại đầu: hai tác tử trao đổi ngang hàng, trọng tài quyết định khi có bất đồng (Hình~\ref{fig:ch6-topologies}).
+\end{traloi}
+
+\cauhoi{34}
+\begin{traloi}
+Các tác tử trao đổi thông tin qua ba cơ chế, và một hệ thống thường kết hợp cả ba:
+\begin{itemize}
+  \item \textbf{Giao tiếp bằng thông điệp (Message-based Communication):} tác tử gửi trực tiếp cho nhau gói tin có người gửi, người nhận, loại hành vi và nội dung. Chuẩn FIPA-ACL định nghĩa các hành vi như \texttt{request}, \texttt{inform}, \texttt{propose}. Trong kiến trúc Debate, tác tử A gửi lời giải kèm lý do, tác tử B đọc rồi trả lời phản biện. Mọi trao đổi đều có vết để kiểm tra, đổi lại mỗi lượt phải gửi lại ngữ cảnh nên tốn token.
+  \item \textbf{Tri thức dùng chung (Shared Knowledge / Blackboard):} các tác tử cùng đọc và ghi một vùng trạng thái hoặc một đồ thị tri thức. Tác tử Vĩ mô lấy dấu tác động của tỷ giá từ đồ thị tri thức tài chính ở Chương~\ref{chap:kg}. Bên ghi không cần biết bên đọc, nhưng cả hai phải thống nhất tên trường, kiểu dữ liệu, đơn vị đo và cần kiểm soát ghi đồng thời.
+  \item \textbf{Ủy thác nhiệm vụ (Task Delegation):} tác tử điều phối đóng gói một việc con cùng ngữ cảnh cần thiết và giao cho tác tử khác, sau đó nhận lại báo cáo. Supervisor viết dòng \texttt{ASSIGN} chọn tối đa hai chuyên gia; mỗi chuyên gia chạy vòng ReAct riêng và chỉ nộp kết luận, nhờ vậy ngữ cảnh của điều phối viên không bị đầy.
+\end{itemize}
+Dù dùng cơ chế nào, các bên phải hiểu nội dung như nhau, nên thông điệp cần lược đồ cố định và được kiểm tra trước khi dùng.
+\end{traloi}
+
+\cauhoi{35}
+\begin{traloi}
+\textbf{Học tăng cường (Reinforcement Learning, RL)} là phương pháp học trong đó tác tử tự tìm cách hành động bằng thử và sai với môi trường. Dữ liệu không có nhãn đúng cho từng bước, chỉ có tín hiệu thưởng. Năm khái niệm cơ bản, minh họa bằng tác tử định giá ở Chương~\ref{chap:rl}:
+\begin{itemize}
+  \item \textbf{Môi trường (Environment):} phần bên ngoài tác tử, nhận hành động rồi trả về trạng thái mới và phần thưởng. Ở đây là thị trường gồm khách hàng và cửa hàng đối thủ.
+  \item \textbf{Trạng thái (State, $s_t\in\mathcal{S}$):} thông tin mô tả tình huống hiện tại: nhu cầu thấp hay cao và hành động vừa rồi của đối thủ.
+  \item \textbf{Hành động (Action, $a_t\in\mathcal{A}$):} lựa chọn của tác tử: giữ giá hoặc giảm giá.
+  \item \textbf{Phần thưởng (Reward, $r_t$):} một số cho biết hành động tốt hay xấu ngay ở bước đó: lợi nhuận của bước.
+  \item \textbf{Chính sách (Policy, $\pi(a\mid s)$):} quy tắc ánh xạ từ trạng thái sang hành động, và là thứ tác tử cần học.
+\end{itemize}
+\textbf{Cách tác tử học qua tương tác:} tác tử lặp chu trình quan sát $s_t$, chọn $a_t$, nhận $r_t$ và $s_{t+1}$, rồi cập nhật ước lượng giá trị. Với Q-learning:
+\[ Q(s_t,a_t)\leftarrow Q(s_t,a_t)+\alpha\bigl[r_t+\gamma\max_{a'}Q(s_{t+1},a')-Q(s_t,a_t)\bigr]. \]
+\emph{Ví dụ} một bước huấn luyện có $Q=\SL{ch8_q3/q_old}$, $r=\SL{ch8_q3/r}$, $\max Q'=\SL{ch8_q3/max_next}$, mục tiêu là \SL{ch8_q3/target} và giá trị sau cập nhật là \SL{ch8_q3/q_new}. Tác tử phải cân bằng giữa \textbf{khám phá (exploration)}, thử hành động ngẫu nhiên với xác suất $\varepsilon$, và \textbf{khai thác (exploitation)}, chọn hành động có $Q$ lớn nhất. Khi bỏ khám phá, chỉ \SL{ch8_d/khong/n_opt}/10 lần huấn luyện đạt chính sách tối ưu.
+\end{traloi}
+
+\cauhoi{36}
+\begin{traloi}
+\textbf{Quá trình quyết định Markov (Markov Decision Process, MDP)} là khung toán học của bài toán ra quyết định tuần tự, định nghĩa bằng bộ $(\mathcal{S},\mathcal{A},P,R,\gamma)$. Nó thỏa tính chất Markov: tương lai chỉ phụ thuộc trạng thái và hành động hiện tại, $P(s_{t+1}\mid s_t,a_t,s_{t-1},\dots)=P(s_{t+1}\mid s_t,a_t)$.
+\begin{itemize}
+  \item \textbf{Không gian trạng thái ($\mathcal{S}$):} tập mọi trạng thái có thể có của môi trường.
+  \item \textbf{Không gian hành động ($\mathcal{A}$):} tập hành động tác tử được chọn, có thể phụ thuộc trạng thái, $\mathcal{A}(s)$.
+  \item \textbf{Xác suất chuyển (Transition Probability, $P(s'\mid s,a)$):} phân phối của trạng thái kế tiếp, với $\sum_{s'}P(s'\mid s,a)=1$.
+  \item \textbf{Hàm phần thưởng ($R(s,a)$):} phần thưởng kỳ vọng khi làm $a$ ở $s$; hệ số chiết khấu $\gamma\in[0,1)$ giảm trọng số của phần thưởng ở xa.
+  \item \textbf{Chính sách ($\pi$):} quy tắc chọn hành động. Chính sách tối ưu cực đại hóa tổng thưởng chiết khấu, $\pi^*=\arg\max_\pi \mathbb{E}_\pi\big[\sum_{t}\gamma^t R(s_t,a_t)\big]$.
+\end{itemize}
+\textbf{Ví dụ tính:} rút gọn bài toán định giá còn hai trạng thái $d=0$ (vắng khách), $d=1$ (đông khách) và hai hành động giữ giá, giảm giá (Hình~\ref{fig:c6-mdp}). Nhu cầu ở bước sau vắng hay đông với xác suất 0,5 bất kể hành động, $\gamma=0{,}9$. Giữ giá có thưởng tức thời lớn hơn ở cả hai trạng thái nên phương trình Bellman cho
+\[ V^*(0)=15+0{,}9\cdot\tfrac{V^*(0)+V^*(1)}{2},\qquad V^*(1)=55+0{,}9\cdot\tfrac{V^*(0)+V^*(1)}{2}. \]
+Giải hệ được $V^*(0)=\SL{th_ex8_mdp/shop/V0}$ và $V^*(1)=\SL{th_ex8_mdp/shop/V1}$. Giá trị của giảm giá là $\SL{th_ex8_mdp/shop/Q/d0_disc}$ và $\SL{th_ex8_mdp/shop/Q/d1_disc}$, đều nhỏ hơn, nên $\pi^*$ là giữ giá ở cả hai trạng thái. Q-learning sau \SL{th_ex8_mdp/shop/episodes} lượt chơi, không biết trước $P$ và $R$, ước lượng được \SL{th_ex8_mdp/shop/ql/d0_keep} và \SL{th_ex8_mdp/shop/ql/d1_keep}.
+
+\taicho{\hinhtikz{ex8_mdp}{MDP hai trạng thái của bài toán định giá: mỗi mũi tên ghi phần thưởng và xác suất chuyển}{c6-mdp}}
+
+Khi có nhiều tác tử và mỗi tác tử chỉ quan sát một phần, MDP mở rộng thành Dec-POMDP đã trình bày ở đầu chương.
+\end{traloi}
+
+\cauhoi{38}
+\begin{traloi}
+Phát triển một hệ đa tác tử gặp sáu nhóm thách thức:
+\begin{enumerate}
+  \item \textbf{Điều phối (Coordination):} các tác tử dễ rơi vào bế tắc hoặc vòng lặp phản biện không dừng. Cần quy định thứ tự, điều kiện dừng và số vòng tối đa; Supervisor chỉ cho làm lại một lần, Debate chỉ có một vòng đọc chéo.
+  \item \textbf{Giao tiếp (Communication):} mỗi lượt gọi LLM phải gửi lại ngữ cảnh nên chi phí tăng theo số lượt trao đổi. Debate dùng gấp \SL{ch6_compare/summary/gsm8k/debate/tokens_x_s} lần token của một tác tử trên GSM8K. Sai định dạng cũng làm mất kết quả: khi lượt kết luận bị cắt quá ngắn, \SL{ch6_compare/before_fix/supervisor_no_answerPct}\% câu của Supervisor không có nhãn.
+  \item \textbf{Xung đột quyết định (Conflicting Decisions):} hai tác tử kết luận trái nhau ở \SL{ch6_compare/diagnostics/clinical/disputed_ratePct}\% ca lâm sàng, và trọng tài chỉ chọn đúng \SL{ch6_compare/diagnostics/clinical/disputed_correct}/\SL{ch6_compare/diagnostics/clinical/disputed} ca. Cần định trước thứ tự ưu tiên, bỏ phiếu có trọng số hoặc quyền phủ quyết dựa trên luật.
+  \item \textbf{Độ tin cậy (Reliability):} lỗi của một tác tử lan sang các tác tử sau, và các tác tử dùng chung một LLM thường sai giống nhau. Trên PubMedQA, khi hai bên đồng thuận, độ đúng chỉ là \SL{ch6_compare/diagnostics/pubmed/consensus_accPct}\%. Cần nguồn kiểm chứng độc lập, cơ chế thử lại và phương án dự phòng khi công cụ hỏng.
+  \item \textbf{Bảo mật (Security):} mỗi kênh trao đổi là một điểm có thể bị tấn công. Văn bản truy xuất có thể chứa lệnh ẩn (Prompt Injection), tác tử có thể gọi công cụ vượt quyền hoặc làm lộ dữ liệu nhạy cảm. Biện pháp là phân quyền công cụ theo vai, kiểm tra đầu vào và đầu ra, ghi nhật ký; công cụ \texttt{calc} trong chương chỉ duyệt cây cú pháp nên không chạy được mã tùy ý.
+  \item \textbf{Đánh giá hiệu năng (Performance Evaluation):} phải đo ở mức hệ thống gồm độ đúng, chi phí token, độ trễ, tỉ lệ bất đồng và số lần lượt làm lại sửa đúng hay làm hỏng. Cần mốc so sánh là một tác tử trên cùng bộ câu hỏi và kiểm định thống kê theo cặp, vì khác biệt nhỏ có thể do ngẫu nhiên.
+\end{enumerate}
+\end{traloi}
